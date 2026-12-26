@@ -9,9 +9,10 @@ import ItemEditor from "../components/merchant/ItemEditor.jsx";
 import { getDishUrl } from "../lib/format.js";
 
 describe("Dish direct link & modal integration", () => {
-  it("generates a canonical link for a dish with ?dish=:id", () => {
+  it("generates a canonical /dish/:id link for a dish", () => {
     const url = getDishUrl(1);
-    expect(url).toContain("/menu?dish=1");
+    expect(url).toContain("/dish/1");
+    expect(url).not.toContain("/menu?dish=");
   });
 
   it("renders StorefrontPage with ProductModal open when ?dish=1 is in the URL", () => {
@@ -90,7 +91,7 @@ describe("Dish direct link & modal integration", () => {
     expect(html).toContain("Featured");
     // "Copy dish link" button must be in this view-only modal
     expect(html).toContain("Copy dish link");
-    expect(html).toContain("/menu?dish=2");
+    expect(html).toContain("/dish/2");
     // Pencil button heading to edit dish
     expect(html).toContain('aria-label="Edit Isi-ewu"');
     expect(html).toContain("Edit dish");

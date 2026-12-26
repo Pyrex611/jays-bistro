@@ -19,6 +19,7 @@ npm run lint && npm test && npm run build
 - Merchant console + password lock: [docs/MERCHANT_PORTAL.md](docs/MERCHANT_PORTAL.md) · Checkout/receipts: [docs/CHECKOUT_AND_RECEIPTS.md](docs/CHECKOUT_AND_RECEIPTS.md)
 - UX research & three-version comparison: [docs/UX_RESEARCH.md](docs/UX_RESEARCH.md)
 - Architecture, data, design system, decisions: [docs/](docs)
-- Env vars: copy `.env.example` to `.env.local`.
+- Env vars: copy `.env.example` to `.env.local`. `GEMINI_API_KEY` is server-side only (never `VITE_*`); leave it empty for demo mode.
+- `npm run build` also prerenders static `/`, `/menu` and `/dish/:id` pages (OG/Twitter images, JSON-LD, sitemap) for WhatsApp and search crawlers.
 
 Designed and built by Pyrexx.

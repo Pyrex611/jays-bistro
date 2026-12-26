@@ -66,9 +66,10 @@ npm run build
 copy .env.example .env.local
 notepad .env.local
 ```
-Set `VITE_GEMINI_API_KEY=<your key>` and save. `.env.local` is git-ignored.
-**Restrict the key** (Google AI Studio → API keys → your key → Application restrictions → *Websites*, add `http://localhost:5173/*` and your Vercel domain; API restrictions → *Generative Language API*).
-Leave it empty to run in demo mode ("I'm in demo mode!…").
+Set `GEMINI_API_KEY=<your key>` and save. `.env.local` is git-ignored.
+Do **not** prefix it with `VITE_`: Vite bundles `VITE_*` values into the public browser JS. `api/chat.js` reads the key server-side only.
+**Restrict the key** to the *Generative Language API* (Google AI Studio → API keys → your key → API restrictions). Website referrer restrictions do not apply to server-side calls.
+Leave it empty (or set `DEMO_MODE=1`) to run in demo mode ("I'm in demo mode!…").
 
 ## 5. Run locally and check on your phone
 ```
@@ -97,7 +98,7 @@ git push -u origin feat/bonti-layout
 
 ## 8. Deploy (Vercel)
 1. Vercel dashboard → project **jays-bistro** → **Deployments**: the push creates a **Preview** deployment. Open it on your phone and re-run the QA checklist.
-2. **Settings → Environment Variables**: add `VITE_GEMINI_API_KEY` (Production + Preview) if you want the live concierge. Redeploy after adding.
+2. **Settings → Environment Variables**: add `GEMINI_API_KEY` (Production + Preview) if you want the live concierge. Redeploy after adding (Vercel Functions read it server-side; never use `VITE_GEMINI_API_KEY`).
 3. When happy: on GitHub open a Pull Request `feat/bonti-layout → main` and **Merge**, or locally:
 ```
 git checkout main
@@ -119,7 +120,7 @@ GitHub Pages (legacy) instead of Vercel: `npm run deploy` (runs `build:ghpages`,
 | `Could not resolve "../assets/images/…"` | An image file is missing or named differently (case-sensitive on Vercel/Linux). Compare with step 0. |
 | Blank page on GitHub Pages | Use `npm run deploy` (it builds with the `/jays-bistro/` base), not `npm run build`. |
 | `/menu` 404 on Vercel | `vercel.json` missing from the repo root; re-extract the zip and redeploy. |
-| Chat always says "demo mode" | `.env.local` missing/empty, or the dev server was not restarted after editing it. |
+| Chat always says "demo mode" | `GEMINI_API_KEY` is missing/empty in `.env.local` or Vercel, `DEMO_MODE=1`, or the dev server was not restarted after editing `.env.local`. |
 | Cutout dishes show a white box | That image is not transparent; set `imageStyle: "photo"` in `src/data/menu.js` for that item. |
 | Want a hidden dish on the menu | In `src/data/menu.js` change that item's `isActive: false` to `true` (and optionally add its id to `src/data/layout.js` for hero). |
-| Hero shows fewer slides than expected | A hero id in `src/data/layout.js` is missing or inactive — the test `menu.test.js` catches this. |
+| Hero shows fewer featured dishes than expected | A featured id in `src/data/layout.js` is missing or inactive — the test `menu.test.js` catches this. |

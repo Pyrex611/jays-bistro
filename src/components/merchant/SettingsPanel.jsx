@@ -7,10 +7,11 @@ import BusinessSettings from "./settings/BusinessSettings.jsx";
 import AlertsSettings from "./settings/AlertsSettings.jsx";
 import IntegrationsPanel from "./settings/IntegrationsPanel.jsx";
 import SecuritySettings from "./settings/SecuritySettings.jsx";
+import QrPanel from "./QrPanel.jsx";
 
 const SECTIONS = [
   ["ordering", "Ordering"], ["delivery", "Delivery"], ["fees", "Fees"], ["hours", "Hours"],
-  ["business", "Business"], ["alerts", "Alerts"], ["integrations", "Go live"], ["security", "Security"],
+  ["business", "Business"], ["qr", "QR"], ["alerts", "Alerts"], ["integrations", "Go live"], ["security", "Security"],
 ];
 
 /**
@@ -47,6 +48,7 @@ export default function SettingsPanel({ draft, setDraft, capabilities, demo, sec
       <FeeSettings settings={settings} set={set} />
       <HoursSettings settings={settings} set={set} />
       <BusinessSettings settings={settings} set={set} />
+      <QrPanel />
       <AlertsSettings capabilities={capabilities} />
       <IntegrationsPanel capabilities={capabilities} demo={demo} />
       <SecuritySettings demo={demo} forcePasswordChange={forcePasswordChange} onPasswordChanged={onPasswordChanged} onLogout={onLogout} />

@@ -39,10 +39,11 @@ describe("StorefrontPage (server render smoke test)", () => {
     expect(html).toContain("Welcome to Jay&#x27;s Bistro"); // the eyebrow stays
   });
 
-  it("renders the six-slide hero with dots overlaid, and the two-card sub-hero", () => {
+  it("renders one rotating hero card with dots overlaid, and the two-card sub-hero", () => {
     expect(html).toContain('aria-roledescription="carousel"');
-    expect(html.match(/aria-roledescription="slide"/g)).toHaveLength(6);
-    expect(html.match(/aria-label="Go to slide \d"/g)).toHaveLength(6);
+    expect(html).not.toContain('aria-roledescription="slide"');
+    expect(html.match(/aria-label="Show featured dish \d+: /g)).toHaveLength(6);
+    expect(html).toContain('aria-label="Pause featured dishes"');
     expect(html).toContain("surface-apricot");
     expect(html).toContain("More from the kitchen");
   });
@@ -55,13 +56,14 @@ describe("StorefrontPage (server render smoke test)", () => {
     expect(html).toContain('aria-label="Search the menu"');
   });
 
-  it("puts the pills above the dishes (and the search inside the bar, not below it)", () => {
-    expect(html.indexOf('aria-label="Menu categories"')).toBeLessThan(html.indexOf('aria-label="Add '));
+  it("puts the pills above the menu grid (the hero add button sits above the bar)", () => {
+    expect(html.indexOf('id="menu"')).toBeLessThan(html.indexOf('aria-label="Menu categories"'));
+    expect(html.indexOf('aria-label="Menu categories"')).toBeLessThan(html.indexOf('data-group-start="Meals"'));
     expect(html).not.toContain("Search jollof, shawarma, tea…</div>");
   });
 
   it("renders the FULL catalogue as one continuous grid without repeating category headings", () => {
-    expect(html.match(/aria-label="Add [^"]+ to tray"/g)).toHaveLength(64);
+    expect(html.match(/aria-label="Add [^"]+ to tray"/g)).toHaveLength(65); // 64 grid cards + the hero
     expect(html.match(/data-group-start="/g)).toHaveLength(6);
     expect(html.match(/<h2 class="sr-only">/g)).toHaveLength(6); // structure for screen readers only
     expect(html).not.toMatch(/class="[^"]*font-display[^"]*">\s*(Meals|Protein)/);
@@ -74,6 +76,14 @@ describe("StorefrontPage (server render smoke test)", () => {
   it("renders the AI concierge entry point and the /menu variant", () => {
     expect(html).toContain("Open AI concierge");
     expect(render({ scrollToMenu: true })).toContain("Jay&#x27;s Bistro");
+  });
+
+  it("renders visit details, delivery/pickup basics and common questions in the footer", () => {
+    expect(html).toContain("Visit Jay&#x27;s Bistro");
+    expect(html).toContain("Common questions");
+    expect(html).toContain("How do I place an order?");
+    expect(html).toContain("Do you deliver?");
+    expect(html).toContain("Precious Events Centre");
   });
 });
 

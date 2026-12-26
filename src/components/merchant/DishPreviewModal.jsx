@@ -142,7 +142,7 @@ export default function DishPreviewModal({ item, icon, onClose, onEdit }) {
               Leads customers directly to the menu with this dish open
             </span>
             <a
-              href={`/menu?dish=${item.id}`}
+              href={getDishUrl(item.id)}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 font-semibold text-leaf-700 hover:text-leaf-800 underline underline-offset-2"

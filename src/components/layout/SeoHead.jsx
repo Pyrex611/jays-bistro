@@ -1,56 +1,32 @@
 import { Helmet } from "react-helmet";
 import { SITE, assetUrl } from "../../config/site.js";
-import { toSlots } from "../../lib/hours.js";
+import { buildSeo } from "../../lib/seo.js";
 
-/** Per-route meta tags and schema.org JSON-LD (carried over from the legacy site). */
-export default function SeoHead({ title, description, path = "/", isMenu = false, settings }) {
-  const url = `${SITE.url}${path}`;
-
-  const restaurant = {
-    "@context": "https://schema.org",
-    "@type": "Restaurant",
-    name: SITE.name,
-    image: `${SITE.url}/${SITE.ogImagePath}`,
-    "@id": SITE.url,
-    url: SITE.url,
-    telephone: `+${settings?.business.whatsapp ?? SITE.whatsappNumber}`,
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: SITE.address.street,
-      addressLocality: SITE.address.locality,
-      addressRegion: SITE.address.region,
-      addressCountry: SITE.address.country,
-    },
-    geo: { "@type": "GeoCoordinates", latitude: SITE.geo.latitude, longitude: SITE.geo.longitude },
-    openingHoursSpecification: toSlots(settings?.hours ?? SITE.hours).map((h) => ({
-      "@type": "OpeningHoursSpecification",
-      dayOfWeek: h.days,
-      opens: h.opens,
-      closes: h.closes,
-    })),
-    servesCuisine: SITE.cuisines,
-    priceRange: SITE.priceRange,
-    hasMenu: `${SITE.url}/menu`,
-  };
-
-  const menu = {
-    "@context": "https://schema.org",
-    "@type": "Menu",
-    name: `${SITE.name} Official Menu`,
-    url: `${SITE.url}/menu`,
-    mainEntityOfPage: `${SITE.url}/menu`,
-  };
+/** Per-route meta tags, Open Graph and schema.org JSON-LD generated from the shared SEO helper. */
+export default function SeoHead({ title, description, path, isMenu = false, settings, item = null, items = [] }) {
+  const seo = buildSeo({ title, description, path, isMenu, settings, item, items });
 
   return (
     <Helmet>
-      <title>{title}</title>
-      <meta name="description" content={description} />
-      <link rel="canonical" href={url} />
-      <meta property="og:title" content={title} />
-      <meta property="og:description" content={description} />
-      <meta property="og:url" content={url} />
-      <meta property="og:image" content={`${SITE.url}/${SITE.ogImagePath}`} />
-      <script type="application/ld+json">{JSON.stringify(isMenu ? [restaurant, menu] : restaurant)}</script>
+      <title>{seo.title}</title>
+      <meta name="description" content={seo.description} />
+      <link rel="canonical" href={seo.canonical} />
+      <meta property="og:type" content={seo.ogType} />
+      <meta property="og:site_name" content={SITE.name} />
+      <meta property="og:title" content={seo.ogTitle} />
+      <meta property="og:description" content={seo.ogDescription} />
+      <meta property="og:url" content={seo.canonical} />
+      <meta property="og:image" content={seo.ogImage} />
+      <meta property="og:image:alt" content={seo.ogImageAlt} />
+      {seo.ogImageWidth && <meta property="og:image:width" content={String(seo.ogImageWidth)} />}
+      {seo.ogImageHeight && <meta property="og:image:height" content={String(seo.ogImageHeight)} />}
+      {seo.priceAmount && <meta property="product:price:amount" content={seo.priceAmount} />}
+      {seo.priceCurrency && <meta property="product:price:currency" content={seo.priceCurrency} />}
+      <meta name="twitter:card" content={seo.twitterCard} />
+      <meta name="twitter:title" content={seo.ogTitle} />
+      <meta name="twitter:description" content={seo.ogDescription} />
+      <meta name="twitter:image" content={seo.ogImage} />
+      <script type="application/ld+json">{JSON.stringify(seo.jsonLd)}</script>
       <link rel="icon" type="image/png" href={assetUrl(SITE.faviconPath)} />
     </Helmet>
   );

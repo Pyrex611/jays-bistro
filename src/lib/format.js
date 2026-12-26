@@ -4,10 +4,10 @@ import { SITE } from "../config/site.js";
 export const formatPrice = (amount) => `₦${Number(amount).toLocaleString("en-NG")}`;
 
 /**
- * Generates the direct URL for a meal that leads to the menu with its modal open.
+ * Generates the canonical URL for a meal: a static, previewable /dish/:id page.
  * Uses window.location.origin in the browser, falling back to SITE.url in SSR/node.
  */
 export function getDishUrl(id) {
   const base = typeof window !== "undefined" && window.location?.origin ? window.location.origin : SITE.url;
-  return `${base}/menu?dish=${encodeURIComponent(id)}`;
+  return `${base}/dish/${encodeURIComponent(id)}`;
 }

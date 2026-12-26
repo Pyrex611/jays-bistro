@@ -3,7 +3,7 @@
 ```mermaid
 flowchart LR
   subgraph Browser
-    SF["Storefront /, /menu"]
+    SF["Storefront /, /menu, /dish/:id"]
     INV["/invoice/:id (lazy)"]
     MP["/merchant (lazy)"]
   end
@@ -12,6 +12,7 @@ flowchart LR
     A2["/api/checkout"]
     A3["/api/invoice/:id"]
     A4["/api/paystack/webhook"]
+    A5["/api/chat (server key, rate-limited)"]
     M["/api/merchant/auth · menu · image · orders (password cookie)"]
   end
   S3[("S3 bucket\nconfig/ data/ images/ invoices/ receipts/")]
@@ -25,9 +26,10 @@ flowchart LR
   PS -->|redirect| INV
   PS -->|webhook| A4 --> S3
   MP --> M --> S3
+  SF -->|/api/chat| A5
+  A5 --> AI
   SF -. no storage connected .-> DEMO["Demo backend (browser-local)"]
   MP -. no storage connected .-> DEMO
-  SF -. concierge (browser key, to move server-side) .-> AI
 ```
 
 ## Layers (dependencies point down)
@@ -35,10 +37,10 @@ flowchart LR
 |---|---|---|
 | Pages | `src/pages` | Compose; own screen state. `MerchantPage` and `InvoicePage` are lazy chunks |
 | Components | `src/components/{storefront,cart,invoice,merchant,layout,ui,icons,chat}` | Presentational |
-| Hooks | `src/hooks` | `useCart` (persisted), `useCheckout`, `useInvoice`, `useCarousel`, overlays |
-| Services | `src/services` | `api.js` (our API **or** the demo backend, chosen by `runtime.js` capabilities), `concierge.js` (Gemini), `imageCompress.js` |
+| Hooks | `src/hooks` | `useCart` (persisted), `useCheckout`, `useInvoice`, `useHeroRotation`, `useFocusTrap`, overlays |
+| Services | `src/services` | `api.js` (our API **or** the demo backend, chosen by `runtime.js` capabilities), `concierge.js` (POSTs `/api/chat`), `imageCompress.js` |
 | Demo | `src/demo` | Browser-local mock backend that mirrors the API (`demoApi`, `demoStore`, seeded orders). Shares all business rules with production via `lib/`. See [DEMO_MODE](DEMO_MODE.md) |
-| Lib | `src/lib` | Pure, shared by browser **and** server (`pricing`, `menuDoc`, `search`, `settings`, `hours`…) |
+| Lib | `src/lib` | Pure, shared by browser **and** server (`pricing`, `menuDoc`, `search`, `settings`, `hours`, `seo`…) |
 | API | `api/*`, `api/_lib/*` | Vercel Functions; `_lib` = storage, auth, paystack, invoices, http |
 | Dev | `dev/apiPlugin.js` | Serves `/api` from `npm run dev` with local-file storage |
 
@@ -48,8 +50,9 @@ flowchart LR
 - **Menu data flow.** First paint = last good menu on the device, else the bundled 64-item catalogue; then `/api/menu` (edge-cached 30 s). The storefront never shows an empty screen if storage is down.
 - **Storage interface** (`getJSON/putJSON/remove/list/putBinary/publicUrl`) with S3, filesystem and memory drivers.
 - **Cart** stores `{id, quantity}` only, persisted in `localStorage`, resolved against the live menu each render (sold-out/removed/repriced items are always current).
-- **Security boundaries:** (1) the merchant cookie, checked by `requireMerchant` on every protected handler; (2) Paystack `verify` for payment truth; (3) server-side pricing; (4) private bucket except `images/*`.
+- **Security boundaries:** (1) the merchant cookie, checked by `requireMerchant` on every protected handler; (2) Paystack `verify` for payment truth; (3) server-side pricing; (4) AI key server-side only in `api/chat`, with input caps and per-IP rate limiting; (5) private bucket except `images/*`.
+- **Link previews & SEO:** `scripts/prerender.mjs` runs after `vite build` and writes static HTML with per-route metadata + JSON-LD for `/`, `/menu` and each `/dish/:id` (WhatsApp and other crawlers do not run JS). Vercel `cleanUrls` maps `/menu` → `menu.html` and `/dish/:id` → `dish/<id>.html`.
 - **Budgets:** main chunk ≈ 125 KB gzip (limit 150; includes the demo layer). Merchant console ≈ 24 KB, invoice ≈ 6 KB and demo payment page ≈ 3 KB load only on their routes.
 
 ## Function count
-8 functions (Vercel Hobby allows 12): `menu`, `checkout`, `invoice/[id]`, `paystack/webhook`, `merchant/{auth,menu,image,orders}`.
+9 functions (Vercel Hobby allows 12): `menu`, `checkout`, `invoice/[id]`, `paystack/webhook`, `chat`, `merchant/{auth,menu,image,orders}`.

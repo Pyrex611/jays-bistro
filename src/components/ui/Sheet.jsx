@@ -1,16 +1,15 @@
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import { X } from "lucide-react";
 import { useBodyScrollLock } from "../../hooks/useBodyScrollLock.js";
 import { useEscapeKey } from "../../hooks/useEscapeKey.js";
+import { useFocusTrap } from "../../hooks/useFocusTrap.js";
 
 /** Bottom sheet (full-width on phones, centred card on larger screens). Used by the storefront info sheet and the console. */
 export default function Sheet({ open, title, onClose, children, footer }) {
   const ref = useRef(null);
   useBodyScrollLock(open);
   useEscapeKey(open, onClose);
-  useEffect(() => {
-    if (open) ref.current?.focus();
-  }, [open]);
+  useFocusTrap(open, ref);
   if (!open) return null;
 
   return (

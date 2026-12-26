@@ -14,7 +14,7 @@ export const SITE = {
   tagline: "Arabian Tea · Nigerian & Intercontinental",
   logoPath: "logo-mark-192.png", // emblem crop of the logo, for avatars (header, receipt, login)
   faviconPath: "favicon-64.png",
-  ogImagePath: "jsys_logo.jpg", // full logo, for link previews
+  ogImagePath: "og-default.jpg", // 1200x630 branded card, used when a page or dish has no photo of its own
   address: {
     street: "Precious Events Centre",
     locality: "Makurdi",
@@ -33,16 +33,10 @@ export const SITE = {
 
 export const CAROUSEL_INTERVAL_MS = 8000;
 
-/**
- * AI concierge. The key is read from the Vite env (see .env.example).
- * WARNING: any VITE_* value is bundled into the browser build and is public.
- * Restrict the key (HTTP referrer + API restriction) until Phase 2 moves the call
- * behind a server-side proxy (docs/adr/0003-ai-concierge-proxy.md).
- */
+/** AI concierge model. The Gemini key lives only on the server (api/chat.js) so it is never bundled into the browser. */
 export const CHATBOT = {
-  apiKey: import.meta.env.VITE_GEMINI_API_KEY ?? "",
   model: "gemini-2.5-flash",
 };
 
 /** Resolve a file in /public against the configured Vite base path. */
-export const assetUrl = (path) => `${import.meta.env.BASE_URL}${path}`;
+export const assetUrl = (path) => `${import.meta.env?.BASE_URL ?? "/"}${path}`;

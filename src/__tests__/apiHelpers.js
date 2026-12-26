@@ -10,6 +10,8 @@ export function freshEnv() {
   process.env.MERCHANT_BOOTSTRAP_PASSWORD = PASSWORD;
   process.env.SESSION_SECRET = "test-session-secret-0123456789-abcdefghij";
   delete process.env.PAYSTACK_SECRET_KEY;
+  delete process.env.GEMINI_API_KEY;
+  delete process.env.DEMO_MODE;
   process.env.PUBLIC_BASE_URL = "https://jays-bistro.vercel.app";
 }
 

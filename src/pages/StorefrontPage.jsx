@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import Header from "../components/layout/Header.jsx";
 import InfoSheet from "../components/layout/InfoSheet.jsx";
 import SeoHead from "../components/layout/SeoHead.jsx";
@@ -8,6 +8,8 @@ import HeroCarousel from "../components/storefront/HeroCarousel.jsx";
 import SubHero from "../components/storefront/SubHero.jsx";
 import CategoryBar from "../components/storefront/CategoryBar.jsx";
 import MenuSections from "../components/storefront/MenuSections.jsx";
+import MenuIntro from "../components/storefront/MenuIntro.jsx";
+import StorefrontFooter from "../components/storefront/StorefrontFooter.jsx";
 import ProductModal from "../components/storefront/ProductModal.jsx";
 import CartBar from "../components/cart/CartBar.jsx";
 import CartDrawer from "../components/cart/CartDrawer.jsx";
@@ -20,17 +22,15 @@ import { useScrollSpy } from "../hooks/useScrollSpy.js";
 import { searchItems } from "../lib/search.js";
 import { track } from "../lib/track.js";
 
-const SEO = {
-  home: {
-    title: "Jay's Bistro | Order Premium Food & Arabian Tea in Makurdi",
-    description: "Order Party Jollof, Isi-ewu, Shawarma and Arabian Tea from Jay's Bistro in Makurdi. Pay securely online or order on WhatsApp.",
-    path: "/",
-  },
-  menu: {
-    title: "Jay's Bistro Menu | Explore our Dishes",
-    description: "Browse Jay's Bistro menu: Nigerian classics, grills, starters, bites, soups and Arabian Tea. Order online for pickup or delivery in Makurdi.",
-    path: "/menu",
-  },
+/** Resolve a direct dish link (?dish=..., ?item=..., /dish/:id, /item/:id) to a menu item id. */
+const resolveDishId = (param, byId, activeItems) => {
+  if (!param) return null;
+  const numericId = Number(param);
+  if (Number.isInteger(numericId) && byId[numericId]) return byId[numericId].id;
+  const match = activeItems.find(
+    (i) => String(i.id) === param || i.name.toLowerCase().replace(/[^a-z0-9]+/g, "-") === param,
+  );
+  return match ? match.id : null;
 };
 
 /** Viewport Y a group's first card must rise above to become the current group: just under the sticky bars, plus ~30% of the screen. */
@@ -49,30 +49,36 @@ export default function StorefrontPage({ scrollToMenu = false }) {
   const { id: routeDishId } = useParams();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const location = useLocation();
-
-  const [searchOpen, setSearchOpen] = useState(false);
-  const [query, setQuery] = useState("");
-  const [selectedProductId, setSelectedProductId] = useState(null);
-  const [cartOpen, setCartOpen] = useState(false);
-  const [infoOpen, setInfoOpen] = useState(false);
 
   // Parse direct dish link from query string (?dish=... or ?item=...) or route param (/dish/:id)
   const targetDishParam = routeDishId || searchParams.get("dish") || searchParams.get("item");
+  const directLinkHandledRef = useRef(false);
 
-  useEffect(() => {
-    if (!targetDishParam) return;
-    const numericId = Number(targetDishParam);
-    const matched = Number.isInteger(numericId) && byId[numericId]
-      ? byId[numericId]
-      : activeItems.find((i) => String(i.id) === targetDishParam || i.name.toLowerCase().replace(/[^a-z0-9]+/g, "-") === targetDishParam);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [selectedProductId, setSelectedProductId] = useState(() => resolveDishId(targetDishParam, byId, activeItems));
+  const [cartOpen, setCartOpen] = useState(false);
+  const [infoOpen, setInfoOpen] = useState(false);
+  const [showIntro, setShowIntro] = useState(
+    () => scrollToMenu && searchParams.get("welcome") === "1" && !routeDishId,
+  );
 
-    if (matched) {
-      setSelectedProductId(matched.id);
-      track("product_view", { id: matched.id, source: "direct_link" });
-      document.getElementById("menu")?.scrollIntoView({ behavior: "smooth" });
+  const finishIntro = useCallback(() => {
+    setShowIntro(false);
+    if (typeof window !== "undefined") {
+      const url = new URL(window.location.href);
+      url.searchParams.delete("welcome");
+      window.history.replaceState(null, "", url.toString());
     }
-  }, [targetDishParam, byId, activeItems]);
+  }, []);
+
+  // A direct link opens its dish on first render; tracking and scrolling stay side effects.
+  useEffect(() => {
+    if (directLinkHandledRef.current || selectedProductId == null || !targetDishParam) return;
+    directLinkHandledRef.current = true;
+    track("product_view", { id: selectedProductId, source: "direct_link" });
+    document.getElementById("menu")?.scrollIntoView({ behavior: "smooth" });
+  }, [selectedProductId, targetDishParam]);
 
   const searching = searchOpen && query.trim().length > 0;
   const groupNames = useMemo(() => groups.map((g) => g.name), [groups]);
@@ -128,21 +134,28 @@ export default function StorefrontPage({ scrollToMenu = false }) {
     setQuery("");
   }, []);
 
-  const seo = scrollToMenu || Boolean(targetDishParam) ? SEO.menu : SEO.home;
+  const isMenuPage = scrollToMenu || Boolean(targetDishParam);
 
   return (
     <div className="min-h-svh bg-cream-200">
-      <SeoHead {...seo} isMenu={scrollToMenu || Boolean(targetDishParam)} settings={settings} />
+      <SeoHead isMenu={isMenuPage} settings={settings} item={selectedProduct} items={activeItems} />
 
       <div className="mx-auto min-h-svh max-w-md border-x border-cream-300 bg-cream-100 shadow-frame">
         <Header cartCount={cart.count} cartBump={cart.bump} onOpenCart={openCart} onOpenInfo={() => setInfoOpen(true)} />
 
         <main>
           <StatusBanners settings={settings} />
-          <HeroCarousel items={hero} iconByCategory={iconByCategory} onOpenProduct={openProduct} />
+          <HeroCarousel
+            items={hero}
+            iconByCategory={iconByCategory}
+            onOpenProduct={openProduct}
+            quantities={cart.quantities}
+            onAdd={addItem}
+            onDecrement={cart.decrement}
+          />
           <SubHero items={subhero} iconByCategory={iconByCategory} onOpenProduct={openProduct} />
 
-          <section id="menu" aria-label={`${SITE.name} menu`} className="px-4 pb-32 pt-2">
+          <section id="menu" aria-label={`${SITE.name} menu`} className="px-4 pb-6 pt-2">
             <CategoryBar
               groups={groups}
               active={active}
@@ -169,7 +182,11 @@ export default function StorefrontPage({ scrollToMenu = false }) {
             </div>
           </section>
         </main>
+
+        <StorefrontFooter settings={settings} />
       </div>
+
+      {showIntro && <MenuIntro onFinish={finishIntro} />}
 
       <CartBar count={cart.count} total={cart.subtotal} onOpen={openCart} />
       <InfoSheet open={infoOpen} onClose={closeInfo} settings={settings} />
@@ -197,7 +214,7 @@ export default function StorefrontPage({ scrollToMenu = false }) {
         onRemove={cart.removeLine}
       />
 
-      <ChatWidget menuItems={activeItems} byId={byId} cartLines={cart.lines} onApplyActions={cart.applyActions} raised={cart.count > 0} />
+      <ChatWidget byId={byId} cartLines={cart.lines} onApplyActions={cart.applyActions} raised={cart.count > 0} />
     </div>
   );
 }

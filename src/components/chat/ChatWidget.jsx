@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Bot, Send, X } from "lucide-react";
-import { CHATBOT } from "../../config/site.js";
 import { askConcierge } from "../../services/concierge.js";
 import { useBodyScrollLock } from "../../hooks/useBodyScrollLock.js";
 import { useEscapeKey } from "../../hooks/useEscapeKey.js";
@@ -12,7 +11,7 @@ const ERROR_MESSAGE = "I'm having trouble connecting.";
  * Floating AI concierge. Can answer menu questions and add/remove items from the tray
  * (via sanitised actions applied by the parent).
  */
-export default function ChatWidget({ menuItems, byId, cartLines, onApplyActions, raised = false }) {
+export default function ChatWidget({ byId, cartLines, onApplyActions, raised = false }) {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
@@ -44,9 +43,6 @@ export default function ChatWidget({ menuItems, byId, cartLines, onApplyActions,
 
     try {
       const reply = await askConcierge({
-        apiKey: CHATBOT.apiKey,
-        model: CHATBOT.model,
-        menuItems,
         byId,
         cartLines,
         history,
