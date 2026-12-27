@@ -14,7 +14,6 @@ export default function DishPreviewModal({ item, icon, onClose, onEdit }) {
   if (!item) return null;
   const dishUrl = getDishUrl(item.id);
   const soldOut = item.isAvailable === false;
-  const isCutout = item.imageStyle === "cutout";
 
   const copyDishLink = async () => {
     try {
@@ -58,13 +57,12 @@ export default function DishPreviewModal({ item, icon, onClose, onEdit }) {
     >
       <div className="space-y-4">
         {/* Image preview with quick edit pencil button overlay */}
-        <div className="surface-sage-tile relative h-56 w-full overflow-hidden rounded-2xl shadow-card">
+        <div className="surface-sage-tile relative aspect-[4/3] w-full overflow-hidden rounded-2xl shadow-card">
           <FoodImage
             src={item.image}
             alt={item.name}
-            variant={item.imageStyle}
             icon={icon}
-            className={`h-full w-full ${isCutout ? "p-4" : ""} ${soldOut ? "opacity-50 grayscale" : ""}`}
+            className={`h-full w-full ${soldOut ? "opacity-50 grayscale" : ""}`}
           />
           <button
             type="button"
@@ -103,9 +101,6 @@ export default function DishPreviewModal({ item, icon, onClose, onEdit }) {
               }`}
             >
               {soldOut ? "Sold out today" : "In stock"}
-            </span>
-            <span className="inline-flex items-center rounded-full bg-cream-200 px-2.5 py-0.5 text-xs font-semibold text-ink-700">
-              {isCutout ? "Cutout photo" : "Cover photo"}
             </span>
             {item.featured && (
               <span className="inline-flex items-center rounded-full bg-sun-200 px-2.5 py-0.5 text-xs font-bold text-sun-900">

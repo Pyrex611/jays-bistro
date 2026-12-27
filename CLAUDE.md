@@ -37,7 +37,7 @@ npm run images:migrate # one-time: copy bundled photos to public/menu
 7b. **Demo parity.** Every integration (storage, payments, email, order status) has a real and a demo implementation chosen by `capabilities` (`services/runtime.js`). Business rules live in shared `lib/` code used by both; never fork a rule into `src/demo/`. Components must not branch on "demo" except to show honest labels. A new feature ships with its demo behaviour and a test in `demo.test.js`.
 7c. **No wrong photos.** A dish without an accurate photo uses `menu/placeholder.svg` (renders the category icon tile). `menu.test.js` fails if two different dishes share a photo outside its allow-list.
 8. **Analytics via `track()` only.** Do not call third-party trackers.
-9. **Images:** `imageStyle: "cutout"` (transparent PNG, contained, drop shadow) or `"photo"` (cover). Use `FoodImage`; never a bare `<img>` for food.
+9. **Images:** every dish photo is presented full-bleed with `object-cover`; dish cards, modal and console preview tiles use 4:3. Use `FoodImage`; never a bare `<img>` for food. Legacy `imageStyle` values stay in stored docs but no longer change presentation.
 
 ## UI conventions
 - Mobile-first; verify at 320 px. Storefront column is `max-w-md` centred on larger screens; the console is `max-w-2xl`.

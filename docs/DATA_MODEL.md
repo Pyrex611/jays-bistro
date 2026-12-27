@@ -16,7 +16,7 @@
   "settings": { "acceptingOrders": true, "deliveryEnabled": true, "deliveryFee": 0, "minOrder": 0 }
 }
 ```
-Validated by `src/lib/menuDoc.js` (browser + server). Limits: name 2–80, description ≤ 280, whole-naira price, https/`menu/` images only, hero ≤ 6, sub-hero ≤ 2, ≤ 500 items. Saves need the `baseVersion` the editor loaded (409 otherwise).
+Validated by `src/lib/menuDoc.js` (browser + server). Limits: name 2–80, description ≤ 280, whole-naira price, https/`menu/` images only, hero ≤ 6, sub-hero ≤ 2, ≤ 500 items. Saves need the `baseVersion` the editor loaded (409 otherwise). `imageStyle` is legacy metadata kept in stored docs; presentation is always the same full-bleed 4:3 cover crop.
 
 ### `invoices/pending/<id>.json` → `receipts/<yyyy>/<mm>/<id>.json`
 ```json

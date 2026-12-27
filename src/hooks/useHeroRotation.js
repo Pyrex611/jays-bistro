@@ -21,7 +21,7 @@ const isImmediatelyReady = (url) => !url || /placeholder\.svg$/.test(url);
 
 /**
  * Single-card hero rotator with preloading and a blur-out → swap → blur-in transition.
- * Autoplay pauses while the tab is hidden, after interaction, while explicitly paused, and for reduced-motion users.
+ * Autoplay pauses while the tab is hidden, after interaction, and for reduced-motion users.
  */
 export function useHeroRotation(items) {
   const count = items.length;
@@ -32,7 +32,6 @@ export function useHeroRotation(items) {
 
   const [index, setIndex] = useState(0);
   const [phase, setPhase] = useState("shown");
-  const [paused, setPaused] = useState(false);
   const indexRef = useRef(0);
   const lastInteractionRef = useRef(0);
   const mountedRef = useRef(true);
@@ -133,22 +132,6 @@ export function useHeroRotation(items) {
     [clearTimers, count, markInteraction, preload, schedule],
   );
 
-  const select = useCallback(
-    (i) => {
-      markInteraction();
-      rotateTo(i, { user: true });
-    },
-    [markInteraction, rotateTo],
-  );
-
-  const next = useCallback(() => rotateTo(indexRef.current + 1, { user: true }), [rotateTo]);
-  const prev = useCallback(() => rotateTo(indexRef.current - 1, { user: true }), [rotateTo]);
-
-  const togglePause = useCallback(() => {
-    markInteraction();
-    setPaused((p) => !p);
-  }, [markInteraction]);
-
   const onTouchStart = useCallback(
     (e) => {
       touchXRef.current = e.touches[0]?.clientX ?? null;
@@ -174,14 +157,14 @@ export function useHeroRotation(items) {
   }, [count, index, items, preload]);
 
   useEffect(() => {
-    if (count < 2 || paused || prefersReducedMotion()) return undefined;
+    if (count < 2 || prefersReducedMotion()) return undefined;
     const timer = setInterval(() => {
       if (document.hidden) return;
       if (Date.now() - lastInteractionRef.current < CAROUSEL_INTERVAL_MS) return;
       rotateTo(indexRef.current + 1);
     }, CAROUSEL_INTERVAL_MS);
     return () => clearInterval(timer);
-  }, [count, paused, rotateTo]);
+  }, [count, rotateTo]);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -195,11 +178,6 @@ export function useHeroRotation(items) {
   return {
     index: Math.min(index, Math.max(count - 1, 0)),
     phase,
-    paused,
-    select,
-    next,
-    prev,
-    togglePause,
     onTouchStart,
     onTouchEnd,
     markInteraction,

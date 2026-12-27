@@ -39,11 +39,12 @@ describe("StorefrontPage (server render smoke test)", () => {
     expect(html).toContain("Welcome to Jay&#x27;s Bistro"); // the eyebrow stays
   });
 
-  it("renders one rotating hero card with dots overlaid, and the two-card sub-hero", () => {
+  it("renders one rotating hero card without dot or pause controls, and the two-card sub-hero", () => {
     expect(html).toContain('aria-roledescription="carousel"');
     expect(html).not.toContain('aria-roledescription="slide"');
-    expect(html.match(/aria-label="Show featured dish \d+: /g)).toHaveLength(6);
-    expect(html).toContain('aria-label="Pause featured dishes"');
+    expect(html).not.toMatch(/aria-label="Show featured dish/);
+    expect(html).not.toContain("Pause featured dishes");
+    expect(html).not.toContain("Resume featured dishes");
     expect(html).toContain("surface-apricot");
     expect(html).toContain("More from the kitchen");
   });
@@ -140,11 +141,17 @@ describe("CategoryBar", () => {
   });
 });
 
-describe("FoodImage fallback", () => {
+describe("FoodImage fallback and framing", () => {
   it("shows the category icon, never a photo, for the placeholder", () => {
     const html = renderToStaticMarkup(<FoodImage src="menu/placeholder.svg" alt="Amala" icon="meals" />);
     expect(html).toContain('role="img" aria-label="Amala"');
     expect(html).not.toContain("<img");
+  });
+
+  it("always uses the same full-bleed cover framing", () => {
+    const html = renderToStaticMarkup(<FoodImage src="menu/party-jollof-rice.png" alt="Party Jollof Rice" />);
+    expect(html).toContain("object-cover");
+    expect(html).not.toContain("object-contain");
   });
 });
 

@@ -25,7 +25,7 @@ The owner will mostly use a **phone**, between customers. So the dashboard is mo
 ### Safeguards (what protects the owner from mistakes)
 - Price edits show old → new and require a confirm when the change is > 50 % or the price is 0/missing.
 - Undo toast for 8 s after hide/archive/price change; full audit log (who/what/when, before/after).
-- Image upload validates type/size, previews on the real card, and warns when a "cutout" has no transparency.
+- Image upload validates type/size and previews on the real card.
 - Names ≤ 80 chars, descriptions ≤ 280 (cards clamp to 2 lines — validation matches the layout).
 
 ### Roles
@@ -56,7 +56,7 @@ Rules: hero 1–6 slides (more kills attention and payload); sub-hero exactly 2;
 
 ### Editor UX
 - Left: reorderable list (drag on desktop, up/down arrows on mobile — no drag-only controls).
-- Right/top: **live preview** rendering the real `HeroCarousel`/`SubHero` components, so what the owner sees is what customers get, including cutout vs photo.
+- Right/top: **live preview** rendering the real `HeroCarousel`/`SubHero` components, so what the owner sees is what customers get, with the same standardized photo framing.
 - Guard rails: warns when an item in a slot is hidden/sold-out; blocks saving an empty hero; shows "currently live / scheduled / expired" chips.
 
 ### Measuring it

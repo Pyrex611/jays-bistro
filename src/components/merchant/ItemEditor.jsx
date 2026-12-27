@@ -27,7 +27,7 @@ export default function ItemEditor({ item, categories, onSave, onDelete, onClose
     setUploading(true);
     setUploadError("");
     try {
-      const { url } = await api.merchant.uploadImage(await prepareImage(file, form.imageStyle));
+      const { url } = await api.merchant.uploadImage(await prepareImage(file));
       set("image", url);
     } catch (e) {
       setUploadError(e.message);
@@ -52,10 +52,9 @@ export default function ItemEditor({ item, categories, onSave, onDelete, onClose
     if (form.description.length > LIMITS.description) next.description = `Keep it under ${LIMITS.description} characters.`;
     setErrors(next);
     if (Object.keys(next).length) return;
-    onSave({ ...form, name, price, description: form.description.trim(), image: form.image || PLACEHOLDER });
+    onSave({ ...form, name, price, description: form.description.trim(), image: form.image || PLACEHOLDER, imageStyle: "photo" });
   };
 
-  const cutout = form.imageStyle === "cutout";
   const hasCustomPhoto = form.image && form.image !== PLACEHOLDER;
 
   return (
@@ -90,12 +89,11 @@ export default function ItemEditor({ item, categories, onSave, onDelete, onClose
         <div>
           <p className="mb-1.5 text-xs font-bold text-ink-700">Photo</p>
           <div className="flex gap-3">
-            <div className="surface-sage-tile relative h-28 w-36 flex-shrink-0 overflow-hidden rounded-2xl shadow-card">
+            <div className="surface-sage-tile relative aspect-[4/3] w-36 flex-shrink-0 self-start overflow-hidden rounded-2xl shadow-card">
               <FoodImage
                 src={form.image || PLACEHOLDER}
                 alt="Preview"
-                variant={form.imageStyle}
-                className={`h-full w-full ${cutout ? "p-3" : ""}`}
+                className="h-full w-full"
               />
               {uploading && (
                 <div className="absolute inset-0 flex items-center justify-center bg-leaf-950/60">
@@ -129,30 +127,11 @@ export default function ItemEditor({ item, categories, onSave, onDelete, onClose
                   </button>
                 )}
               </div>
-              <div
-                role="group"
-                aria-label="Photo style"
-                className="grid grid-cols-2 rounded-full bg-cream-200 p-0.5 text-xs font-bold"
-              >
-                {[["cutout", "Cutout"], ["photo", "Photo"]].map(([v, l]) => (
-                  <button
-                    key={v}
-                    type="button"
-                    aria-pressed={form.imageStyle === v}
-                    onClick={() => set("imageStyle", v)}
-                    className={`rounded-full py-2 ${
-                      form.imageStyle === v ? "bg-leaf-700 text-white" : "text-ink-600"
-                    }`}
-                  >
-                    {l}
-                  </button>
-                ))}
-              </div>
+              <p className="mt-1.5 text-[11px] text-ink-500">
+                Landscape-friendly photos work best; every dish is cropped to the same 4:3 card.
+              </p>
             </div>
           </div>
-          <p className="mt-1.5 text-[11px] text-ink-500">
-            Cutout = dish on a transparent background (PNG). Photo = a normal picture that fills the card.
-          </p>
           {uploadError && <p role="alert" className="mt-1 text-xs font-medium text-red-600">{uploadError}</p>}
         </div>
 

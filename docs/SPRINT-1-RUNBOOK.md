@@ -121,6 +121,5 @@ GitHub Pages (legacy) instead of Vercel: `npm run deploy` (runs `build:ghpages`,
 | Blank page on GitHub Pages | Use `npm run deploy` (it builds with the `/jays-bistro/` base), not `npm run build`. |
 | `/menu` 404 on Vercel | `vercel.json` missing from the repo root; re-extract the zip and redeploy. |
 | Chat always says "demo mode" | `GEMINI_API_KEY` is missing/empty in `.env.local` or Vercel, `DEMO_MODE=1`, or the dev server was not restarted after editing `.env.local`. |
-| Cutout dishes show a white box | That image is not transparent; set `imageStyle: "photo"` in `src/data/menu.js` for that item. |
 | Want a hidden dish on the menu | In `src/data/menu.js` change that item's `isActive: false` to `true` (and optionally add its id to `src/data/layout.js` for hero). |
 | Hero shows fewer featured dishes than expected | A featured id in `src/data/layout.js` is missing or inactive — the test `menu.test.js` catches this. |

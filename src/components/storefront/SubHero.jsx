@@ -10,7 +10,7 @@ function HorizontalCard({ item, icon, onOpenProduct }) {
       <button type="button" onClick={() => onOpenProduct(item.id)} aria-label={`View ${item.name}, ${formatPrice(item.price)}`} className={OVERLAY} />
       <div className="flex h-full items-stretch gap-2 p-1.5">
         <div className="h-full w-[45%] flex-shrink-0 overflow-hidden rounded-lg bg-white/30">
-          <FoodImage src={item.image} alt={item.name} variant={item.imageStyle} icon={icon} className="h-full w-full" />
+          <FoodImage src={item.image} alt={item.name} icon={icon} className="h-full w-full" />
         </div>
         <div className="flex min-w-0 flex-1 flex-col justify-between py-0.5 text-sun-900">
           <div className="min-w-0">
@@ -31,7 +31,7 @@ function VerticalCard({ item, icon, onOpenProduct }) {
       <button type="button" onClick={() => onOpenProduct(item.id)} aria-label={`View ${item.name}, ${formatPrice(item.price)}`} className={OVERLAY} />
       <div className="flex h-full flex-col gap-1 p-1.5">
         <div className="min-h-0 w-full flex-1 overflow-hidden rounded-lg">
-          <FoodImage src={item.image} alt={item.name} variant={item.imageStyle} icon={icon} className="h-full w-full" />
+          <FoodImage src={item.image} alt={item.name} icon={icon} className="h-full w-full" />
         </div>
         <div className="flex-shrink-0 px-0.5 pb-0.5 text-leaf-950">
           <h3 className="break-words font-display text-[12px] font-extrabold leading-tight tracking-tight text-leaf-900">{item.name}</h3>

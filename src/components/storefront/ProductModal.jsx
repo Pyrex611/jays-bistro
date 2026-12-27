@@ -34,8 +34,8 @@ export default function ProductModal({ item, icon, quantity, onClose, onAdd, onD
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
       <div ref={panelRef} className="w-full max-w-md animate-slide-up overflow-hidden rounded-t-3xl bg-cream-50 shadow-2xl sm:rounded-3xl">
-        <div className="surface-sage-tile relative h-60">
-          <FoodImage src={item.image} alt={item.name} variant={item.imageStyle} icon={icon} className={`h-full w-full ${item.imageStyle === "cutout" ? "p-6" : ""} ${soldOut ? "opacity-50 grayscale" : ""}`} />
+        <div className="surface-sage-tile relative aspect-[4/3] w-full">
+          <FoodImage src={item.image} alt={item.name} icon={icon} className={`h-full w-full ${soldOut ? "opacity-50 grayscale" : ""}`} />
           
           <div className="absolute right-3 top-3 flex items-center gap-2">
             <button

@@ -1,4 +1,3 @@
-import { Pause, Play } from "lucide-react";
 import AddControl from "../ui/AddControl.jsx";
 import FoodImage from "../ui/FoodImage.jsx";
 import { SITE } from "../../config/site.js";
@@ -14,10 +13,10 @@ const CONTENT_PHASE = {
 
 /**
  * Single rotating hero card: soft sage surface, dark-green text, orange price chip and add control.
- * Content blurs out, swaps, and unblurs on the next dish; dots float over the bottom edge.
+ * Content blurs out, swaps, and unblurs on the next dish. Swipe left/right to change dish.
  */
 export default function HeroCarousel({ items, iconByCategory, onOpenProduct, quantities = {}, onAdd, onDecrement }) {
-  const { index, phase, paused, select, togglePause, onTouchStart, onTouchEnd, markInteraction } = useHeroRotation(items);
+  const { index, phase, onTouchStart, onTouchEnd, markInteraction } = useHeroRotation(items);
   if (items.length === 0) return null;
   const item = items[Math.min(index, items.length - 1)];
   const soldOut = item.isAvailable === false;
@@ -46,11 +45,10 @@ export default function HeroCarousel({ items, iconByCategory, onOpenProduct, qua
             data-phase={phase}
             className={`pointer-events-none relative z-20 flex h-full items-stretch gap-3 p-2 text-leaf-950 transition-[filter,opacity,transform] duration-200 ease-out ${CONTENT_PHASE[phase] ?? CONTENT_PHASE.shown}`}
           >
-            <div className="h-full w-[38%] flex-shrink-0 overflow-hidden rounded-xl">
+            <div className="surface-sage-tile h-full w-[38%] flex-shrink-0 overflow-hidden rounded-xl">
               <FoodImage
                 src={item.image}
                 alt={item.name}
-                variant={item.imageStyle}
                 icon={iconByCategory[item.category]}
                 loading="eager"
                 fetchPriority="high"
@@ -88,34 +86,6 @@ export default function HeroCarousel({ items, iconByCategory, onOpenProduct, qua
           )}
         </article>
       </div>
-
-      {items.length > 1 && (
-        <div className="pointer-events-none absolute bottom-1 left-5">
-          <div className="pointer-events-auto flex items-center gap-0.5 rounded-full bg-cream-50/75 px-1 backdrop-blur">
-            {items.map((entry, i) => (
-              <button
-                key={entry.id}
-                type="button"
-                onClick={() => select(i)}
-                aria-label={`Show featured dish ${i + 1}: ${entry.name}`}
-                aria-current={i === index}
-                className="flex h-6 min-w-6 items-center justify-center"
-              >
-                <span className={`block h-1.5 rounded-full transition-all ${i === index ? "w-5 bg-leaf-700" : "w-1.5 bg-leaf-700/35"}`} />
-              </button>
-            ))}
-            <button
-              type="button"
-              onClick={togglePause}
-              aria-label={paused ? "Resume featured dishes" : "Pause featured dishes"}
-              aria-pressed={paused}
-              className="ml-0.5 flex h-6 w-6 items-center justify-center rounded-full text-leaf-700 transition hover:bg-cream-200"
-            >
-              {paused ? <Play size={11} fill="currentColor" /> : <Pause size={11} fill="currentColor" />}
-            </button>
-          </div>
-        </div>
-      )}
     </section>
   );
 }

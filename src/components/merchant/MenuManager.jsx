@@ -16,7 +16,7 @@ const blank = (category) => ({
   price: 0,
   description: "",
   image: "",
-  imageStyle: "cutout",
+  imageStyle: "photo",
   featured: false,
   isActive: true,
   isAvailable: true,
@@ -153,9 +153,8 @@ export default function MenuManager({ draft, setDraft }) {
                 <FoodImage
                   src={item.image}
                   alt=""
-                  variant={item.imageStyle}
                   icon={iconOf[item.category]}
-                  className={`h-full w-full ${item.imageStyle === "cutout" ? "p-1" : ""}`}
+                  className="h-full w-full"
                 />
               </div>
               <div className="min-w-0">

@@ -62,7 +62,7 @@ export default function CartDrawer({ open, onClose, lines, subtotal, settings, u
                     return (
                       <article key={item.id} className={`flex items-center gap-3 rounded-2xl border bg-cream-100 p-2.5 ${soldOut ? "border-sun-300" : "border-cream-300"}`}>
                         <div className="surface-sage-tile h-16 w-16 flex-shrink-0 overflow-hidden rounded-xl">
-                          <FoodImage src={item.image} alt={item.name} variant={item.imageStyle} icon={iconByCategory[item.category]} className={`h-full w-full ${item.imageStyle === "cutout" ? "p-1.5" : ""}`} />
+                          <FoodImage src={item.image} alt={item.name} icon={iconByCategory[item.category]} className="h-full w-full" />
                         </div>
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-sm font-bold">{item.name}</p>

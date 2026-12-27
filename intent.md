@@ -87,7 +87,7 @@ SEO prerendering decision, AI concierge behind the API, kitchen notifications, o
 | R1.5 | Tray + "Checkout on WhatsApp" with the existing message format and number | ✅ |
 | R1.6 | AI concierge migrated: same behaviour (answers, add/remove tray items), restyled to the new design | ✅ |
 | R1.7 | SEO preserved: per-route title/description/canonical, schema.org Restaurant + Menu JSON-LD, `/menu` route | ✅ |
-| R1.8 | Dishes can be shown as transparent cutouts (Bonti look) or full-bleed photos, per item | ✅ |
+| R1.8 | Dishes use one standardized full-bleed 4:3 photo presentation across storefront and console | ✅ |
 | R1.9 | Data and layout slots are behind a seam (`MenuProvider`, `data/layout.js`) so Phase 2 swaps the source without touching UI | ✅ |
 | R1.10 | Pure logic is unit-tested; the page has a render smoke test; lint, test and build pass | ✅ |
 
@@ -152,7 +152,7 @@ concierge-assisted share, CSV export.
 
 ## 9. Assumptions (verify; amend INTENT if wrong)
 
-- A1. `IMG_*.PNG` assets are transparent cutouts; `.jpg` and Unsplash images are photos (the console lets the owner switch per dish). The 56 other dishes use Unsplash stock photos that should be replaced with real photos over time.
+- A1. `IMG_*.PNG` assets are transparent cutouts; `.jpg` and Unsplash images are photos. Every dish is presented with the same full-bleed 4:3 cover crop (`imageStyle` is legacy metadata only). The 56 other dishes use Unsplash stock photos that should be replaced with real photos over time.
 - A2. The live menu is the 12 items in the legacy `App.jsx`; the other 52 in the legacy `menu.js` are catalogue only.
 - A3. Vercel is the primary host (`jays-bistro.vercel.app`); GitHub Pages is legacy.
 - A4. One branch, one kitchen, one WhatsApp number.
@@ -164,7 +164,7 @@ concierge-assisted share, CSV export.
 | SPA is weak for SEO vs server rendering | Fewer organic visits | JSON-LD kept; Phase 2 gate re-evaluates Next.js or prerendering ([ADR-0001](docs/adr/0001-stack-for-sprint-1.md)) |
 | Gemini key exposed in the browser | Quota theft, cost | Restrict key now; server proxy in Phase 2 ([ADR-0003](docs/adr/0003-ai-concierge-proxy.md)) |
 | Owner forgets to confirm orders → analytics undercount | Wrong decisions | Orders inbox with "needs confirmation" nudges; unconfirmed excluded from revenue but shown |
-| Image quality varies (cutout vs photo) | Visually inconsistent grid | Per-item `imageStyle`; upload guidelines in DESIGN_SYSTEM |
+| Image quality varies (cutout vs photo) | Visually inconsistent grid | One standardized full-bleed 4:3 crop; upload guidelines in DESIGN_SYSTEM |
 | Supabase free-tier pause after inactivity | Menu fails to load | Build-time static snapshot fallback + client cache |
 
 ## 11. Open questions (owner decisions needed)

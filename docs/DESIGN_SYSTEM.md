@@ -5,7 +5,7 @@ Source: the Bonti HTML draft, re-skinned for Jay's. Tokens live in `tailwind.con
 ## Layout
 - App column: `max-w-md` centred, `bg-ink-50`, `shadow-frame`, on an `bg-ink-100` page. Mobile = full width.
 - Vertical rhythm: header (56 px) → status banners (only when needed) → hero (pt-2.5) → sub-hero (mt-2) → menu section (pt-2) with the sticky category bar (56 px) → footer. Page gutters `px-4`.
-- Hero: single rotating dish card on the sage surface — image, description, price chip and add control — at `h-[15.6svh] max-h-[180px] min-h-[134px]` (≈20% taller than the old 13svh strip). Swipe or dots to change, plus a pause/play control. Content blurs out and unblurs after the next image decodes; if it is already loaded, the blur is a brief transition-only swap. The "Welcome to Jay's Bistro" eyebrow stays.
+- Hero: single rotating dish card on the sage surface — image, description, price chip and add control — at `h-[15.6svh] max-h-[180px] min-h-[134px]` (≈20% taller than the old 13svh strip). Swipe left/right to change; no dots or pause pill overlay. Content blurs out and unblurs after the next image decodes; if it is already loaded, the blur is a brief transition-only swap. The "Welcome to Jay's Bistro" eyebrow stays.
 - Above-the-fold target (360×740 and 390×844): header, hero, sub-hero, the pill bar and the first row of dishes. Verify on a real phone: this sandbox has no browser.
 - The open/closed + pickup/delivery strip is gone: that information lives behind the **(i)** button (`InfoSheet`) and in the footer.
 
@@ -60,18 +60,18 @@ Line-art, 24×24 grid, 1.6 stroke, round caps/joins, `currentColor` (`components
 | Component | Notes |
 |---|---|
 | `Header` | Sticky, translucent, safe-area aware. Logo (36 px round) + name + location; tray button with pop badge |
-| `HeroCarousel` | Single rotating sage card (image 38 % left, description, price chip, `AddControl`), up to 6 featured dishes; swipe, dots, pause/play; autoplay 8 s; blur-out/swap/blur-in (140/60/200 ms when cached, waits for decode otherwise; instant under reduced motion); dots float over the bottom edge |
+| `HeroCarousel` | Single rotating sage card (full-bleed 4:3-style cover image 38 % left, description, price chip, `AddControl`), up to 6 featured dishes; swipe; autoplay 8 s; blur-out/swap/blur-in (140/60/200 ms when cached, waits for decode otherwise; instant under reduced motion); no dot or pause overlay |
 | `SubHero` | Left horizontal **apricot**, right vertical **sage**; defaults are the two Arabian teas (ids 7 and 10); falls back to one full-width card |
 | `CategoryBar` | Sticky under the header, 56 px. Six pills with line-art icons (no "All"); the active pill follows the scroll (`useScrollSpy`) and slides into view; tapping a pill smooth-scrolls to its group. A magnifier sits at the end of the row; tapping it swaps the pills for the search field (same strip) |
 | `MenuSections` | One continuous grid. No repeated category headings: each group's first card is the scroll anchor (`data-group-start`) with an `sr-only` heading for screen readers. Search replaces the grid with ranked results |
-| `ProductCard` | 4:3 sage tile; dish floats (cutout) or fills (photo); no-photo dishes show the category icon on the tile. **Add control lives on the tile's bottom-right corner** (no layout shift): round **+** → **− 2 +**; **−** at 1 removes; "Sold out today" state |
+| `ProductCard` | 4:3 sage tile with every dish photo cropped full-bleed (`object-cover`); no-photo dishes show the category icon on the same tile. **Add control lives on the tile's bottom-right corner** (no layout shift): round **+** → **− 2 +**; **−** at 1 removes; "Sold out today" state |
 | `AddControl` | Shared round **+** / **− qty +** control used on cards, hero and modals; exposes accessible labels and pressed/decrement states |
 | `ShareSheet` | Bottom sheet with WhatsApp, X, Facebook, Telegram and Copy link; dish links use canonical `/dish/:id` URLs whose static pages carry OG/Twitter image previews |
 | `MenuIntro` | Full-screen two-tap welcome overlay on `/menu?welcome=1` (logo/name → welcome copy → menu); focus-trapped, reduced-motion aware, strips `?welcome=1` on finish |
 | `StorefrontFooter` | Sage card: address, WhatsApp/call, hours, delivery/pickup summary and FAQ `<details>`; respects the mobile safe area |
 | `InfoSheet` | Behind the **(i)** header button: open/closed, hours (today highlighted), address, pickup note, delivery areas with fee + ETA, free-delivery/minimum, WhatsApp + call |
 | `StatusBanners` | Only when needed: orders paused, closed with auto-pause on, or the merchant's announcement |
-| `ProductModal` | Centred sheet, 224 px image area, stepper or "Add to Tray" |
+| `ProductModal` | Centred sheet, 4:3 full-bleed cover image area, stepper or "Add to Tray" |
 | `CartBar` | Sticky "View tray · ₦X" pill |
 | `CartDrawer` | Tray → details step. Footer: round WhatsApp button + Checkout |
 | `Receipt` | Cream paper, torn edge, stamp **PAID** (live) / **TEST** (mock, test key) / **DEMO** (demo payment); zone, delivery and online-payment-fee lines; prints to PDF. Sits on a sage backdrop |
@@ -80,9 +80,9 @@ Line-art, 24×24 grid, 1.6 stroke, round caps/joins, `currentColor` (`components
 | `ChatWidget` | FAB bottom-right of the frame; bottom-sheet chat, 16 px input; calls server-side `/api/chat` so no AI key ships to the browser |
 
 ## Image guidance (for the Phase 2 dashboard)
-- **Cutout:** PNG/WebP with alpha, dish centred with ~8 % margin, no baked shadow (the card adds one), ≥ 800 px.
-- **Photo:** landscape-friendly 4:3 crop, ≥ 800 px wide, subject centred (cards crop with `object-cover`).
-- Max upload 5 MB; stored ≤ 1000 px WebP.
+- **Standard:** every dish photo uses the same full-bleed `object-cover` treatment: 4:3 tiles on cards, product modal and console previews; hero panels and thumbnails use full-bleed cover crops of the same source. Legacy `imageStyle` metadata is ignored.
+- **Source:** landscape-friendly 4:3 crop, ≥ 800 px wide, subject centred.
+- Max upload 5 MB; stored ≤ 1000 px JPEG.
 
 ## Motion
 `fade-in` 200 ms (overlays), `pop` 300 ms (badge), drawer slide 300 ms, hero blur swap 140/60/200 ms, intro stage transitions 500 ms. All disabled or shortened under `prefers-reduced-motion`.

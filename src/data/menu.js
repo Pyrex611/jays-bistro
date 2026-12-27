@@ -5,7 +5,7 @@
  * storage (api/menu) and this file is used only if that is unavailable.
  *
  * Fields: isActive = visible on the menu · isAvailable = in stock today (false → "Sold out") ·
- *         imageStyle "cutout" (transparent PNG on a dark tile) | "photo" (full-bleed).
+ *         imageStyle is legacy metadata; every dish is presented with the same full-bleed cover crop.
  * Dishes with `image: "menu/placeholder.svg"` show the pastel category-icon tile until a real photo is added (console, or `npm run photos:curate`).
  * `image` is a path under /public (e.g. "menu/party-jollof-rice.png") or an absolute https URL.
  * Run `npm run images:migrate` once to copy the 8 bundled photos from src/assets/images to public/menu.

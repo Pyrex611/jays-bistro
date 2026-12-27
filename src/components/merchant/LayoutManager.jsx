@@ -41,8 +41,7 @@ function Picker({ items, exclude, onPick, onClose, title }) {
                 <FoodImage
                   src={i.image}
                   alt=""
-                  variant={i.imageStyle}
-                  className={`h-full w-full ${i.imageStyle === "cutout" ? "p-1" : ""}`}
+                  className="h-full w-full"
                 />
               </div>
               <span className="min-w-0">
@@ -76,8 +75,7 @@ function Row({ item, onPreview, onUp, onDown, onRemove, first, last }) {
           <FoodImage
             src={item.image}
             alt=""
-            variant={item.imageStyle}
-            className={`h-full w-full ${item.imageStyle === "cutout" ? "p-1" : ""}`}
+            className="h-full w-full"
           />
         </div>
         <span className="min-w-0 flex-1 truncate text-sm font-bold">{item.name}</span>
@@ -251,7 +249,6 @@ export default function LayoutManager({ draft, setDraft }) {
                       <FoodImage
                         src={item.image}
                         alt=""
-                        variant={item.imageStyle}
                         className="h-full w-full"
                       />
                     </div>
