@@ -2,11 +2,11 @@ import { useEffect, useMemo, useState } from "react";
 import { MenuContext } from "./MenuContext.js";
 import { api } from "../services/api.js";
 import { runtime } from "../services/runtime.js";
-import { demoApi } from "../demo/demoApi.js";
 import { buildMenuModel } from "../lib/menuModel.js";
 import { defaultMenuDoc, validateMenuDoc } from "../lib/menuDoc.js";
 
 const CACHE_KEY = "jb:menu:v3";
+const loadDemoMenu = () => import("../demo/demoApi.js").then((m) => m.demoApi.menu());
 
 const readCache = () => {
   try {
@@ -44,15 +44,15 @@ export default function MenuProvider({ children }) {
     const load = (signal) =>
       api
         .menu(signal)
-        .then((remote) => {
+        .then(async (remote) => {
           setCapabilities(remote.capabilities);
-          apply(remote.capabilities?.storage === false ? demoApi.menu() : remote);
+          apply(remote.capabilities?.storage === false ? await loadDemoMenu() : remote);
         })
-        .catch((e) => {
+        .catch(async (e) => {
           // No API at all (404, e.g. static hosting) → demo; any other error keeps what is on screen.
           if (e?.status === 404) {
             setCapabilities(runtime.capabilities);
-            apply(demoApi.menu());
+            apply(await loadDemoMenu());
           }
         });
 

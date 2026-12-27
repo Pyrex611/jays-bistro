@@ -1,7 +1,7 @@
 import AddControl from "../ui/AddControl.jsx";
 import FoodImage from "../ui/FoodImage.jsx";
 import { SITE } from "../../config/site.js";
-import { useHeroRotation } from "../../hooks/useHeroRotation.js";
+import { HERO_IMAGE_SIZES, useHeroRotation } from "../../hooks/useHeroRotation.js";
 import { formatPrice } from "../../lib/format.js";
 
 const CONTENT_PHASE = {
@@ -50,6 +50,7 @@ export default function HeroCarousel({ items, iconByCategory, onOpenProduct, qua
                 src={item.image}
                 alt={item.name}
                 icon={iconByCategory[item.category]}
+                sizes={HERO_IMAGE_SIZES}
                 loading="eager"
                 fetchPriority="high"
                 width={600}

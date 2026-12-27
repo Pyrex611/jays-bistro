@@ -7,7 +7,7 @@
  * Fields: isActive = visible on the menu · isAvailable = in stock today (false → "Sold out") ·
  *         imageStyle is legacy metadata; every dish is presented with the same full-bleed cover crop.
  * Dishes with `image: "menu/placeholder.svg"` show the pastel category-icon tile until a real photo is added (console, or `npm run photos:curate`).
- * `image` is a path under /public (e.g. "menu/party-jollof-rice.png") or an absolute https URL.
+ * `image` is a path under /public (e.g. "menu/party-jollof-rice.jpg") or an absolute https URL.
  * Run `npm run images:migrate` once to copy the 8 bundled photos from src/assets/images to public/menu.
  */
 
@@ -21,16 +21,16 @@ export const CATEGORIES = [
 ];
 
 export const MENU_ITEMS = [
-  { id: 36, category: "Meals", name: "Basmati Fried Rice", price: 3500, description: "Premium long-grain Basmati stir-fry.", image: "menu/basmati-fried-rice.png", imageStyle: "cutout", featured: true, isActive: true, isAvailable: true },
+  { id: 36, category: "Meals", name: "Basmati Fried Rice", price: 3500, description: "Premium long-grain Basmati stir-fry.", image: "menu/basmati-fried-rice.jpg", imageStyle: "cutout", featured: true, isActive: true, isAvailable: true },
   { id: 3, category: "Beverages", name: "Classic Arabian Blend", price: 3000, description: "Heritage spice infusion with cardamom.", image: "menu/classic-arabian-blend.jpg", imageStyle: "photo", featured: true, isActive: true, isAvailable: true },
-  { id: 1, category: "Meals", name: "Party Jollof Rice", price: 1500, description: "Signature smoky party jollof with grilled beef.", image: "menu/party-jollof-rice.png", imageStyle: "cutout", featured: true, isActive: true, isAvailable: true },
+  { id: 1, category: "Meals", name: "Party Jollof Rice", price: 1500, description: "Signature smoky party jollof with grilled beef.", image: "menu/party-jollof-rice.jpg", imageStyle: "cutout", featured: true, isActive: true, isAvailable: true },
   { id: 2, category: "Protein", name: "Isi-ewu", price: 6000, description: "Traditional spicy goat head delicacy.", image: "menu/isi-ewu.jpg", imageStyle: "photo", featured: true, isActive: true, isAvailable: true },
-  { id: 12, category: "Starters", name: "Spiced Meat Samosa", price: 1500, description: "Crispy pastry filled with spiced minced meat.", image: "menu/spiced-meat-samosa.png", imageStyle: "cutout", featured: false, isActive: true, isAvailable: true },
-  { id: 14, category: "Starters", name: "Puff Puff", price: 1500, description: "Classic Nigerian sweet fried dough balls.", image: "menu/puff-puff.png", imageStyle: "cutout", featured: false, isActive: true, isAvailable: true },
+  { id: 12, category: "Starters", name: "Spiced Meat Samosa", price: 1500, description: "Crispy pastry filled with spiced minced meat.", image: "menu/spiced-meat-samosa.jpg", imageStyle: "cutout", featured: false, isActive: true, isAvailable: true },
+  { id: 14, category: "Starters", name: "Puff Puff", price: 1500, description: "Classic Nigerian sweet fried dough balls.", image: "menu/puff-puff.jpg", imageStyle: "cutout", featured: false, isActive: true, isAvailable: true },
   { id: 19, category: "Bites", name: "6' Personal Pizza", price: 12000, description: "Personal size pizza loaded with cheese.", image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&q=80&w=800", imageStyle: "photo", featured: false, isActive: true, isAvailable: true },
   { id: 21, category: "Bites", name: "Chicken Shawarma", price: 3500, description: "Creamy Chicken shawarma with Single Sausage.", image: "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&q=80&w=800", imageStyle: "photo", featured: false, isActive: true, isAvailable: true },
   { id: 25, category: "Bites", name: "Chicken Caesar Salad", price: 7000, description: "Fresh greens, grilled chicken breast, and croutons.", image: "menu/chicken-caesar-salad.jpg", imageStyle: "photo", featured: false, isActive: true, isAvailable: true },
-  { id: 48, category: "Meals", name: "Yam and Egg Sauce", price: 3000, description: "Boiled yam paired with savory egg sauce.", image: "menu/yam-and-egg-sauce.png", imageStyle: "cutout", featured: false, isActive: true, isAvailable: true },
+  { id: 48, category: "Meals", name: "Yam and Egg Sauce", price: 3000, description: "Boiled yam paired with savory egg sauce.", image: "menu/yam-and-egg-sauce.jpg", imageStyle: "cutout", featured: false, isActive: true, isAvailable: true },
   { id: 51, category: "Protein", name: "Bistro Chicken Wings", price: 5000, description: "Succulent grilled wings in bistro glaze.", image: "menu/chicken-wings.jpg", imageStyle: "photo", featured: false, isActive: true, isAvailable: true },
   { id: 62, category: "Soups", name: "Egusi Soup", price: 500, description: "Traditional rich and loaded melon soup.", image: "menu/egusi-soup.jpg", imageStyle: "photo", featured: false, isActive: true, isAvailable: true },
   { id: 4, category: "Beverages", name: "Double Root (1L)", price: 3500, description: "Powerful herbal blend for vitality and wellness.", image: "menu/double-root.jpg", imageStyle: "photo", featured: false, isActive: true, isAvailable: true },

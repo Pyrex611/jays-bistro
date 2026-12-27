@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Helmet } from "react-helmet";
 import { LayoutDashboard, LayoutTemplate, Loader2, ReceiptText, Settings, UtensilsCrossed } from "lucide-react";
 import MerchantLogin from "../components/merchant/MerchantLogin.jsx";
 import OverviewPanel from "../components/merchant/OverviewPanel.jsx";
@@ -13,6 +12,7 @@ import { SITE, assetUrl } from "../config/site.js";
 import { useMenu } from "../context/MenuContext.js";
 import { api } from "../services/api.js";
 import { runtime } from "../services/runtime.js";
+import { usePageHead } from "../hooks/usePageHead.js";
 
 const TABS = [
   { key: "overview", label: "Overview", icon: LayoutDashboard },
@@ -179,6 +179,7 @@ function Console({ mustChangePassword, demo, capabilities, onSignedOut, onPasswo
 export default function MerchantPage() {
   const [auth, setAuth] = useState({ status: "checking" });
   const { capabilities: menuCaps } = useMenu();
+  usePageHead({ title: `Kitchen Console · ${SITE.name}`, robots: "noindex, nofollow", themeColor: "#B7D0BE" });
 
   useEffect(() => {
     api.merchant.session().then((s) => setAuth(s.authenticated ? { status: "in", mustChange: s.mustChangePassword } : { status: "out" })).catch(() => setAuth({ status: "out" }));
@@ -189,11 +190,6 @@ export default function MerchantPage() {
 
   return (
     <>
-      <Helmet>
-        <title>Kitchen Console · {SITE.name}</title>
-        <meta name="robots" content="noindex, nofollow" />
-        <meta name="theme-color" content="#B7D0BE" />
-      </Helmet>
       {auth.status === "checking" && <div className="flex min-h-svh items-center justify-center bg-sage-300" role="status" aria-label="Loading"><Loader2 className="animate-spin text-leaf-800" /></div>}
       {auth.status === "out" && <MerchantLogin demo={demo} onUnlocked={(s) => setAuth({ status: "in", mustChange: s.mustChangePassword })} />}
       {auth.status === "in" && <Console key="console" mustChangePassword={auth.mustChange} demo={demo} capabilities={capabilities} onSignedOut={() => setAuth({ status: "out" })} onPasswordChanged={() => setAuth({ status: "in", mustChange: false })} />}

@@ -23,7 +23,7 @@ export default function ProductCard({ item, icon, quantity, onOpen, onAdd, onDec
           aria-label={`View ${item.name}${soldOut ? " (sold out)" : ""}`}
           className="surface-sage-tile relative block aspect-[4/3] w-full overflow-hidden rounded-2xl shadow-card transition duration-200 hover:-translate-y-0.5 hover:shadow-card-hover"
         >
-          <FoodImage src={item.image} alt={item.name} icon={icon} className={`h-full w-full ${soldOut ? "opacity-40 grayscale" : ""}`} />
+          <FoodImage src={item.image} alt={item.name} icon={icon} sizes="(max-width: 448px) 46vw, 210px" className={`h-full w-full ${soldOut ? "opacity-40 grayscale" : ""}`} />
         </button>
         {onToggleFavorite && (
           <button

@@ -1,5 +1,4 @@
 import { runtime } from "./runtime.js";
-import { demoApi } from "../demo/demoApi.js";
 
 /** Thin fetch wrapper for our own /api. Errors carry `status` and the server's JSON in `data`. */
 async function request(path, { method = "GET", body, portal = false, signal } = {}) {
@@ -17,11 +16,16 @@ async function request(path, { method = "GET", body, portal = false, signal } = 
   return data;
 }
 
+// The demo backend is a lazy chunk: live customers never download it.
+const loadDemo = () => import("../demo/demoApi.js").then((m) => m.demoApi);
+
 /** Real API unless the platform is in demo mode (no storage connected); then the browser-local demo backend answers. */
 const demoNow = async () => {
   await runtime.whenReady();
   return runtime.isDemo();
 };
+
+const demo = async () => ((await demoNow()) ? loadDemo() : null);
 
 export const api = {
   async menu(signal) {
@@ -37,17 +41,22 @@ export const api = {
   },
 
   async checkout(payload) {
-    return (await demoNow()) ? demoApi.checkout(payload) : request("/api/checkout", { method: "POST", body: payload });
+    const d = await demo();
+    return d ? d.checkout(payload) : request("/api/checkout", { method: "POST", body: payload });
   },
   async invoice(id, reference, mock) {
-    if (id.startsWith("demo") || (await demoNow())) return demoApi.invoice(id);
+    if (id.startsWith("demo")) return (await loadDemo()).invoice(id);
+    const d = await demo();
+    if (d) return d.invoice(id);
     const q = new URLSearchParams();
     if (reference) q.set("reference", reference);
     if (mock) q.set("mock", mock);
     return request(`/api/invoice/${encodeURIComponent(id)}${q.size ? `?${q}` : ""}`);
   },
   async payInvoice(id, body) {
-    if (id.startsWith("demo") || (await demoNow())) return demoApi.payInvoice(id, body);
+    if (id.startsWith("demo")) return (await loadDemo()).payInvoice(id, body);
+    const d = await demo();
+    if (d) return d.payInvoice(id, body);
     return request(`/api/invoice/${encodeURIComponent(id)}`, { method: "POST", body: { action: "pay", ...body } });
   },
 
@@ -56,58 +65,69 @@ export const api = {
       try {
         const real = await request("/api/merchant/auth", { portal: true });
         runtime.setDemo(real.mode === "demo");
-        return real.mode === "demo" ? demoApi.merchant.session() : real;
+        return real.mode === "demo" ? (await loadDemo()).merchant.session() : real;
       } catch (e) {
         if (e.status === 404) {
           runtime.setDemo(true);
-          return demoApi.merchant.session();
+          return (await loadDemo()).merchant.session();
         }
         throw e;
       }
     },
     async login(password) {
-      return (await demoNow()) ? demoApi.merchant.login(password) : request("/api/merchant/auth", { method: "POST", body: { password }, portal: true });
+      const d = await demo();
+      return d ? d.merchant.login(password) : request("/api/merchant/auth", { method: "POST", body: { password }, portal: true });
     },
     async logout() {
-      return (await demoNow()) ? demoApi.merchant.logout() : request("/api/merchant/auth", { method: "DELETE", portal: true });
+      const d = await demo();
+      return d ? d.merchant.logout() : request("/api/merchant/auth", { method: "DELETE", portal: true });
     },
     async changePassword(currentPassword, newPassword) {
-      return (await demoNow()) ? demoApi.merchant.changePassword(currentPassword, newPassword) : request("/api/merchant/auth", { method: "PUT", body: { currentPassword, newPassword }, portal: true });
+      const d = await demo();
+      return d ? d.merchant.changePassword(currentPassword, newPassword) : request("/api/merchant/auth", { method: "PUT", body: { currentPassword, newPassword }, portal: true });
     },
     async getMenu() {
-      return (await demoNow()) ? demoApi.merchant.getMenu() : request("/api/merchant/menu", { portal: true });
+      const d = await demo();
+      return d ? d.merchant.getMenu() : request("/api/merchant/menu", { portal: true });
     },
     async saveMenu(doc, baseVersion) {
-      const saved = (await demoNow()) ? await demoApi.merchant.saveMenu(doc, baseVersion) : await request("/api/merchant/menu", { method: "PUT", body: { doc, baseVersion }, portal: true });
+      const d = await demo();
+      const saved = d ? await d.merchant.saveMenu(doc, baseVersion) : await request("/api/merchant/menu", { method: "PUT", body: { doc, baseVersion }, portal: true });
       if (typeof window !== "undefined") window.dispatchEvent(new Event("jb:menu-published")); // storefront refreshes without a reload
       return saved;
     },
     async uploadImage(dataUrl) {
-      return (await demoNow()) ? demoApi.merchant.uploadImage(dataUrl) : request("/api/merchant/image", { method: "POST", body: { dataUrl }, portal: true });
+      const d = await demo();
+      return d ? d.merchant.uploadImage(dataUrl) : request("/api/merchant/image", { method: "POST", body: { dataUrl }, portal: true });
     },
     async orders(days, includeTest = false) {
-      return (await demoNow()) ? demoApi.merchant.orders(days) : request(`/api/merchant/orders?days=${days}${includeTest ? "&includeTest=1" : ""}`, { portal: true });
+      const d = await demo();
+      return d ? d.merchant.orders(days) : request(`/api/merchant/orders?days=${days}${includeTest ? "&includeTest=1" : ""}`, { portal: true });
     },
     /** Kitchen workflow. Real endpoint arrives with the integration; the console only shows it when `capabilities.orderStatus` is true or in demo. */
     async setOrderStatus(id, status) {
-      if (await demoNow()) return demoApi.merchant.setOrderStatus(id, status);
+      const d = await demo();
+      if (d) return d.merchant.setOrderStatus(id, status);
       throw Object.assign(new Error("Order tracking isn't connected yet."), { status: 501 });
     },
     async getNotifications() {
-      if (await demoNow()) return demoApi.merchant.getNotifications();
+      const d = await demo();
+      if (d) return d.merchant.getNotifications();
       throw Object.assign(new Error("Alerts aren't connected yet."), { status: 501 });
     },
     async saveNotifications(config) {
-      if (await demoNow()) return demoApi.merchant.saveNotifications(config);
+      const d = await demo();
+      if (d) return d.merchant.saveNotifications(config);
       throw Object.assign(new Error("Alerts aren't connected yet."), { status: 501 });
     },
     async sendTestAlert() {
-      if (await demoNow()) return demoApi.merchant.sendTestAlert();
+      const d = await demo();
+      if (d) return d.merchant.sendTestAlert();
       throw Object.assign(new Error("Alerts aren't connected yet."), { status: 501 });
     },
     async resetDemo() {
-      if (await demoNow()) return demoApi.merchant.reset();
-      return null;
+      const d = await demo();
+      return d ? d.merchant.reset() : null;
     },
   },
 };

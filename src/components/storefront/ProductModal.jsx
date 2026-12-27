@@ -1,14 +1,15 @@
-import { useRef, useState } from "react";
+import { lazy, Suspense, useRef, useState } from "react";
 import { Share2, X } from "lucide-react";
 import FoodImage from "../ui/FoodImage.jsx";
 import QuantityStepper from "../ui/QuantityStepper.jsx";
-import ShareSheet from "./ShareSheet.jsx";
 import { useBodyScrollLock } from "../../hooks/useBodyScrollLock.js";
 import { useEscapeKey } from "../../hooks/useEscapeKey.js";
 import { useFocusTrap } from "../../hooks/useFocusTrap.js";
 import { formatPrice, getDishUrl } from "../../lib/format.js";
 import { isSwallow } from "../../lib/swallow.js";
 import { SITE } from "../../config/site.js";
+
+const ShareSheet = lazy(() => import("./ShareSheet.jsx"));
 
 /** Product detail sheet. Rendered only while an item is selected. */
 export default function ProductModal({ item, icon, quantity, onClose, onAdd, onDecrement }) {
@@ -37,7 +38,7 @@ export default function ProductModal({ item, icon, quantity, onClose, onAdd, onD
     >
       <div ref={panelRef} className="w-full max-w-md animate-slide-up overflow-hidden rounded-t-3xl bg-cream-50 shadow-2xl sm:rounded-3xl">
         <div className="surface-sage-tile relative aspect-[4/3] w-full">
-          <FoodImage src={item.image} alt={item.name} icon={icon} className={`h-full w-full ${soldOut ? "opacity-50 grayscale" : ""}`} />
+          <FoodImage src={item.image} alt={item.name} icon={icon} sizes="(max-width: 448px) 100vw, 448px" className={`h-full w-full ${soldOut ? "opacity-50 grayscale" : ""}`} />
           
           <div className="absolute right-3 top-3 flex items-center gap-2">
             <button
@@ -95,13 +96,17 @@ export default function ProductModal({ item, icon, quantity, onClose, onAdd, onD
       </div>
     </div>
 
-    <ShareSheet
-      open={shareOpen}
-      onClose={() => setShareForId(null)}
-      title={`${item.name} · ${SITE.name}`}
-      text={shareText}
-      url={dishUrl}
-    />
+    {shareOpen && (
+      <Suspense fallback={null}>
+        <ShareSheet
+          open
+          onClose={() => setShareForId(null)}
+          title={`${item.name} · ${SITE.name}`}
+          text={shareText}
+          url={dishUrl}
+        />
+      </Suspense>
+    )}
     </>
   );
 }

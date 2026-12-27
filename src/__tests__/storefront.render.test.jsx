@@ -171,9 +171,18 @@ describe("FoodImage fallback and framing", () => {
   });
 
   it("always uses the same full-bleed cover framing", () => {
-    const html = renderToStaticMarkup(<FoodImage src="menu/party-jollof-rice.png" alt="Party Jollof Rice" />);
+    const html = renderToStaticMarkup(<FoodImage src="menu/party-jollof-rice.jpg" alt="Party Jollof Rice" />);
     expect(html).toContain("object-cover");
     expect(html).not.toContain("object-contain");
+  });
+
+  it("offers 400w/800w srcset candidates for local seed photos only", () => {
+    const html = renderToStaticMarkup(<FoodImage src="menu/beans.jpg" alt="Beans" sizes="210px" />);
+    expect(html).toMatch(/srcSet="[^"]*beans-400\.jpg 400w[^"]*beans\.jpg 800w/);
+    expect(html).toContain('sizes="210px"');
+    const remote = renderToStaticMarkup(<FoodImage src="https://cdn.example.com/photo-x.jpg" alt="Remote" />);
+    expect(remote).not.toMatch(/srcSet=/i);
+    expect(remote).not.toContain("sizes=");
   });
 });
 

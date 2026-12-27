@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { Helmet } from "react-helmet";
 import { Banknote, CreditCard, Hash, Lock, ShieldCheck } from "lucide-react";
 import { SITE, assetUrl } from "../config/site.js";
 import { demoApi } from "../demo/demoApi.js";
 import { formatPrice } from "../lib/format.js";
+import { usePageHead } from "../hooks/usePageHead.js";
 
 const METHODS = [
   { key: "card", label: "Card", icon: CreditCard },
@@ -23,6 +23,7 @@ export default function MockPaymentPage() {
   const [state, setState] = useState({ phase: "loading" });
   const [method, setMethod] = useState("card");
   const [step, setStep] = useState(0);
+  usePageHead({ title: `Secure payment (demo) · ${SITE.name}`, robots: "noindex, nofollow" });
 
   useEffect(() => {
     let cancelled = false;
@@ -59,11 +60,6 @@ export default function MockPaymentPage() {
 
   return (
     <div className="min-h-svh bg-sage-300 bg-[radial-gradient(120%_80%_at_20%_0%,rgba(255,255,255,0.55),transparent_60%)] px-4 pb-10 pt-[calc(1.25rem+env(safe-area-inset-top))]">
-      <Helmet>
-        <title>Secure payment (demo) · {SITE.name}</title>
-        <meta name="robots" content="noindex, nofollow" />
-      </Helmet>
-
       <div className="mx-auto max-w-md">
         <div className="mb-3 flex items-center justify-between text-xs font-bold text-leaf-900">
           <span className="inline-flex items-center gap-1.5"><ShieldCheck size={15} /> Secure checkout</span>

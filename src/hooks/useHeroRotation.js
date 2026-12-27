@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CAROUSEL_INTERVAL_MS } from "../config/site.js";
-import { resolveImageUrl } from "../lib/image.js";
+import { resolveImageSrcSet, resolveImageUrl } from "../lib/image.js";
 
 const prefersReducedMotion = () =>
   typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -18,6 +18,9 @@ export function heroTransition({ cached, reduced }) {
 }
 
 const isImmediatelyReady = (url) => !url || /placeholder\.svg$/.test(url);
+
+// Must match the hero <FoodImage sizes> so the preloaded candidate is the one the <img> picks.
+export const HERO_IMAGE_SIZES = "(max-width: 448px) 36vw, 170px";
 
 /**
  * Single-card hero rotator with preloading and a blur-out → swap → blur-in transition.
@@ -60,26 +63,30 @@ export function useHeroRotation(items) {
   }, []);
 
   const preload = useCallback((item) => {
-    const url = item ? resolveImageUrl(item.image) : "";
-    if (isImmediatelyReady(url) || loadedRef.current.has(url)) return Promise.resolve(true);
-    if (waitersRef.current.has(url)) return waitersRef.current.get(url);
+    const key = item?.image ?? "";
+    const url = resolveImageUrl(key);
+    if (isImmediatelyReady(url) || loadedRef.current.has(key)) return Promise.resolve(true);
+    if (waitersRef.current.has(key)) return waitersRef.current.get(key);
 
     const promise = new Promise((resolve) => {
       let settled = false;
       const finish = (ok) => {
         if (settled) return;
         settled = true;
-        if (ok) loadedRef.current.add(url);
-        waitersRef.current.delete(url);
+        if (ok) loadedRef.current.add(key);
+        waitersRef.current.delete(key);
         resolve(ok);
       };
       const img = new Image();
       img.onload = () => (img.decode ? img.decode().then(() => finish(true), () => finish(true)) : finish(true));
       img.onerror = () => finish(false);
+      img.sizes = HERO_IMAGE_SIZES;
+      const srcSet = resolveImageSrcSet(key);
+      if (srcSet) img.srcset = srcSet;
       img.src = url;
       if (img.complete && img.naturalWidth > 0) finish(true);
     });
-    waitersRef.current.set(url, promise);
+    waitersRef.current.set(key, promise);
     return promise;
   }, []);
 
@@ -94,7 +101,7 @@ export function useHeroRotation(items) {
       clearTimers();
       const nextItem = itemsRef.current[nextIndex];
       const timing = heroTransition({
-        cached: isImmediatelyReady(resolveImageUrl(nextItem?.image)) || loadedRef.current.has(resolveImageUrl(nextItem?.image)),
+        cached: isImmediatelyReady(resolveImageUrl(nextItem?.image)) || loadedRef.current.has(nextItem?.image ?? ""),
         reduced: prefersReducedMotion(),
       });
 

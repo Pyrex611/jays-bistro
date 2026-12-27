@@ -115,7 +115,7 @@ function productSchema(item, canonical, image) {
 
 /**
  * Single source of truth for page metadata, Open Graph tags and JSON-LD.
- * Shared by React Helmet and scripts/prerender.mjs so WhatsApp and other crawlers see the same data.
+ * Shared by SeoHead (live document head) and scripts/prerender.mjs so WhatsApp and other crawlers see the same data.
  */
 export function buildSeo({ title, description, path, isMenu = false, settings, item = null, items = [] } = {}) {
   const canonicalPath = item ? `/dish/${encodeURIComponent(item.id)}` : path || (isMenu ? "/menu" : "/");

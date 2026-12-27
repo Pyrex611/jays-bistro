@@ -7,7 +7,7 @@ Mobile-first food-ordering storefront for Jay's Bistro (Makurdi, NG) at `jays-bi
 Customers pay with Paystack or send the order on WhatsApp (as an expiring invoice that becomes a receipt). The owner runs the menu from a password-locked console at `/merchant`. Data lives in an S3 bucket via Vercel Functions in `/api`. No customer accounts, no auth provider.
 
 ## Stack
-React 19 · Vite (`rolldown-vite` alias) · Tailwind CSS 3 · react-router-dom 7 · react-helmet · lucide-react · Vitest · Vercel Functions (`/api`, Node, ESM) · `@aws-sdk/client-s3`.
+React 19 · Vite (`rolldown-vite` alias) · Tailwind CSS 3 · react-router-dom 7 · lucide-react · Vitest · Vercel Functions (`/api`, Node, ESM) · `@aws-sdk/client-s3`. Dev-only tooling includes `sharp` for `npm run images:optimize`.
 No TypeScript yet (JSX/JS, ESLint 9 flat config). Do not add a dependency without a reason recorded in the PR.
 
 ## Commands (Windows CMD or any shell)
@@ -18,6 +18,7 @@ npm run lint
 npm test               # vitest run
 npm run build          # Vercel build (base "/")
 npm run images:migrate # one-time: copy bundled photos to public/menu
+npm run images:optimize # rebuild 800w + 400w JPEG variants in public/menu (sharp)
 ```
 **Before declaring any task done:** `npm run lint && npm test && npm run build` must pass.
 
@@ -78,6 +79,5 @@ npm run images:migrate # one-time: copy bundled photos to public/menu
 - The 8 bundled photos reach `public/menu/` via `npm run images:migrate` (one time). Merchant uploads go to S3 `images/`.
 - Production without S3 variables: storefront works from the bundled menu; `/merchant`, invoices and orders do not.
 - Mock payments only run when there is no Paystack key AND the deployment is not production.
-- `react-helmet` (v6) logs a legacy-lifecycle warning under React 19 in dev; harmless.
 - The Gemini key is still browser-exposed (ADR-0003, go-live backlog T3.16).
 - On a Vercel **Preview** deployment `storageConfigured()` is true (only *production* without storage is demo): set `DEMO_MODE=1` there to demo.

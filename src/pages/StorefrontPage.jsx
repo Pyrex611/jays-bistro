@@ -1,7 +1,6 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import Header from "../components/layout/Header.jsx";
-import InfoSheet from "../components/layout/InfoSheet.jsx";
 import SeoHead from "../components/layout/SeoHead.jsx";
 import StatusBanners from "../components/layout/StatusBanners.jsx";
 import BottomNav from "../components/layout/BottomNav.jsx";
@@ -12,12 +11,10 @@ import MenuSections from "../components/storefront/MenuSections.jsx";
 import MenuIntro from "../components/storefront/MenuIntro.jsx";
 import StorefrontFooter from "../components/storefront/StorefrontFooter.jsx";
 import ProductModal from "../components/storefront/ProductModal.jsx";
-import SwallowComboModal from "../components/storefront/SwallowComboModal.jsx";
 import FavoritesView from "../components/storefront/FavoritesView.jsx";
 import ProfileView from "../components/storefront/ProfileView.jsx";
 import CartBar from "../components/cart/CartBar.jsx";
 import CartDrawer from "../components/cart/CartDrawer.jsx";
-import ChatWidget from "../components/chat/ChatWidget.jsx";
 import { SITE } from "../config/site.js";
 import { useMenu } from "../context/MenuContext.js";
 import { useCart } from "../hooks/useCart.js";
@@ -27,6 +24,11 @@ import { useScrollSpy } from "../hooks/useScrollSpy.js";
 import { searchItems } from "../lib/search.js";
 import { comboOptions, isSwallow } from "../lib/swallow.js";
 import { track } from "../lib/track.js";
+
+// Overlays load on demand so the first menu paint stays small.
+const InfoSheet = lazy(() => import("../components/layout/InfoSheet.jsx"));
+const ChatWidget = lazy(() => import("../components/chat/ChatWidget.jsx"));
+const SwallowComboModal = lazy(() => import("../components/storefront/SwallowComboModal.jsx"));
 
 /** Resolve a direct dish link (?dish=..., ?item=..., /dish/:id, /item/:id) to a menu item id. */
 const resolveDishId = (param, byId, activeItems) => {
@@ -67,6 +69,7 @@ export default function StorefrontPage({ scrollToMenu = false, view = "home" }) 
   const [cartOpen, setCartOpen] = useState(false);
   const [infoOpen, setInfoOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
+  const [chatMounted, setChatMounted] = useState(false);
   const [comboItem, setComboItem] = useState(null);
   const [showIntro, setShowIntro] = useState(
     () => view === "home" && scrollToMenu && searchParams.get("welcome") === "1" && !routeDishId,
@@ -153,6 +156,7 @@ export default function StorefrontPage({ scrollToMenu = false, view = "home" }) 
   );
   const closeCombo = useCallback(() => setComboItem(null), []);
   const openChat = useCallback(() => {
+    setChatMounted(true);
     setChatOpen(true);
     track("chat_open");
   }, []);
@@ -246,7 +250,11 @@ export default function StorefrontPage({ scrollToMenu = false, view = "home" }) 
       {showIntro && <MenuIntro onFinish={finishIntro} />}
 
       <CartBar count={cart.count} total={cart.subtotal} onOpen={openCart} />
-      <InfoSheet open={infoOpen} onClose={closeInfo} settings={settings} />
+      {infoOpen && (
+        <Suspense fallback={null}>
+          <InfoSheet open onClose={closeInfo} settings={settings} />
+        </Suspense>
+      )}
 
       <ProductModal
         item={selectedProduct}
@@ -257,13 +265,17 @@ export default function StorefrontPage({ scrollToMenu = false, view = "home" }) 
         onDecrement={cart.decrement}
       />
 
-      <SwallowComboModal
-        item={comboItem}
-        soups={comboChoices.soups}
-        proteins={comboChoices.proteins}
-        onClose={closeCombo}
-        onConfirm={confirmCombo}
-      />
+      {comboItem && (
+        <Suspense fallback={null}>
+          <SwallowComboModal
+            item={comboItem}
+            soups={comboChoices.soups}
+            proteins={comboChoices.proteins}
+            onClose={closeCombo}
+            onConfirm={confirmCombo}
+          />
+        </Suspense>
+      )}
 
       <CartDrawer
         open={cartOpen}
@@ -279,7 +291,11 @@ export default function StorefrontPage({ scrollToMenu = false, view = "home" }) 
         onRemove={cart.removeLine}
       />
 
-      <ChatWidget open={chatOpen} onClose={closeChat} byId={byId} cartLines={cart.lines} onApplyActions={cart.applyActions} />
+      {chatMounted && (
+        <Suspense fallback={null}>
+          <ChatWidget open={chatOpen} onClose={closeChat} byId={byId} cartLines={cart.lines} onApplyActions={cart.applyActions} />
+        </Suspense>
+      )}
       <BottomNav onOpenChat={openChat} />
     </div>
   );

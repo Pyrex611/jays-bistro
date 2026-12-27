@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import fs from "node:fs";
+import path from "node:path";
 import { CATEGORIES, MENU_ITEMS } from "../data/menu.js";
 import { HERO_ITEM_IDS, SUBHERO_ITEM_IDS } from "../data/layout.js";
 import { ALL_CATEGORY, buildMenuModel } from "../lib/menuModel.js";
@@ -51,6 +53,14 @@ describe("photo integrity", () => {
 
   it("uses the placeholder only for the dishes that have no accurate photo yet", () => {
     expect(MENU_ITEMS.filter((i) => i.image === "menu/placeholder.svg").map((i) => i.id)).toEqual(PLACEHOLDERS);
+  });
+
+  it("points every local photo at an existing 800w JPEG and its 400w variant", () => {
+    MENU_ITEMS.filter((i) => i.image.startsWith("menu/") && i.image !== "menu/placeholder.svg").forEach((i) => {
+      expect(i.image, `${i.name}: expected .jpg`).toMatch(/\.jpg$/);
+      expect(fs.existsSync(path.resolve("public", i.image)), `${i.name}: ${i.image}`).toBe(true);
+      expect(fs.existsSync(path.resolve("public", i.image.replace(/\.jpg$/, "-400.jpg"))), `${i.name}: 400w`).toBe(true);
+    });
   });
 });
 

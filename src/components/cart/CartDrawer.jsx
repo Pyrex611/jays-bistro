@@ -1,12 +1,13 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { AlertCircle, ShoppingBag, X } from "lucide-react";
 import FoodImage from "../ui/FoodImage.jsx";
 import QuantityStepper from "../ui/QuantityStepper.jsx";
 import WhatsAppIcon from "../icons/WhatsAppIcon.jsx";
-import CheckoutForm from "./CheckoutForm.jsx";
 import { useBodyScrollLock } from "../../hooks/useBodyScrollLock.js";
 import { useEscapeKey } from "../../hooks/useEscapeKey.js";
 import { formatPrice } from "../../lib/format.js";
+
+const CheckoutForm = lazy(() => import("./CheckoutForm.jsx"));
 
 /**
  * The tray. Step 1 = review items. Step 2 = details + pay.
@@ -45,7 +46,9 @@ export default function CartDrawer({ open, onClose, lines, subtotal, settings, u
           </div>
 
           {step === "details" && lines.length > 0 ? (
-            <CheckoutForm lines={lines} settings={settings} busy={checkout.busy} error={checkout.error} fieldErrors={checkout.fieldErrors} onBack={() => setStep("tray")} onSubmit={checkout.payOnline} />
+            <Suspense fallback={<div className="skeleton h-64 rounded-2xl" role="status" aria-label="Loading checkout" />}>
+              <CheckoutForm lines={lines} settings={settings} busy={checkout.busy} error={checkout.error} fieldErrors={checkout.fieldErrors} onBack={() => setStep("tray")} onSubmit={checkout.payOnline} />
+            </Suspense>
           ) : (
             <>
               <div className="flex-1 space-y-3 overflow-y-auto p-4">
@@ -62,7 +65,7 @@ export default function CartDrawer({ open, onClose, lines, subtotal, settings, u
                     return (
                       <article key={item.id} className={`flex items-center gap-3 rounded-2xl border bg-cream-100 p-2.5 ${soldOut ? "border-sun-300" : "border-cream-300"}`}>
                         <div className="surface-sage-tile h-16 w-16 flex-shrink-0 overflow-hidden rounded-xl">
-                          <FoodImage src={item.image} alt={item.name} icon={iconByCategory[item.category]} className="h-full w-full" />
+                          <FoodImage src={item.image} alt={item.name} icon={iconByCategory[item.category]} sizes="64px" className="h-full w-full" />
                         </div>
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-sm font-bold">{item.name}</p>

@@ -87,6 +87,8 @@ Line-art, 24×24 grid, 1.6 stroke, round caps/joins, `currentColor` (`components
 ## Image guidance (for the Phase 2 dashboard)
 - **Standard:** every dish photo uses the same full-bleed `object-cover` treatment: 4:3 tiles on cards, product modal and console previews; hero panels and thumbnails use full-bleed cover crops of the same source. Legacy `imageStyle` metadata is ignored.
 - **Source:** landscape-friendly 4:3 crop, ≥ 800 px wide, subject centred.
+- **Delivery:** seed photos in `public/menu` are optimised to 4:3 800×600 JPEG (quality 74, mozjpeg, progressive) plus a 400×300 `-400.jpg` variant (`npm run images:optimize`). `FoodImage` emits `srcSet`/`sizes` for local seed photos: cards and the hero load the 400w file, the product sheet loads the 800w file; remote Unsplash and uploaded photos are untouched.
+- **Head:** `SeoHead` updates the prerendered title/meta/OG/JSON-LD tags in place (no runtime Helmet dependency); console, invoice and demo-payment pages use `usePageHead` for title/robots/theme-color.
 - Max upload 5 MB; stored ≤ 1000 px JPEG.
 
 ## Motion

@@ -1,5 +1,4 @@
 import { Link, useParams } from "react-router-dom";
-import { Helmet } from "react-helmet";
 import { ArrowLeft } from "lucide-react";
 import Receipt, { NextSteps } from "../components/invoice/Receipt.jsx";
 import InvoicePending from "../components/invoice/InvoicePending.jsx";
@@ -8,6 +7,7 @@ import WhatsAppIcon from "../components/icons/WhatsAppIcon.jsx";
 import { SITE, assetUrl } from "../config/site.js";
 import { useMenu } from "../context/MenuContext.js";
 import { useInvoice } from "../hooks/useInvoice.js";
+import { usePageHead } from "../hooks/usePageHead.js";
 import { formatPrice } from "../lib/format.js";
 
 function Notice({ title, children, whatsapp }) {
@@ -29,14 +29,10 @@ export default function InvoicePage() {
   const { id } = useParams();
   const { settings } = useMenu();
   const state = useInvoice(id);
+  usePageHead({ title: `${state.phase === "paid" ? "Receipt" : "Invoice"} · ${SITE.name}`, robots: "noindex, nofollow" });
 
   return (
     <div className="min-h-svh bg-sage-300 bg-[radial-gradient(120%_80%_at_20%_0%,rgba(255,255,255,0.55),transparent_60%)]">
-      <Helmet>
-        <title>{state.phase === "paid" ? "Receipt" : "Invoice"} · {SITE.name}</title>
-        <meta name="robots" content="noindex, nofollow" />
-      </Helmet>
-
       <div className="mx-auto max-w-md px-4 pb-10 pt-[calc(1.25rem+env(safe-area-inset-top))]">
         <Link to="/" className="no-print mb-4 inline-flex items-center gap-1 text-xs font-bold text-leaf-800 hover:text-leaf-950"><ArrowLeft size={14} /> {SITE.name}</Link>
 

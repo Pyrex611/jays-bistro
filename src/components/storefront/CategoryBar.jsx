@@ -11,12 +11,13 @@ export default function CategoryBar({ groups, active, onSelect, searchOpen, quer
   const scroller = useRef(null);
   const input = useRef(null);
 
-  // Keep the active pill centred as the user scrolls the menu (horizontal only, never moves the page).
+  // Keep the active pill centred in the area left of the pinned magnifier (horizontal only, never moves the page).
   useEffect(() => {
     const row = scroller.current;
     const pill = row?.querySelector(`[data-pill="${CSS.escape(active ?? "")}"]`);
     if (!row || !pill) return;
-    const left = pill.offsetLeft - (row.clientWidth - pill.offsetWidth) / 2;
+    const visibleWidth = row.clientWidth - 56;
+    const left = pill.offsetLeft - (visibleWidth - pill.offsetWidth) / 2;
     const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     row.scrollTo({ left, behavior: reduce ? "auto" : "smooth" });
   }, [active]);
@@ -32,7 +33,7 @@ export default function CategoryBar({ groups, active, onSelect, searchOpen, quer
           ref={scroller}
           aria-label="Menu categories"
           aria-hidden={searchOpen}
-          className={`scrollbar-hide absolute inset-0 flex items-center gap-2 overflow-x-auto pl-4 pr-16 transition duration-200 ${searchOpen ? "pointer-events-none -translate-x-3 opacity-0" : "opacity-100"}`}
+          className={`scrollbar-hide absolute inset-0 flex items-center gap-2 overflow-x-auto pl-4 pr-[5.5rem] transition duration-200 ${searchOpen ? "pointer-events-none -translate-x-3 opacity-0" : "opacity-100"}`}
         >
           {groups.map((g) => {
             const on = g.name === active;
