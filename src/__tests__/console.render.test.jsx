@@ -193,7 +193,7 @@ describe("overview, login and demo payment page", () => {
     const draft = defaultMenuDoc();
     draft.items[0].isAvailable = false;
     const out = html(<OverviewPanel draft={draft} saved={draft} capabilities={{ storage: false }} demo canTrack onNavigate={noop} onToggleOrders={noop} />);
-    ["Jay&#x27;s Kitchen", "Taking orders", "Pause orders", "Needs attention", "Sold out right now", draft.items[0].name, "Add or edit dishes", "Edit home screen", "View storefront", "Preview kitchen alert", "0 of 4 connected"].forEach((t) => expect(out).toContain(t));
+    ["Jay&#x27;s Kitchen", "Taking orders", "Pause orders", "Needs attention", "Sold out right now", draft.items[0].name, "Menu QR code", "Add or edit dishes", "Edit home screen", "View storefront", "Preview kitchen alert", "0 of 4 connected"].forEach((t) => expect(out).toContain(t));
     expect(out).toMatch(/Good (morning|afternoon|evening)/);
   });
 

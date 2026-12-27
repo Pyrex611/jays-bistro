@@ -35,6 +35,21 @@ describe("POST /api/chat", () => {
     expect(fetchStub).not.toHaveBeenCalled();
   });
 
+  it("adds and removes items in demo mode without calling Gemini", async () => {
+    const fetchStub = vi.fn();
+    vi.stubGlobal("fetch", fetchStub);
+    const add = await post({ userText: "Add two jollof" });
+    expect(add.status).toBe(200);
+    expect(add.json.demo).toBe(true);
+    expect(add.json.actions).toEqual([{ action: "add", id: 1, quantity: 2 }]);
+    expect(add.json.message).toContain("Party Jollof Rice");
+
+    const remove = await post({ userText: "Remove one jollof", cart: [{ id: 1, quantity: 2 }] });
+    expect(remove.status).toBe(200);
+    expect(remove.json.actions).toEqual([{ action: "remove", id: 1, quantity: 1 }]);
+    expect(fetchStub).not.toHaveBeenCalled();
+  });
+
   it("rejects missing/blank/overlong messages and wrong methods", async () => {
     expect((await post({})).status).toBe(400);
     expect((await post({ userText: "   " })).status).toBe(400);

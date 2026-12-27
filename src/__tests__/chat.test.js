@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildContents, buildSystemPrompt, parseModelReply, sanitizeActions } from "../lib/chat.js";
+import { buildContents, buildSystemPrompt, fallbackConcierge, parseModelReply, sanitizeActions } from "../lib/chat.js";
 import { MAX_QTY_PER_ITEM } from "../lib/cart.js";
 
 const byId = { 1: { id: 1, name: "Party Jollof Rice", price: 1500 }, 2: { id: 2, name: "Isi-ewu", price: 6000 } };
@@ -84,5 +84,68 @@ describe("prompt + history", () => {
     expect(buildSystemPrompt(Object.values(soldOut), [])).toContain("ID 1: Party Jollof Rice (₦1500) [SOLD OUT today - do not add]");
     const out = sanitizeActions([{ action: "add", id: 1, quantity: 1 }, { action: "add", id: 2, quantity: 1 }, { action: "remove", id: 1, quantity: 1 }], soldOut);
     expect(out.map((a) => `${a.action}:${a.id}`)).toEqual(["add:2", "remove:1"]);
+  });
+});
+
+describe("fallbackConcierge (demo mode)", () => {
+  const menu = [
+    { id: 1, name: "Party Jollof Rice", price: 1500, category: "Meals" },
+    { id: 21, name: "Chicken Shawarma", price: 3500, category: "Bites" },
+    { id: 22, name: "Chicken Shawarma (DS)", price: 4000, category: "Bites" },
+    { id: 43, name: "Semo", price: 1000, category: "Meals" },
+    { id: 31, name: "Fried Rice", price: 1500, category: "Meals", isAvailable: false },
+  ];
+  const ask = (userText, cartLines = []) => fallbackConcierge({ userText, items: menu, cartLines });
+
+  it("adds a dish with the requested quantity", () => {
+    const reply = ask("Add two jollof");
+    expect(reply.actions).toEqual([{ action: "add", id: 1, quantity: 2 }]);
+    expect(reply.message).toContain("2× Party Jollof Rice");
+    expect(reply.message).toContain("₦3,000");
+  });
+
+  it("treats a bare dish name as an add", () => {
+    expect(ask("jollof").actions).toEqual([{ action: "add", id: 1, quantity: 1 }]);
+  });
+
+  it("removes from the tray when asked", () => {
+    const cart = [{ item: menu[0], quantity: 2 }];
+    const reply = ask("Remove one jollof", cart);
+    expect(reply.actions).toEqual([{ action: "remove", id: 1, quantity: 1 }]);
+    expect(reply.message).toContain("Removed 1× Party Jollof Rice");
+    expect(ask("Remove jollof").message).toContain("doesn't have Party Jollof Rice");
+  });
+
+  it("asks which dish when the name is ambiguous", () => {
+    const reply = ask("Add a shawarma");
+    expect(reply.actions).toEqual([]);
+    expect(reply.message).toContain("Chicken Shawarma");
+  });
+
+  it("refuses sold-out dishes", () => {
+    const reply = ask("Add fried rice");
+    expect(reply.actions).toEqual([]);
+    expect(reply.message).toContain("sold out");
+  });
+
+  it("summarises the tray and answers price questions", () => {
+    const summary = ask("What's in my tray?", [{ item: menu[0], quantity: 2 }]);
+    expect(summary.actions).toEqual([]);
+    expect(summary.message).toContain("2× Party Jollof Rice");
+    expect(summary.message).toContain("₦3,000");
+    expect(ask("What's in my tray?").message).toContain("empty");
+    const price = ask("How much is jollof?");
+    expect(price.actions).toEqual([]);
+    expect(price.message).toContain("Party Jollof Rice is ₦1,500");
+  });
+
+  it("notes the soup & protein pairing for swallow", () => {
+    const reply = ask("Add semo");
+    expect(reply.actions).toEqual([{ action: "add", id: 43, quantity: 1 }]);
+    expect(reply.message).toContain("soup and protein");
+  });
+
+  it("says it is in demo mode when greeted", () => {
+    expect(ask("Hello").message).toContain("demo mode");
   });
 });

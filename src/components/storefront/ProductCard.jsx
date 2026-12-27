@@ -2,10 +2,13 @@ import { Heart } from "lucide-react";
 import AddControl from "../ui/AddControl.jsx";
 import FoodImage from "../ui/FoodImage.jsx";
 import { formatPrice } from "../../lib/format.js";
+import { isSwallow } from "../../lib/swallow.js";
 
 /** Grid card: soft sage tile with the dish "floating" on it, name + price underneath. */
 export default function ProductCard({ item, icon, quantity, onOpen, onAdd, onDecrement, favorite = false, onToggleFavorite, groupStart = false }) {
   const soldOut = item.isAvailable === false;
+  // Swallow is added through the soup/protein picker, so its control always stays a "+" that opens that modal.
+  const controlQty = isSwallow(item.id) ? 0 : quantity;
   return (
     <div
       className="flex scroll-mt-[calc(7.25rem+env(safe-area-inset-top))] flex-col"
@@ -39,7 +42,7 @@ export default function ProductCard({ item, icon, quantity, onOpen, onAdd, onDec
           <span className="absolute inset-x-0 bottom-2 mx-auto w-fit rounded-full bg-cream-50 px-2.5 py-0.5 text-[11px] font-bold text-ink-700">Sold out today</span>
         ) : (
           <div className="absolute bottom-2 right-2">
-            <AddControl item={item} quantity={quantity} onAdd={onAdd} onDecrement={onDecrement} />
+            <AddControl item={item} quantity={controlQty} onAdd={onAdd} onDecrement={onDecrement} />
           </div>
         )}
       </div>

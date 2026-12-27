@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowRight, ExternalLink, LayoutTemplate, PlusCircle, Power } from "lucide-react";
+import { ArrowRight, ExternalLink, LayoutTemplate, PlusCircle, Power, QrCode } from "lucide-react";
 import { Badge } from "./fields.jsx";
 import { Card } from "./ui.jsx";
 import CategoryIcon from "../icons/CategoryIcon.jsx";
@@ -110,6 +110,14 @@ export default function OverviewPanel({ draft, saved, capabilities, demo, canTra
       </Card>
 
       <div className="grid grid-cols-2 gap-2">
+        <button type="button" onClick={() => onNavigate("settings", "qr")} className="col-span-2 flex items-center gap-3 rounded-2xl border border-cream-300 bg-cream-50 p-3 text-left text-sm font-bold shadow-sm transition hover:bg-cream-200">
+          <span className="surface-sage flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl text-leaf-800"><QrCode size={20} /></span>
+          <span className="min-w-0 flex-1">
+            <span className="block">Menu QR code</span>
+            <span className="block text-[11px] font-semibold text-ink-500">Download or print your branded menu QR</span>
+          </span>
+          <ArrowRight size={16} className="flex-shrink-0 text-leaf-700" />
+        </button>
         {[["menu", PlusCircle, "Add or edit dishes"], ["home", LayoutTemplate, "Edit home screen"]].map(([tab, Icon, label]) => (
           <button key={tab} type="button" onClick={() => onNavigate(tab)} className="flex items-center gap-2 rounded-2xl border border-cream-300 bg-cream-50 p-3 text-left text-sm font-bold shadow-sm transition hover:bg-cream-200"><span className="surface-sage flex h-9 w-9 items-center justify-center rounded-xl text-leaf-800"><Icon size={18} /></span>{label}</button>
         ))}

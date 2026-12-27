@@ -12,6 +12,7 @@ import MenuSections from "../components/storefront/MenuSections.jsx";
 import MenuIntro from "../components/storefront/MenuIntro.jsx";
 import StorefrontFooter from "../components/storefront/StorefrontFooter.jsx";
 import ProductModal from "../components/storefront/ProductModal.jsx";
+import SwallowComboModal from "../components/storefront/SwallowComboModal.jsx";
 import FavoritesView from "../components/storefront/FavoritesView.jsx";
 import ProfileView from "../components/storefront/ProfileView.jsx";
 import CartBar from "../components/cart/CartBar.jsx";
@@ -24,6 +25,7 @@ import { useCheckout } from "../hooks/useCheckout.js";
 import { useFavorites } from "../hooks/useFavorites.js";
 import { useScrollSpy } from "../hooks/useScrollSpy.js";
 import { searchItems } from "../lib/search.js";
+import { comboOptions, isSwallow } from "../lib/swallow.js";
 import { track } from "../lib/track.js";
 
 /** Resolve a direct dish link (?dish=..., ?item=..., /dish/:id, /item/:id) to a menu item id. */
@@ -64,6 +66,8 @@ export default function StorefrontPage({ scrollToMenu = false, view = "home" }) 
   const [selectedProductId, setSelectedProductId] = useState(() => resolveDishId(targetDishParam, byId, activeItems));
   const [cartOpen, setCartOpen] = useState(false);
   const [infoOpen, setInfoOpen] = useState(false);
+  const [chatOpen, setChatOpen] = useState(false);
+  const [comboItem, setComboItem] = useState(null);
   const [showIntro, setShowIntro] = useState(
     () => view === "home" && scrollToMenu && searchParams.get("welcome") === "1" && !routeDishId,
   );
@@ -94,6 +98,7 @@ export default function StorefrontPage({ scrollToMenu = false, view = "home" }) 
   }, [view, scrollToMenu]);
 
   const results = useMemo(() => (searching ? searchItems(activeItems, query) : []), [activeItems, query, searching]);
+  const comboChoices = useMemo(() => comboOptions(activeItems), [activeItems]);
   const favoriteItems = useMemo(() => activeItems.filter((i) => favoriteIds.includes(i.id)), [activeItems, favoriteIds]);
 
   const selectedProduct = selectedProductId != null ? byId[selectedProductId] ?? null : null;
@@ -126,11 +131,32 @@ export default function StorefrontPage({ scrollToMenu = false, view = "home" }) 
   const closeInfo = useCallback(() => setInfoOpen(false), []);
   const addItem = useCallback(
     (item) => {
+      if (isSwallow(item.id)) {
+        closeProduct();
+        setComboItem(item);
+        return;
+      }
       addToCart(item.id);
       track("add_to_cart", { id: item.id, price: item.price });
     },
+    [addToCart, closeProduct],
+  );
+  const confirmCombo = useCallback(
+    ({ item, soup, protein }) => {
+      [item, soup, protein].filter(Boolean).forEach((part) => {
+        addToCart(part.id);
+        track("add_to_cart", { id: part.id, price: part.price });
+      });
+      setComboItem(null);
+    },
     [addToCart],
   );
+  const closeCombo = useCallback(() => setComboItem(null), []);
+  const openChat = useCallback(() => {
+    setChatOpen(true);
+    track("chat_open");
+  }, []);
+  const closeChat = useCallback(() => setChatOpen(false), []);
   const openCart = () => {
     setCartOpen(true);
     track("cart_open", { count: cart.count });
@@ -231,6 +257,14 @@ export default function StorefrontPage({ scrollToMenu = false, view = "home" }) 
         onDecrement={cart.decrement}
       />
 
+      <SwallowComboModal
+        item={comboItem}
+        soups={comboChoices.soups}
+        proteins={comboChoices.proteins}
+        onClose={closeCombo}
+        onConfirm={confirmCombo}
+      />
+
       <CartDrawer
         open={cartOpen}
         onClose={closeCart}
@@ -245,10 +279,8 @@ export default function StorefrontPage({ scrollToMenu = false, view = "home" }) 
         onRemove={cart.removeLine}
       />
 
-      {view === "home" && (
-        <ChatWidget byId={byId} cartLines={cart.lines} onApplyActions={cart.applyActions} raised={cart.count > 0} />
-      )}
-      <BottomNav />
+      <ChatWidget open={chatOpen} onClose={closeChat} byId={byId} cartLines={cart.lines} onApplyActions={cart.applyActions} />
+      <BottomNav onOpenChat={openChat} />
     </div>
   );
 }

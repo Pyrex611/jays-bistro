@@ -1,10 +1,9 @@
 import { allow, clientIp, fail, ok, parseBody } from "./_lib/http.js";
 import { loadMenuDoc } from "./_lib/menuStore.js";
-import { buildContents, buildSystemPrompt, parseModelReply, sanitizeActions } from "../src/lib/chat.js";
+import { buildContents, buildSystemPrompt, fallbackConcierge, parseModelReply, sanitizeActions } from "../src/lib/chat.js";
 import { MAX_QTY_PER_ITEM } from "../src/lib/cart.js";
 import { CHATBOT } from "../src/config/site.js";
 
-const DEMO_MESSAGE = "I'm in demo mode! Add a real Gemini key to enable my brain.";
 const MAX_MESSAGE_CHARS = 500;
 const MAX_HISTORY_TURNS = 12;
 const MAX_HISTORY_TEXT = 1000;
@@ -64,16 +63,19 @@ export default async function handler(req, res) {
   if (!userText) return fail(res, 400, "Message is empty.");
   if (userText.length > MAX_MESSAGE_CHARS) return fail(res, 400, `Message is too long (${MAX_MESSAGE_CHARS} characters max).`);
 
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (process.env.DEMO_MODE === "1" || !apiKey || apiKey.includes("PLACEHOLDER")) {
-    return ok(res, { demo: true, message: DEMO_MESSAGE, actions: [] });
-  }
-
   const doc = await loadMenuDoc();
   const items = doc.items.filter((item) => item.isActive !== false);
   const byId = Object.fromEntries(items.map((item) => [item.id, item]));
-  const history = cleanHistory(body.history);
   const cartLines = cleanCart(body.cart, byId);
+
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (process.env.DEMO_MODE === "1" || !apiKey || apiKey.includes("PLACEHOLDER")) {
+    // No key: use the deterministic parser so adding/removing from the tray still works in demo mode.
+    const reply = fallbackConcierge({ userText, items, cartLines });
+    return ok(res, { demo: true, message: reply.message, actions: sanitizeActions(reply.actions, byId) });
+  }
+
+  const history = cleanHistory(body.history);
   const model = CHATBOT.model;
 
   let data;

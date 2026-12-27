@@ -7,7 +7,7 @@ Source: the Bonti HTML draft, re-skinned for Jay's. Tokens live in `tailwind.con
 - Vertical rhythm: header (56 px) → status banners (only when needed) → hero (pt-2.5) → sub-hero (mt-2) → menu section (pt-2) with the sticky category bar (56 px) → footer. Page gutters `px-4`.
 - Hero: single rotating dish card on the sage surface — image, description, price chip and add control — at `h-[15.6svh] max-h-[180px] min-h-[134px]` (≈20% taller than the old 13svh strip). Swipe left/right to change; no dots or pause pill overlay. Content blurs out and unblurs after the next image decodes; if it is already loaded, the blur is a brief transition-only swap. The "Welcome to Jay's Bistro" eyebrow stays.
 - Above-the-fold target (360×740 and 390×844): header, hero, sub-hero, the pill bar and the first row of dishes. Verify on a real phone: this sandbox has no browser.
-- Bottom navigation: a floating dark "dynamic island" pill (Home, Favorites, Profile line icons, sliding active pill) pinned bottom-centre; the tray bar and chat FAB stack above it, and the footer keeps bottom padding so content clears it.
+- Bottom navigation: a floating dark "dynamic island" pill (Home, Favorites, Profile line icons, sliding active pill) pinned bottom-centre, with the round chat orb on its right; the tray bar stacks above it, and the footer keeps bottom padding so content clears it.
 - The open/closed + pickup/delivery strip is gone: that information lives behind the **(i)** button (`InfoSheet`) and in the footer.
 
 ## Colour (sampled from the logo)
@@ -65,8 +65,8 @@ Line-art, 24×24 grid, 1.6 stroke, round caps/joins, `currentColor` (`components
 | `SubHero` | Left horizontal **apricot**, right vertical **sage**; defaults are the two Arabian teas (ids 7 and 10); falls back to one full-width card |
 | `CategoryBar` | Sticky under the header, 56 px. Six pills with line-art icons (no "All"); the active pill follows the scroll (`useScrollSpy`) and slides into view; tapping a pill smooth-scrolls to its group. A magnifier sits at the end of the row; tapping it swaps the pills for the search field (same strip) |
 | `MenuSections` | One continuous grid. No repeated category headings: each group's first card is the scroll anchor (`data-group-start`) with an `sr-only` heading for screen readers. Search replaces the grid with ranked results |
-| `ProductCard` | 4:3 sage tile with every dish photo cropped full-bleed (`object-cover`); no-photo dishes show the category icon on the same tile. **Add control lives on the tile's bottom-right corner** (no layout shift): round **+** → **− 2 +**; **−** at 1 removes; "Sold out today" state. Heart toggle (top-right) saves the dish to Favorites on this device |
-| `BottomNav` | Floating dark "dynamic island" pill, bottom-centre: **Home**, **Favorites**, **Profile** with line icons and a sliding active pill; safe-area aware; styled to sit above the tray bar and chat FAB |
+| `ProductCard` | 4:3 sage tile with every dish photo cropped full-bleed (`object-cover`); no-photo dishes show the category icon on the same tile. **Add control lives on the tile's bottom-right corner** (no layout shift): round **+** → **− 2 +**; **−** at 1 removes; "Sold out today" state. Swallow dishes keep the round **+** and open `SwallowComboModal` instead. Heart toggle (top-right) saves the dish to Favorites on this device |
+| `BottomNav` | Floating dark "dynamic island" pill, bottom-centre: **Home**, **Favorites**, **Profile** with line icons and a sliding active pill, plus a round orange **chat orb** to its right that opens the concierge; tabs shrink at <380 px so the row fits 320 px; safe-area aware |
 | `FavoritesView` | Dishes hearted on this device (`jb:favorites:v1`), with an empty state that links back to the menu |
 | `ProfileView` | Customer details prefilled from the last checkout (`jb:customer:v1`) and saved back for future checkouts; loyalty card (`Level 1–10`, progress to next) and the full perks ladder — ₦250,000 spent is Level 3 (personal jug) |
 | `AddControl` | Shared round **+** / **− qty +** control used on cards, hero and modals; exposes accessible labels and pressed/decrement states |
@@ -75,13 +75,14 @@ Line-art, 24×24 grid, 1.6 stroke, round caps/joins, `currentColor` (`components
 | `StorefrontFooter` | Sage card: address, WhatsApp/call, hours, delivery/pickup summary and FAQ `<details>`; respects the mobile safe area |
 | `InfoSheet` | Behind the **(i)** header button: open/closed, hours (today highlighted), address, pickup note, delivery areas with fee + ETA, free-delivery/minimum, WhatsApp + call |
 | `StatusBanners` | Only when needed: orders paused, closed with auto-pause on, or the merchant's announcement |
-| `ProductModal` | Centred sheet, 4:3 full-bleed cover image area, stepper or "Add to Tray" |
+| `ProductModal` | Centred sheet, 4:3 full-bleed cover image area, stepper or "Add to tray"; swallow dishes show "Choose soup & protein" which opens `SwallowComboModal` |
+| `SwallowComboModal` | Bottom sheet for semo, pounded yam, amala, fufu and garri: required soup (Soups category) + optional protein (Protein category, excluding complete dishes like isi-ewu, pepper soup and nkwobi); adds all picked parts to the tray as separate lines, with the running total in the footer |
 | `CartBar` | Sticky "View tray · ₦X" pill |
 | `CartDrawer` | Tray → details step. Footer: round WhatsApp button + Checkout |
 | `Receipt` | Cream paper, torn edge, stamp **PAID** (live) / **TEST** (mock, test key) / **DEMO** (demo payment); zone, delivery and online-payment-fee lines; prints to PDF. Sits on a sage backdrop |
 | `MockPaymentPage` | Demo-only stand-in for Paystack (`/pay/demo/:id`): card / transfer / USSD, processing steps, simulate failure |
-| Console | Tabs: Overview, Menu, Home, Orders, Settings. Settings cards (`Section`) include the branded menu QR generator (`QrPanel`: logo centre, dot style, quiet zone, brand colours, animated preview, PNG/SVG download); `Badge` tones: good, warn, demo, soon, bad |
-| `ChatWidget` | FAB bottom-left of the frame (clear of right-aligned Add controls), above the bottom island and tray bar; bottom-sheet chat, 16 px input; calls server-side `/api/chat` so no AI key ships to the browser |
+| Console | Tabs: Overview, Menu, Home, Orders, Settings. The Overview quick actions include a **Menu QR code** card that jumps to the Settings QR section; the branded menu QR generator (`QrPanel`: logo centre, dot style, quiet zone, brand colours, PNG/SVG download, destination `/menu?welcome=1`); `Badge` tones: good, warn, demo, soon, bad |
+| `ChatWidget` | Opened from the chat orb right of `BottomNav` on every storefront view; bottom-sheet chat, 16 px input; calls server-side `/api/chat` so no AI key ships to the browser. Without a Gemini key it runs a deterministic demo concierge that still adds/removes dishes, quotes prices and summarises the tray |
 
 ## Image guidance (for the Phase 2 dashboard)
 - **Standard:** every dish photo uses the same full-bleed `object-cover` treatment: 4:3 tiles on cards, product modal and console previews; hero panels and thumbnails use full-bleed cover crops of the same source. Legacy `imageStyle` metadata is ignored.

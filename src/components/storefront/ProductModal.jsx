@@ -7,6 +7,7 @@ import { useBodyScrollLock } from "../../hooks/useBodyScrollLock.js";
 import { useEscapeKey } from "../../hooks/useEscapeKey.js";
 import { useFocusTrap } from "../../hooks/useFocusTrap.js";
 import { formatPrice, getDishUrl } from "../../lib/format.js";
+import { isSwallow } from "../../lib/swallow.js";
 import { SITE } from "../../config/site.js";
 
 /** Product detail sheet. Rendered only while an item is selected. */
@@ -21,6 +22,7 @@ export default function ProductModal({ item, icon, quantity, onClose, onAdd, onD
 
   if (!item) return null;
   const soldOut = item.isAvailable === false;
+  const swallow = isSwallow(item.id);
   const dishUrl = getDishUrl(item.id);
   const shareText = `Check out ${item.name} (${formatPrice(item.price)}) at ${SITE.name}!`;
 
@@ -77,6 +79,10 @@ export default function ProductModal({ item, icon, quantity, onClose, onAdd, onD
           <div className="mt-5">
             {soldOut ? (
               <p className="rounded-full bg-cream-300 py-3 text-center text-sm font-bold text-ink-700">Sold out today</p>
+            ) : swallow ? (
+              <button type="button" onClick={() => onAdd(item)} className="w-full rounded-full bg-leaf-700 py-3.5 text-sm font-bold uppercase tracking-widest text-white transition hover:bg-leaf-800 active:scale-[0.99]">
+                Choose soup &amp; protein · {formatPrice(item.price)}
+              </button>
             ) : quantity > 0 ? (
               <QuantityStepper quantity={quantity} label={item.name} onDecrement={() => onDecrement(item.id)} onIncrement={() => onAdd(item)} />
             ) : (

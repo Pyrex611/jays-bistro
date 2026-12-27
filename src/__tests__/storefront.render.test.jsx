@@ -74,8 +74,10 @@ describe("StorefrontPage (server render smoke test)", () => {
     expect(html).toContain('role="img" aria-label="Pounded Yam"');
   });
 
-  it("renders the AI concierge entry point and the /menu variant", () => {
-    expect(html).toContain("Open AI concierge");
+  it("renders the AI concierge entry point beside the bottom nav and the /menu variant", () => {
+    const nav = html.match(/<nav aria-label="Primary"[\s\S]*?<\/nav>/)[0];
+    expect(nav).toContain('aria-label="Open AI concierge"');
+    expect(nav.indexOf('aria-label="Profile"')).toBeLessThan(nav.indexOf('aria-label="Open AI concierge"'));
     expect(render({ scrollToMenu: true })).toContain("Jay&#x27;s Bistro");
   });
 
