@@ -1,9 +1,10 @@
+import { Heart } from "lucide-react";
 import AddControl from "../ui/AddControl.jsx";
 import FoodImage from "../ui/FoodImage.jsx";
 import { formatPrice } from "../../lib/format.js";
 
 /** Grid card: soft sage tile with the dish "floating" on it, name + price underneath. */
-export default function ProductCard({ item, icon, quantity, onOpen, onAdd, onDecrement, groupStart = false }) {
+export default function ProductCard({ item, icon, quantity, onOpen, onAdd, onDecrement, favorite = false, onToggleFavorite, groupStart = false }) {
   const soldOut = item.isAvailable === false;
   return (
     <div
@@ -21,6 +22,19 @@ export default function ProductCard({ item, icon, quantity, onOpen, onAdd, onDec
         >
           <FoodImage src={item.image} alt={item.name} icon={icon} className={`h-full w-full ${soldOut ? "opacity-40 grayscale" : ""}`} />
         </button>
+        {onToggleFavorite && (
+          <button
+            type="button"
+            onClick={() => onToggleFavorite(item.id)}
+            aria-label={favorite ? `Remove ${item.name} from favorites` : `Add ${item.name} to favorites`}
+            aria-pressed={favorite}
+            className={`absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full shadow-sm ring-1 ring-cream-300/70 transition active:scale-90 ${
+              favorite ? "bg-sun-500 text-leaf-950" : "bg-cream-50/90 text-leaf-700 hover:bg-cream-50"
+            }`}
+          >
+            <Heart size={15} strokeWidth={2} fill={favorite ? "currentColor" : "none"} aria-hidden="true" />
+          </button>
+        )}
         {soldOut ? (
           <span className="absolute inset-x-0 bottom-2 mx-auto w-fit rounded-full bg-cream-50 px-2.5 py-0.5 text-[11px] font-bold text-ink-700">Sold out today</span>
         ) : (

@@ -24,6 +24,8 @@ export default function App() {
             {/* Direct links to specific dishes that lead to the menu with the modal open */}
             <Route path="/dish/:id" element={<StorefrontPage scrollToMenu />} />
             <Route path="/item/:id" element={<StorefrontPage scrollToMenu />} />
+            <Route path="/favorites" element={<StorefrontPage view="favorites" />} />
+            <Route path="/profile" element={<StorefrontPage view="profile" />} />
             <Route path="/invoice/:id" element={<InvoicePage />} />
             {/* Demo payment page: stands in for Paystack until the account is connected (demo/live) */}
             <Route path="/pay/demo/:id" element={<MockPaymentPage />} />

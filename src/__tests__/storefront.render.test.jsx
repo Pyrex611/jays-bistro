@@ -86,6 +86,26 @@ describe("StorefrontPage (server render smoke test)", () => {
     expect(html).toContain("Do you deliver?");
     expect(html).toContain("Precious Events Centre");
   });
+
+  it("shows the bottom island nav with Home, Favorites and Profile", () => {
+    expect(html).toContain('aria-label="Primary"');
+    expect(html).toContain('aria-label="Home"');
+    expect(html).toContain('aria-label="Favorites"');
+    expect(html).toContain('aria-label="Profile"');
+  });
+
+  it("renders the favorites and profile views instead of the home menu", () => {
+    const favorites = render({ view: "favorites" });
+    expect(favorites).toContain("No favorites yet");
+    expect(favorites).toContain("Browse the menu");
+    expect(favorites).not.toContain('aria-roledescription="carousel"');
+
+    const profile = render({ view: "profile" });
+    expect(profile).toContain("Level 1 · Regular");
+    expect(profile).toContain("Personal jug");
+    expect(profile).toContain("Your details");
+    expect(profile).not.toContain('aria-roledescription="carousel"');
+  });
 });
 
 describe("ProductCard add control", () => {

@@ -1,0 +1,58 @@
+import { Link, useLocation } from "react-router-dom";
+import { Heart, Home, User } from "lucide-react";
+
+const TABS = [
+  { key: "home", to: "/", label: "Home", Icon: Home },
+  { key: "favorites", to: "/favorites", label: "Favorites", Icon: Heart },
+  { key: "profile", to: "/profile", label: "Profile", Icon: User },
+];
+
+const activeKeyFor = (pathname) => {
+  if (pathname.startsWith("/favorites")) return "favorites";
+  if (pathname.startsWith("/profile")) return "profile";
+  return "home";
+};
+
+/** Floating bottom "dynamic island" nav: Home, Favorites, Profile with a sliding active pill. */
+export default function BottomNav() {
+  const { pathname } = useLocation();
+  const activeKey = activeKeyFor(pathname);
+  const activeIndex = Math.max(0, TABS.findIndex((t) => t.key === activeKey));
+
+  return (
+    <nav aria-label="Primary" className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+      <div className="pointer-events-auto relative rounded-full bg-leaf-950/95 p-1.5 shadow-fab ring-1 ring-white/10 backdrop-blur-xl">
+        <span
+          aria-hidden="true"
+          className="absolute left-1.5 top-1.5 h-14 w-20 rounded-full bg-cream-50 shadow-sm transition-transform duration-300"
+          style={{ transform: `translateX(${activeIndex * 100}%)`, transitionTimingFunction: "cubic-bezier(0.34, 1.56, 0.64, 1)" }}
+        />
+        <ul className="relative flex items-center">
+          {TABS.map(({ key, to, label, Icon }) => {
+            const active = key === activeKey;
+            return (
+              <li key={key}>
+                <Link
+                  to={to}
+                  aria-label={label}
+                  aria-current={active ? "page" : undefined}
+                  className={`flex h-14 w-20 flex-col items-center justify-center gap-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide transition-colors duration-200 ${
+                    active ? "text-leaf-800" : "text-cream-100/70 hover:text-cream-50"
+                  }`}
+                >
+                  <Icon
+                    size={20}
+                    strokeWidth={1.7}
+                    aria-hidden="true"
+                    className={`transition-transform duration-300 ${active ? "-translate-y-0.5 scale-110" : "scale-100"}`}
+                  />
+                  <span>{label}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </nav>
+  );
+}

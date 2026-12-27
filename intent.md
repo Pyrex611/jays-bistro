@@ -92,7 +92,7 @@ SEO prerendering decision, AI concierge behind the API, kitchen notifications, o
 | R1.10 | Pure logic is unit-tested; the page has a render smoke test; lint, test and build pass | ✅ |
 
 ### Deliberate differences from the legacy site (Phase 1)
-- Bottom pill navigation removed (single-page layout makes it redundant). `/menu` still works.
+- Bottom navigation is a floating "dynamic island" pill with Home, Favorites and Profile (restored on top of the single-page layout). `/menu` still works.
 - Search bar and the "40% off" promo banner are **not** in the Bonti layout. See open questions Q2, Q3.
 - Cart state is immutable and validated (fixes a latent double-add bug when React StrictMode runs updaters twice).
 - Chatbot actions from the model are validated (unknown items, bad quantities and unknown verbs are dropped).

@@ -4,6 +4,7 @@ import Header from "../components/layout/Header.jsx";
 import InfoSheet from "../components/layout/InfoSheet.jsx";
 import SeoHead from "../components/layout/SeoHead.jsx";
 import StatusBanners from "../components/layout/StatusBanners.jsx";
+import BottomNav from "../components/layout/BottomNav.jsx";
 import HeroCarousel from "../components/storefront/HeroCarousel.jsx";
 import SubHero from "../components/storefront/SubHero.jsx";
 import CategoryBar from "../components/storefront/CategoryBar.jsx";
@@ -11,6 +12,8 @@ import MenuSections from "../components/storefront/MenuSections.jsx";
 import MenuIntro from "../components/storefront/MenuIntro.jsx";
 import StorefrontFooter from "../components/storefront/StorefrontFooter.jsx";
 import ProductModal from "../components/storefront/ProductModal.jsx";
+import FavoritesView from "../components/storefront/FavoritesView.jsx";
+import ProfileView from "../components/storefront/ProfileView.jsx";
 import CartBar from "../components/cart/CartBar.jsx";
 import CartDrawer from "../components/cart/CartDrawer.jsx";
 import ChatWidget from "../components/chat/ChatWidget.jsx";
@@ -18,6 +21,7 @@ import { SITE } from "../config/site.js";
 import { useMenu } from "../context/MenuContext.js";
 import { useCart } from "../hooks/useCart.js";
 import { useCheckout } from "../hooks/useCheckout.js";
+import { useFavorites } from "../hooks/useFavorites.js";
 import { useScrollSpy } from "../hooks/useScrollSpy.js";
 import { searchItems } from "../lib/search.js";
 import { track } from "../lib/track.js";
@@ -40,9 +44,10 @@ const spyLine = () => {
 };
 
 /** The storefront. One continuous menu; the sticky bar follows the scroll; search collapses into a magnifier. */
-export default function StorefrontPage({ scrollToMenu = false }) {
+export default function StorefrontPage({ scrollToMenu = false, view = "home" }) {
   const { activeItems, byId, groups, iconByCategory, hero, subhero, settings } = useMenu();
   const cart = useCart(byId);
+  const { ids: favoriteIds, toggle: toggleFavorite } = useFavorites();
   const { add: addToCart } = cart;
   const checkout = useCheckout({ lines: cart.lines, total: cart.subtotal, whatsapp: settings.business.whatsapp });
 
@@ -60,7 +65,7 @@ export default function StorefrontPage({ scrollToMenu = false }) {
   const [cartOpen, setCartOpen] = useState(false);
   const [infoOpen, setInfoOpen] = useState(false);
   const [showIntro, setShowIntro] = useState(
-    () => scrollToMenu && searchParams.get("welcome") === "1" && !routeDishId,
+    () => view === "home" && scrollToMenu && searchParams.get("welcome") === "1" && !routeDishId,
   );
 
   const finishIntro = useCallback(() => {
@@ -85,10 +90,11 @@ export default function StorefrontPage({ scrollToMenu = false }) {
   const { active, jumpTo } = useScrollSpy(groupNames, { enabled: !searching, getLine: spyLine });
 
   useEffect(() => {
-    if (scrollToMenu) document.getElementById("menu")?.scrollIntoView({ behavior: "smooth" });
-  }, [scrollToMenu]);
+    if (view === "home" && scrollToMenu) document.getElementById("menu")?.scrollIntoView({ behavior: "smooth" });
+  }, [view, scrollToMenu]);
 
   const results = useMemo(() => (searching ? searchItems(activeItems, query) : []), [activeItems, query, searching]);
+  const favoriteItems = useMemo(() => activeItems.filter((i) => favoriteIds.includes(i.id)), [activeItems, favoriteIds]);
 
   const selectedProduct = selectedProductId != null ? byId[selectedProductId] ?? null : null;
 
@@ -134,56 +140,81 @@ export default function StorefrontPage({ scrollToMenu = false }) {
     setQuery("");
   }, []);
 
-  const isMenuPage = scrollToMenu || Boolean(targetDishParam);
+  const isMenuPage = view === "home" && (scrollToMenu || Boolean(targetDishParam));
+  const viewSeo =
+    view === "favorites"
+      ? { title: "Favorites · Jay's Bistro", description: "Your saved dishes at Jay's Bistro.", path: "/favorites" }
+      : view === "profile"
+        ? { title: "Profile · Jay's Bistro", description: "Your details and loyalty level at Jay's Bistro.", path: "/profile" }
+        : {};
 
   return (
     <div className="min-h-svh bg-cream-200">
-      <SeoHead isMenu={isMenuPage} settings={settings} item={selectedProduct} items={activeItems} />
+      <SeoHead isMenu={isMenuPage} settings={settings} item={selectedProduct} items={activeItems} {...viewSeo} />
 
       <div className="mx-auto min-h-svh max-w-md border-x border-cream-300 bg-cream-100 shadow-frame">
         <Header cartCount={cart.count} cartBump={cart.bump} onOpenCart={openCart} onOpenInfo={() => setInfoOpen(true)} />
 
         <main>
           <StatusBanners settings={settings} />
-          <HeroCarousel
-            items={hero}
-            iconByCategory={iconByCategory}
-            onOpenProduct={openProduct}
-            quantities={cart.quantities}
-            onAdd={addItem}
-            onDecrement={cart.decrement}
-          />
-          <SubHero items={subhero} iconByCategory={iconByCategory} onOpenProduct={openProduct} />
-
-          <section id="menu" aria-label={`${SITE.name} menu`} className="px-4 pb-6 pt-2">
-            <CategoryBar
-              groups={groups}
-              active={active}
-              onSelect={jumpTo}
-              searchOpen={searchOpen}
-              query={query}
-              onQueryChange={setQuery}
-              onOpenSearch={() => setSearchOpen(true)}
-              onCloseSearch={closeSearch}
-            />
-            <div className="mt-2">
-              <MenuSections
-                mode={searching ? "search" : "all"}
-                query={query}
-                items={searching ? results : activeItems}
-                groups={groups}
+          {view === "home" && (
+            <>
+              <HeroCarousel
+                items={hero}
                 iconByCategory={iconByCategory}
-                quantities={cart.quantities}
                 onOpenProduct={openProduct}
+                quantities={cart.quantities}
                 onAdd={addItem}
                 onDecrement={cart.decrement}
-                onClearSearch={closeSearch}
               />
-            </div>
-          </section>
+              <SubHero items={subhero} iconByCategory={iconByCategory} onOpenProduct={openProduct} />
+
+              <section id="menu" aria-label={`${SITE.name} menu`} className="px-4 pb-6 pt-2">
+                <CategoryBar
+                  groups={groups}
+                  active={active}
+                  onSelect={jumpTo}
+                  searchOpen={searchOpen}
+                  query={query}
+                  onQueryChange={setQuery}
+                  onOpenSearch={() => setSearchOpen(true)}
+                  onCloseSearch={closeSearch}
+                />
+                <div className="mt-2">
+                  <MenuSections
+                    mode={searching ? "search" : "all"}
+                    query={query}
+                    items={searching ? results : activeItems}
+                    groups={groups}
+                    iconByCategory={iconByCategory}
+                    quantities={cart.quantities}
+                    favoriteIds={favoriteIds}
+                    onToggleFavorite={toggleFavorite}
+                    onOpenProduct={openProduct}
+                    onAdd={addItem}
+                    onDecrement={cart.decrement}
+                    onClearSearch={closeSearch}
+                  />
+                </div>
+              </section>
+            </>
+          )}
+          {view === "favorites" && (
+            <FavoritesView
+              items={favoriteItems}
+              iconByCategory={iconByCategory}
+              quantities={cart.quantities}
+              favoriteIds={favoriteIds}
+              onToggleFavorite={toggleFavorite}
+              onOpenProduct={openProduct}
+              onAdd={addItem}
+              onDecrement={cart.decrement}
+            />
+          )}
+          {view === "profile" && <ProfileView />}
         </main>
 
-        <StorefrontFooter settings={settings} />
+        {view === "home" && <StorefrontFooter settings={settings} />}
       </div>
 
       {showIntro && <MenuIntro onFinish={finishIntro} />}
@@ -214,7 +245,10 @@ export default function StorefrontPage({ scrollToMenu = false }) {
         onRemove={cart.removeLine}
       />
 
-      <ChatWidget byId={byId} cartLines={cart.lines} onApplyActions={cart.applyActions} raised={cart.count > 0} />
+      {view === "home" && (
+        <ChatWidget byId={byId} cartLines={cart.lines} onApplyActions={cart.applyActions} raised={cart.count > 0} />
+      )}
+      <BottomNav />
     </div>
   );
 }

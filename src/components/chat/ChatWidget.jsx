@@ -65,7 +65,7 @@ export default function ChatWidget({ byId, cartLines, onApplyActions, raised = f
         className={`pointer-events-none fixed inset-x-0 bottom-0 z-30 transition-opacity ${open ? "opacity-0" : "opacity-100"}`}
         aria-hidden={open}
       >
-        <div className={`mx-auto flex max-w-md justify-end px-4 transition-[padding] ${raised ? "pb-[calc(5.25rem+env(safe-area-inset-bottom))]" : "pb-[calc(1rem+env(safe-area-inset-bottom))]"}`}>
+        <div className={`mx-auto flex max-w-md justify-start px-4 transition-[padding] ${raised ? "pb-[calc(9.5rem+env(safe-area-inset-bottom))]" : "pb-[calc(5.5rem+env(safe-area-inset-bottom))]"}`}>
           <button
             type="button"
             onClick={() => {

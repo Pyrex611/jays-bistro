@@ -6,8 +6,16 @@ import CategoryIcon from "../icons/CategoryIcon.jsx";
  * (see useScrollSpy); each group's first card carries `data-group-start` so the bar knows where we are and can jump there.
  * While searching, ranked results replace the grid.
  */
-export default function MenuSections({ mode, query, items, groups, iconByCategory, quantities, onOpenProduct, onAdd, onDecrement, onClearSearch }) {
+export default function MenuSections({ mode, query, items, groups, iconByCategory, quantities, favoriteIds, onToggleFavorite, onOpenProduct, onAdd, onDecrement, onClearSearch }) {
   const shared = { onOpen: onOpenProduct, onAdd, onDecrement };
+  const cardProps = (item) => ({
+    item,
+    icon: iconByCategory[item.category],
+    quantity: quantities[item.id] || 0,
+    favorite: favoriteIds?.includes(item.id) ?? false,
+    onToggleFavorite,
+    ...shared,
+  });
 
   if (mode === "search") {
     return (
@@ -24,7 +32,7 @@ export default function MenuSections({ mode, query, items, groups, iconByCategor
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-x-3 gap-y-4">
-            {items.map((item) => <ProductCard key={item.id} item={item} icon={iconByCategory[item.category]} quantity={quantities[item.id] || 0} {...shared} />)}
+            {items.map((item) => <ProductCard key={item.id} {...cardProps(item)} />)}
           </div>
         )}
       </div>
@@ -38,7 +46,7 @@ export default function MenuSections({ mode, query, items, groups, iconByCategor
   return (
     <div className="grid grid-cols-2 gap-x-3 gap-y-4">
       {ordered.map((item) => (
-        <ProductCard key={item.id} item={item} icon={iconByCategory[item.category]} quantity={quantities[item.id] || 0} groupStart={firstIds.has(item.id)} {...shared} />
+        <ProductCard key={item.id} {...cardProps(item)} groupStart={firstIds.has(item.id)} />
       ))}
     </div>
   );

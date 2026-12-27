@@ -5,8 +5,8 @@ import { formatPrice } from "../../lib/format.js";
 export default function CartBar({ count, total, onOpen }) {
   if (count === 0) return null;
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30">
-      <div className="mx-auto max-w-md px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-30">
+      <div className="mx-auto max-w-md px-4">
         <button
           type="button"
           onClick={onOpen}
