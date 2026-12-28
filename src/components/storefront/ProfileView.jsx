@@ -69,7 +69,7 @@ export default function ProfileView({ spend = 0 }) {
           <p className="mt-3 text-xs font-semibold text-leaf-900">Top level reached — thank you for being a regular.</p>
         )}
         <p className="mt-3 text-[11px] leading-relaxed text-leaf-900/80">
-          Purchases count toward your level 1–10. Accounts are coming soon; until then this device remembers your details and favorites.
+          Paid orders count toward your level 1–10. Accounts are coming soon; until then this device remembers your details, favorites and paid orders.
         </p>
       </section>
 

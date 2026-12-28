@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../services/api.js";
 import { clearStoredCart } from "../lib/cartStorage.js";
+import { recordPaidOrder, saveLastOrder } from "../lib/orderHistory.js";
 
 const POLL_MS = 3000;
 const POLL_MAX = 10;
@@ -33,6 +34,10 @@ export function useInvoice(id) {
         if (cancelled) return;
         if (res.status === "paid") {
           clearStoredCart();
+          recordPaidOrder({ id: res.receipt.id, total: res.receipt.total, mode: res.mode ?? res.receipt.payment?.mode });
+          if (Array.isArray(res.receipt.items) && res.receipt.items.length) {
+            saveLastOrder(res.receipt.items.map(({ id: itemId, quantity }) => ({ id: itemId, quantity })));
+          }
           setState({ phase: "paid", receipt: res.receipt, mode: res.mode });
           return;
         }

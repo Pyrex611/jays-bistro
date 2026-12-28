@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react";
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
 import MenuProvider from "./context/MenuProvider.jsx";
 import StorefrontPage from "./pages/StorefrontPage.jsx";
 
@@ -7,6 +7,7 @@ import StorefrontPage from "./pages/StorefrontPage.jsx";
 const MerchantPage = lazy(() => import("./pages/MerchantPage.jsx"));
 const InvoicePage = lazy(() => import("./pages/InvoicePage.jsx"));
 const MockPaymentPage = lazy(() => import("./pages/MockPaymentPage.jsx"));
+const NotFoundPage = lazy(() => import("./pages/NotFoundPage.jsx"));
 
 const basename = import.meta.env.BASE_URL.replace(/\/$/, "") || "/";
 
@@ -30,7 +31,7 @@ export default function App() {
             {/* Demo payment page: stands in for Paystack until the account is connected (demo/live) */}
             <Route path="/pay/demo/:id" element={<MockPaymentPage />} />
             <Route path="/merchant" element={<MerchantPage />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
+            <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </Suspense>
       </MenuProvider>

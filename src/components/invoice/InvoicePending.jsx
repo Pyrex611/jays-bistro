@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Bike, Clock, Lock, RefreshCw, Store } from "lucide-react";
 import { Field } from "../ui/FormField.jsx";
 import { inputClass } from "../ui/formStyles.js";
@@ -10,6 +11,7 @@ import { timeLeft } from "../../lib/receipt.js";
 
 /** An unpaid invoice (usually opened from the WhatsApp link): review, choose pickup/delivery, pay with Paystack. */
 export default function InvoicePending({ invoice, settings, confirming, gaveUp, onRefresh }) {
+  const navigate = useNavigate();
   const [now, setNow] = useState(() => Date.now());
   const [customer, setCustomer] = useState(() => ({ ...loadCustomer(), note: "" }));
   const [fulfilment, setFulfilment] = useState(invoice.fulfilment === "delivery" && settings.deliveryEnabled ? "delivery" : "pickup");
@@ -37,7 +39,8 @@ export default function InvoicePending({ invoice, settings, confirming, gaveUp, 
     try {
       saveCustomer(customer);
       const res = await api.payInvoice(invoice.id, { fulfilment, zoneId, customer });
-      window.location.assign(res.authorizationUrl);
+      if (typeof res.authorizationUrl === "string" && res.authorizationUrl.startsWith("/")) navigate(res.authorizationUrl);
+      else window.location.assign(res.authorizationUrl);
     } catch (err) {
       setFields(err.data?.fields ?? {});
       setError(err.status === 422 ? "" : err.message);

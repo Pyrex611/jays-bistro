@@ -2,6 +2,7 @@ import { useCallback, useState } from "react";
 import { api } from "../services/api.js";
 import { buildWhatsAppLink } from "../lib/whatsapp.js";
 import { saveCustomer } from "../lib/cartStorage.js";
+import { saveLastOrder } from "../lib/orderHistory.js";
 import { track } from "../lib/track.js";
 
 const payload = (lines) => lines.map((l) => ({ id: l.item.id, quantity: l.quantity }));
@@ -12,7 +13,7 @@ const payload = (lines) => lines.map((l) => ({ id: l.item.id, quantity: l.quanti
  *   shareOnWhatsApp()→ creates an expiring invoice and opens WhatsApp with the order + invoice link
  *                      (falls back to a plain message if the invoice can't be created, so ordering never breaks).
  */
-export function useCheckout({ lines, total, whatsapp }) {
+export function useCheckout({ lines, total, whatsapp, navigate }) {
   const [busy, setBusy] = useState(null); // "pay" | "whatsapp" | null
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState({});
@@ -26,7 +27,10 @@ export function useCheckout({ lines, total, whatsapp }) {
         saveCustomer(customer);
         track("checkout_click", { channel: "paystack", total });
         const res = await api.checkout({ items: payload(lines), fulfilment, zoneId, intent: "pay", customer });
-        window.location.assign(res.authorizationUrl); // Paystack's hosted page (or the demo payment page)
+        saveLastOrder(lines.map((l) => ({ id: l.item.id, quantity: l.quantity })));
+        // Internal payment pages (demo) stay an SPA transition; hosted Paystack pages need a full navigation.
+        if (typeof res.authorizationUrl === "string" && res.authorizationUrl.startsWith("/") && navigate) navigate(res.authorizationUrl);
+        else window.location.assign(res.authorizationUrl);
         return true; // leaving the page; keep the spinner up
       } catch (e) {
         setFieldErrors(e.data?.fields ?? {});
@@ -35,7 +39,7 @@ export function useCheckout({ lines, total, whatsapp }) {
         return false;
       }
     },
-    [lines, total],
+    [lines, total, navigate],
   );
 
   const shareOnWhatsApp = useCallback(
@@ -50,6 +54,7 @@ export function useCheckout({ lines, total, whatsapp }) {
 
       try {
         const inv = await api.checkout({ items: payload(lines), fulfilment, intent: "invoice" });
+        saveLastOrder(lines.map((l) => ({ id: l.item.id, quantity: l.quantity })));
         go(buildWhatsAppLink(lines, whatsapp, { invoiceUrl: inv.invoiceUrl, total: inv.total }));
       } catch (e) {
         // Business rules (paused store, sold out, minimum order) must be shown, not bypassed.
@@ -57,6 +62,7 @@ export function useCheckout({ lines, total, whatsapp }) {
           tab?.close();
           setError(e.message);
         } else {
+          saveLastOrder(lines.map((l) => ({ id: l.item.id, quantity: l.quantity })));
           go(buildWhatsAppLink(lines, whatsapp)); // network trouble: plain WhatsApp order still works
         }
       } finally {

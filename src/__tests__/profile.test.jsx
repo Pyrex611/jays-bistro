@@ -39,6 +39,14 @@ describe("ProfileView", () => {
     expect(html).toContain("Personal jug");
     expect(html).toContain("Level 10 · Black Card");
     expect(html).toContain("Save details");
+    expect(html).toContain("paid orders");
+  });
+
+  it("reflects paid-order spend in the member level", () => {
+    const html = renderToStaticMarkup(<ProfileView spend={250_000} />);
+    expect(html).toContain("Level 3 · Jug Club");
+    expect(html).toContain("₦250,000 spent");
+    expect(html).toContain("Next: Level 4 · Priority");
   });
 });
 

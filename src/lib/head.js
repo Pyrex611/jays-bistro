@@ -66,6 +66,8 @@ export function applySeo(seo) {
 export function applyPageHead({ title, robots, themeColor = DEFAULT_THEME_COLOR } = {}) {
   if (typeof document === "undefined") return;
   if (title) document.title = title;
-  upsertMeta("name", "robots", robots || "index, follow");
+  const robotsValue = robots || "index, follow";
+  upsertMeta("name", "robots", robotsValue);
+  if (robotsValue.includes("noindex")) document.head.querySelector('link[rel="canonical"]')?.remove();
   upsertMeta("name", "theme-color", themeColor);
 }

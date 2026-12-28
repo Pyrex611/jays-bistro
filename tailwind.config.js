@@ -30,6 +30,8 @@ export default {
           50: "#F6F7F4", 100: "#ECEFEA", 200: "#D6DCD4", 300: "#B1BAB1", 400: "#85928A",
           500: "#5C6B61", 600: "#46554B", 700: "#2F3D34", 800: "#1F2D24", 900: "#121C16",
         },
+        // Third-party payment brand colours (OPay button and sheet only).
+        opay: { teal: "#1DCF9F", navy: "#210F60" },
       },
       fontFamily: {
         sans: ["Outfit", "system-ui", "-apple-system", "sans-serif"],

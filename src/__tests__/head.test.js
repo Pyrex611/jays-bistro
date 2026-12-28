@@ -89,4 +89,11 @@ describe("applyPageHead", () => {
     expect(doc.head.children.find((n) => n.attrs.name === "robots").attrs.content).toBe("noindex, nofollow");
     expect(doc.head.children.find((n) => n.attrs.name === "theme-color").attrs.content).toBe("#B7D0BE");
   });
+
+  it("drops the canonical tag on noindex pages (404, console, invoices)", () => {
+    const doc = fakeDocument([el("link", { rel: "canonical", href: `${SITE.url}/` })]);
+    vi.stubGlobal("document", doc);
+    applyPageHead({ title: "Page not found · Jay's Bistro", robots: "noindex, nofollow" });
+    expect(doc.head.children.find((n) => n.attrs.rel === "canonical").removed).toBe(true);
+  });
 });

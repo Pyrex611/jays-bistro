@@ -277,4 +277,33 @@ describe("CartDrawer checkout row", () => {
     expect(drawer({ unavailable: [{ item: { ...item, isAvailable: false } }] })).toContain("Sold out today: Party Jollof Rice");
     expect(drawer({ settings: { ...DEFAULT_SETTINGS, minOrder: 5000 } })).toContain("Minimum order is ₦5,000. Add ₦2,000 more.");
   });
+
+  it("adds a round OPay button between WhatsApp and Checkout only when OPay details are configured", () => {
+    const settings = normalizeSettings({ business: { opayAccountNumber: "08123456789", opayAccountName: "Jay's Bistro" } });
+    const html = drawer({ settings });
+    const whatsapp = html.indexOf('aria-label="Order on WhatsApp"');
+    const opay = html.indexOf('aria-label="Pay with OPay transfer"');
+    const pay = html.indexOf(">Checkout</button>");
+    expect(whatsapp).toBeGreaterThan(-1);
+    expect(opay).toBeGreaterThan(whatsapp);
+    expect(pay).toBeGreaterThan(opay);
+    expect(html).toContain("bg-opay-teal");
+    expect(drawer()).not.toContain('aria-label="Pay with OPay transfer"');
+  });
+
+  it("shows loyalty progress in the tray and what this order will unlock", () => {
+    const html = drawer({ spend: 240_000, subtotal: 15_000, lines: [{ item, quantity: 10, lineTotal: 15_000 }] });
+    expect(html).toContain("Level 2 · Insider");
+    expect(html).toContain("₦10,000 to Level 3");
+    expect(html).toContain("unlocks Level 3 · Jug Club once paid");
+    expect(html).toContain('role="progressbar"');
+    expect(html).toContain("aria-valuenow=\"93\"");
+  });
+
+  it("offers to reorder the last order when the tray is empty", () => {
+    const empty = drawer({ lines: [], subtotal: 0, unavailable: [], lastOrder: { lines: [], count: 2, total: 3000 } });
+    expect(empty).toContain("Reorder last order · ₦3,000");
+    expect(empty).toContain("Explore the menu");
+    expect(drawer({ lines: [], subtotal: 0, unavailable: [] })).not.toContain("Reorder last order");
+  });
 });

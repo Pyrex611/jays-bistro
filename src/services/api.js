@@ -5,7 +5,13 @@ async function request(path, { method = "GET", body, portal = false, signal } = 
   const headers = {};
   if (body !== undefined) headers["Content-Type"] = "application/json";
   if (portal) headers["X-Requested-With"] = "jb-portal"; // CSRF defence for merchant calls
-  const res = await fetch(path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body), credentials: "same-origin", signal });
+  let res;
+  try {
+    res = await fetch(path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body), credentials: "same-origin", signal });
+  } catch (err) {
+    if (err?.name === "AbortError") throw err;
+    throw Object.assign(new Error("Couldn't reach the server. Check your connection and try again."), { status: 0, cause: err });
+  }
   let data = null;
   try {
     data = await res.json();

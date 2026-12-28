@@ -20,7 +20,9 @@ import { useMenu } from "../context/MenuContext.js";
 import { useCart } from "../hooks/useCart.js";
 import { useCheckout } from "../hooks/useCheckout.js";
 import { useFavorites } from "../hooks/useFavorites.js";
+import { useLastOrder, useLoyaltySpend } from "../hooks/useOrderMemory.js";
 import { useScrollSpy } from "../hooks/useScrollSpy.js";
+import { cartCount, cartTotal, resolveCartLines } from "../lib/cart.js";
 import { searchItems } from "../lib/search.js";
 import { comboOptions, isSwallow } from "../lib/swallow.js";
 import { track } from "../lib/track.js";
@@ -53,11 +55,12 @@ export default function StorefrontPage({ scrollToMenu = false, view = "home" }) 
   const cart = useCart(byId);
   const { ids: favoriteIds, toggle: toggleFavorite } = useFavorites();
   const { add: addToCart } = cart;
-  const checkout = useCheckout({ lines: cart.lines, total: cart.subtotal, whatsapp: settings.business.whatsapp });
-
   const { id: routeDishId } = useParams();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  const checkout = useCheckout({ lines: cart.lines, total: cart.subtotal, whatsapp: settings.business.whatsapp, navigate });
+  const lastOrderSnapshot = useLastOrder();
+  const loyaltySpend = useLoyaltySpend();
 
   // Parse direct dish link from query string (?dish=... or ?item=...) or route param (/dish/:id)
   const targetDishParam = routeDishId || searchParams.get("dish") || searchParams.get("item");
@@ -103,6 +106,11 @@ export default function StorefrontPage({ scrollToMenu = false, view = "home" }) 
   const results = useMemo(() => (searching ? searchItems(activeItems, query) : []), [activeItems, query, searching]);
   const comboChoices = useMemo(() => comboOptions(activeItems), [activeItems]);
   const favoriteItems = useMemo(() => activeItems.filter((i) => favoriteIds.includes(i.id)), [activeItems, favoriteIds]);
+  const lastOrder = useMemo(() => {
+    if (!lastOrderSnapshot) return null;
+    const lines = resolveCartLines(lastOrderSnapshot.items, byId).filter((l) => l.item.isAvailable !== false);
+    return lines.length ? { lines, count: cartCount(lines), total: cartTotal(lines) } : null;
+  }, [lastOrderSnapshot, byId]);
 
   const selectedProduct = selectedProductId != null ? byId[selectedProductId] ?? null : null;
 
@@ -144,6 +152,11 @@ export default function StorefrontPage({ scrollToMenu = false, view = "home" }) 
     },
     [addToCart, closeProduct],
   );
+  const reorderLastOrder = useCallback(() => {
+    if (!lastOrder) return;
+    lastOrder.lines.forEach(({ item, quantity }) => addToCart(item.id, quantity));
+    track("reorder", { count: lastOrder.count });
+  }, [lastOrder, addToCart]);
   const confirmCombo = useCallback(
     ({ item, soup, protein }) => {
       [item, soup, protein].filter(Boolean).forEach((part) => {
@@ -241,7 +254,7 @@ export default function StorefrontPage({ scrollToMenu = false, view = "home" }) 
               onDecrement={cart.decrement}
             />
           )}
-          {view === "profile" && <ProfileView />}
+          {view === "profile" && <ProfileView spend={loyaltySpend} />}
         </main>
 
         {view === "home" && <StorefrontFooter settings={settings} />}
@@ -289,6 +302,9 @@ export default function StorefrontPage({ scrollToMenu = false, view = "home" }) 
         onIncrement={(id) => cart.add(id)}
         onDecrement={cart.decrement}
         onRemove={cart.removeLine}
+        spend={loyaltySpend}
+        lastOrder={lastOrder}
+        onReorder={reorderLastOrder}
       />
 
       {chatMounted && (

@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite --host",
     "build": "vite build",
-    "postbuild": "node scripts/prerender.mjs",
+    "postbuild": "node scripts/prerender.mjs && node scripts/build-sw.mjs",
     "start": "vite preview --host",
     "preview": "vite preview",
     "lint": "eslint .",

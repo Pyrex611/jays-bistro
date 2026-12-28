@@ -4,7 +4,7 @@
  * — call sites do not change.
  *
  * Event names in use:
- *   product_view, add_to_cart, cart_open, checkout_click, chat_open, chat_message
+ *   product_view, add_to_cart, cart_open, checkout_click, opay_open, reorder, chat_open, chat_message
  */
 export function track(event, props = {}) {
   if (import.meta.env.DEV) {
