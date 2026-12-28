@@ -33,7 +33,7 @@ export default function Receipt({ receipt, mode, whatsapp = SITE.whatsappNumber 
     <div>
       <div className="print-paper receipt-edge-bottom relative bg-cream-50 px-6 pb-8 pt-7 text-ink-900 shadow-card">
         <span
-          className="pointer-events-none absolute right-5 top-24 -rotate-12 rounded-md border-[3px] border-sun-500 px-2.5 py-0.5 font-display text-lg font-black tracking-widest text-sun-500 opacity-90"
+          className="pointer-events-none absolute right-4 top-3 -rotate-12 rounded-md border-[3px] border-sun-500 px-2.5 py-0.5 font-display text-lg font-black tracking-widest text-sun-500 opacity-90"
           aria-label={isTestMode(mode) ? (mode === "demo" ? "Demo payment" : "Test payment") : "Paid"}
         >
           {isTestMode(mode) ? (mode === "demo" ? "DEMO" : "TEST") : "PAID"}

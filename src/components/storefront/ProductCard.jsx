@@ -31,11 +31,11 @@ export default function ProductCard({ item, icon, quantity, onOpen, onAdd, onDec
             onClick={() => onToggleFavorite(item.id)}
             aria-label={favorite ? `Remove ${item.name} from favorites` : `Add ${item.name} to favorites`}
             aria-pressed={favorite}
-            className={`absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full shadow-sm ring-1 ring-cream-300/70 transition active:scale-90 ${
+            className={`absolute right-2 top-2 flex h-9 w-9 items-center justify-center rounded-full shadow-sm ring-1 ring-cream-300/70 transition active:scale-90 ${
               favorite ? "bg-sun-500 text-leaf-950" : "bg-cream-50/90 text-leaf-700 hover:bg-cream-50"
             }`}
           >
-            <Heart size={15} strokeWidth={2} fill={favorite ? "currentColor" : "none"} aria-hidden="true" />
+            <Heart size={16} strokeWidth={2} fill={favorite ? "currentColor" : "none"} aria-hidden="true" />
           </button>
         )}
         {soldOut ? (

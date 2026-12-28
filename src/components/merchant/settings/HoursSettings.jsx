@@ -39,7 +39,7 @@ export default function HoursSettings({ settings, set }) {
           {settings.closures.map((c) => (
             <li key={c.date} className="flex items-center justify-between gap-2 rounded-xl border border-cream-300 bg-cream-100 px-3 py-2 text-sm">
               <span><b>{c.date}</b>{c.note && <span className="text-ink-500"> · {c.note}</span>}</span>
-              <button type="button" aria-label={`Remove closure ${c.date}`} onClick={() => set({ closures: settings.closures.filter((x) => x.date !== c.date) })} className="flex h-8 w-8 items-center justify-center rounded-full text-red-600 hover:bg-red-50"><Trash2 size={14} /></button>
+              <button type="button" aria-label={`Remove closure ${c.date}`} onClick={() => set({ closures: settings.closures.filter((x) => x.date !== c.date) })} className="flex h-9 w-9 items-center justify-center rounded-full text-red-600 hover:bg-red-50"><Trash2 size={14} /></button>
             </li>
           ))}
           {settings.closures.length === 0 && <li className="text-xs text-ink-500">None. Add public holidays or days off.</li>}

@@ -129,7 +129,7 @@ export default function AlertsSettings({ capabilities }) {
             <ul className="mt-1 flex flex-wrap gap-2">
               {cfg.email.recipients.map((r) => (
                 <li key={r} className="inline-flex items-center gap-1 rounded-full bg-sage-200 py-1 pl-3 pr-1 text-xs font-semibold text-leaf-900">{r}
-                  <button type="button" aria-label={`Remove ${r}`} onClick={() => patchEmail({ recipients: cfg.email.recipients.filter((x) => x !== r) })} className="flex h-6 w-6 items-center justify-center rounded-full hover:bg-sage-300"><X size={12} /></button>
+                  <button type="button" aria-label={`Remove ${r}`} onClick={() => patchEmail({ recipients: cfg.email.recipients.filter((x) => x !== r) })} className="flex h-9 w-9 items-center justify-center rounded-full hover:bg-sage-300"><X size={12} /></button>
                 </li>
               ))}
               {cfg.email.recipients.length === 0 && <li className="text-xs text-ink-500">No recipients yet.</li>}

@@ -28,7 +28,8 @@ export default function CategoryBar({ groups, active, onSelect, searchOpen, quer
 
   return (
     <div data-category-bar className="sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-30 -mx-4 bg-cream-100/95 backdrop-blur">
-      <div className="relative h-14">
+      {/* overflow-hidden clips the off-screen search/pill layers so their translate never widens the page */}
+      <div className="relative h-14 overflow-hidden">
         <nav
           ref={scroller}
           aria-label="Menu categories"
@@ -45,7 +46,7 @@ export default function CategoryBar({ groups, active, onSelect, searchOpen, quer
                 aria-current={on ? "true" : undefined}
                 tabIndex={searchOpen ? -1 : 0}
                 onClick={() => onSelect(g.name)}
-                className={`inline-flex flex-shrink-0 items-center gap-1.5 rounded-full py-2 pl-3 pr-3.5 text-xs font-bold tracking-wide ring-1 transition-colors duration-300 ${on ? "bg-leaf-700 text-white ring-leaf-700" : "bg-cream-50 text-ink-700 ring-cream-300 hover:bg-cream-200"}`}
+                className={`inline-flex min-h-9 flex-shrink-0 items-center gap-1.5 rounded-full py-2 pl-3 pr-3.5 text-xs font-bold tracking-wide ring-1 transition-colors duration-300 ${on ? "bg-leaf-700 text-white ring-leaf-700" : "bg-cream-50 text-ink-700 ring-cream-300 hover:bg-cream-200"}`}
               >
                 <CategoryIcon name={g.icon} size={18} className={on ? "text-sun-300" : "text-leaf-600"} />
                 <span>{g.name}</span>
@@ -87,7 +88,7 @@ export default function CategoryBar({ groups, active, onSelect, searchOpen, quer
               aria-label="Search the menu"
               autoComplete="off"
               // 16px text prevents iOS Safari from zooming the page on focus
-              className="h-11 w-full rounded-full border border-cream-300 bg-cream-50 pl-4 pr-10 text-base text-ink-900 outline-none placeholder:text-ink-400 focus:border-leaf-500 focus:ring-2 focus:ring-leaf-200 [&::-webkit-search-cancel-button]:hidden"
+              className="h-11 w-full rounded-full border border-cream-300 bg-cream-50 pl-4 pr-10 text-base text-ink-900 outline-none placeholder:text-ink-500 focus:border-leaf-500 focus:ring-2 focus:ring-leaf-200 [&::-webkit-search-cancel-button]:hidden"
             />
             {query && (
               <button type="button" onClick={() => { onQueryChange(""); input.current?.focus(); }} aria-label="Clear search" className="absolute right-1 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-ink-500 hover:bg-cream-200">

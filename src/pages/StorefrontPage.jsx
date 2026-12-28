@@ -103,6 +103,11 @@ export default function StorefrontPage({ scrollToMenu = false, view = "home" }) 
     if (view === "home" && scrollToMenu) document.getElementById("menu")?.scrollIntoView({ behavior: "smooth" });
   }, [view, scrollToMenu]);
 
+  // Routes that don't scroll to the menu start at the top (BottomNav links would otherwise keep the old scroll offset).
+  useEffect(() => {
+    if (view !== "home" || (!scrollToMenu && !targetDishParam)) window.scrollTo(0, 0);
+  }, [view, scrollToMenu, targetDishParam]);
+
   const results = useMemo(() => (searching ? searchItems(activeItems, query) : []), [activeItems, query, searching]);
   const comboChoices = useMemo(() => comboOptions(activeItems), [activeItems]);
   const favoriteItems = useMemo(() => activeItems.filter((i) => favoriteIds.includes(i.id)), [activeItems, favoriteIds]);
@@ -169,15 +174,24 @@ export default function StorefrontPage({ scrollToMenu = false, view = "home" }) 
   );
   const closeCombo = useCallback(() => setComboItem(null), []);
   const openChat = useCallback(() => {
+    setCartOpen(false);
+    setInfoOpen(false);
     setChatMounted(true);
     setChatOpen(true);
     track("chat_open");
   }, []);
   const closeChat = useCallback(() => setChatOpen(false), []);
   const openCart = () => {
+    setChatOpen(false);
     setCartOpen(true);
     track("cart_open", { count: cart.count });
   };
+  const openSearch = useCallback(() => {
+    setSearchOpen(true);
+    const menu = document.getElementById("menu");
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    menu?.scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
+  }, []);
   const closeSearch = useCallback(() => {
     setSearchOpen(false);
     setQuery("");
@@ -220,7 +234,7 @@ export default function StorefrontPage({ scrollToMenu = false, view = "home" }) 
                   searchOpen={searchOpen}
                   query={query}
                   onQueryChange={setQuery}
-                  onOpenSearch={() => setSearchOpen(true)}
+                  onOpenSearch={openSearch}
                   onCloseSearch={closeSearch}
                 />
                 <div className="mt-2">

@@ -272,7 +272,7 @@ export default function LayoutManager({ draft, setDraft }) {
                         setLayout({ subheroIds: subheroIds.filter((_, i) => i !== slot) })
                       }
                       aria-label="Remove"
-                      className="flex h-8 w-8 items-center justify-center rounded-full text-red-600 ring-1 ring-red-200 hover:bg-red-50"
+                      className="flex h-9 w-9 items-center justify-center rounded-full text-red-600 ring-1 ring-red-200 hover:bg-red-50"
                     >
                       <Trash2 size={13} />
                     </button>

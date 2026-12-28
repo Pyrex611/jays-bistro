@@ -3,6 +3,7 @@ import { Bot, Send, X } from "lucide-react";
 import { askConcierge } from "../../services/concierge.js";
 import { useBodyScrollLock } from "../../hooks/useBodyScrollLock.js";
 import { useEscapeKey } from "../../hooks/useEscapeKey.js";
+import { useFocusTrap } from "../../hooks/useFocusTrap.js";
 import { track } from "../../lib/track.js";
 
 const ERROR_MESSAGE = "I'm having trouble connecting.";
@@ -17,9 +18,11 @@ export default function ChatWidget({ open, onClose, byId, cartLines, onApplyActi
   const [typing, setTyping] = useState(false);
   const endRef = useRef(null);
   const inputRef = useRef(null);
+  const panelRef = useRef(null);
 
   useBodyScrollLock(open);
   useEscapeKey(open, onClose);
+  useFocusTrap(open, panelRef);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -63,6 +66,7 @@ export default function ChatWidget({ open, onClose, byId, cartLines, onApplyActi
       <div className="absolute inset-0 bg-leaf-950/50 backdrop-blur-sm" onClick={onClose} />
 
       <aside
+        ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-label="Jay's AI concierge"
