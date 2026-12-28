@@ -87,9 +87,10 @@ describe("service worker build", () => {
     expect(template).toContain("clients.claim");
   });
 
-  it("configures the production rewrite as a valid SPA catch-all and no-caches sw.js", () => {
+  it("configures the production rewrite as a valid SPA catch-all (destination '/' because cleanUrls is on) and no-caches sw.js", () => {
     const vercel = JSON.parse(fs.readFileSync(path.join(root, "vercel.json"), "utf8"));
-    expect(vercel.rewrites).toContainEqual({ source: "/(.*)", destination: "/index.html" });
+    expect(vercel.cleanUrls).toBe(true);
+    expect(vercel.rewrites).toContainEqual({ source: "/(.*)", destination: "/" });
     const swHeaders = vercel.headers.find((h) => h.source === "/sw.js");
     expect(swHeaders.headers).toContainEqual({ key: "Cache-Control", value: "public, max-age=0, must-revalidate" });
   });

@@ -75,7 +75,7 @@ npm run images:optimize # rebuild 800w + 400w JPEG variants in public/menu (shar
 - Hobby plan is non-commercial: do not take real payments on it (ADR-0007).
 
 ## Known gotchas
-- `vercel.json` rewrites every non-`/api`, non-`/menu/` (images), non-`/assets/` path to `index.html`. Dish photos live in `public/menu/` (stable URLs the console can reference); do not rename them.
+- `vercel.json` rewrites every non-file path (SPA routes like `/merchant`, `/pay/demo/:id`, `/404`) to `/` (`cleanUrls` is on, so never use `/index.html` as the destination). Files and `/api` functions take precedence. Dish photos live in `public/menu/` (stable URLs the console can reference); do not rename them.
 - The 8 bundled photos reach `public/menu/` via `npm run images:migrate` (one time). Merchant uploads go to S3 `images/`.
 - Production without S3 variables: storefront works from the bundled menu; `/merchant`, invoices and orders do not.
 - Mock payments only run when there is no Paystack key AND the deployment is not production.
