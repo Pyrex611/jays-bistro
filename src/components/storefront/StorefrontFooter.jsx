@@ -50,7 +50,7 @@ export default function StorefrontFooter({ settings }) {
         <div className="flex items-center gap-3">
           <img src={assetUrl(SITE.logoPath)} alt="" width="40" height="40" className="h-10 w-10 rounded-full border border-white/40 bg-cream-50 object-cover" />
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.28em] text-leaf-900">{SITE.locationLabel}</p>
+            <p className="text-xs font-bold uppercase tracking-[0.28em] text-leaf-900">{SITE.locationLabel}</p>
             <h2 id="footer-heading" className="font-display text-xl font-extrabold tracking-tight text-leaf-950">Visit {SITE.name}</h2>
           </div>
         </div>
@@ -89,7 +89,7 @@ export default function StorefrontFooter({ settings }) {
             ))}
           </ul>
           {settings.closures.length > 0 && (
-            <p className="mt-2 text-[11px] text-ink-500">Special closures: {settings.closures.map((c) => c.date).join(", ")}</p>
+            <p className="mt-2 text-xs text-ink-500">Special closures: {settings.closures.map((c) => c.date).join(", ")}</p>
           )}
         </section>
 
@@ -133,7 +133,7 @@ export default function StorefrontFooter({ settings }) {
         </div>
       </section>
 
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-ink-500">
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-500">
         <p>© {new Date().getFullYear()} {SITE.name} · {SITE.address.locality}, {SITE.address.region}</p>
         <Link to="/menu" className="font-bold text-leaf-700 underline underline-offset-2">Full menu</Link>
       </div>

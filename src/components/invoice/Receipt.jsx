@@ -42,13 +42,13 @@ export default function Receipt({ receipt, mode, whatsapp = SITE.whatsappNumber 
         <div className="text-center">
           <img src={assetUrl(SITE.logoPath)} alt="" width="56" height="56" className="mx-auto h-14 w-14 rounded-full border border-cream-300 object-cover" />
           <p className="mt-2 font-display text-lg font-extrabold text-leaf-700">{SITE.name}</p>
-          <p className="text-[11px] text-ink-500">{SITE.address.street}, {SITE.address.locality}, {SITE.address.region}</p>
+          <p className="text-xs text-ink-500">{SITE.address.street}, {SITE.address.locality}, {SITE.address.region}</p>
         </div>
 
         <Rule />
         <div className="flex items-end justify-between">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-ink-500">Receipt</p>
+            <p className="text-xs font-bold uppercase tracking-[0.25em] text-ink-500">Receipt</p>
             <p className="font-display text-2xl font-black tracking-wide text-leaf-800">{receipt.code}</p>
           </div>
           <p className="text-right text-xs leading-snug text-ink-600">{when.date}<br />{when.time}</p>
@@ -75,7 +75,7 @@ export default function Receipt({ receipt, mode, whatsapp = SITE.whatsappNumber 
         <Rule />
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-xs">
           <dt className="text-ink-500">Paid with</dt><dd className="text-right font-semibold">{channelLabel(receipt.payment.channel)} · Paystack</dd>
-          <dt className="text-ink-500">Reference</dt><dd className="break-all text-right font-mono text-[11px]">{receipt.payment.reference}</dd>
+          <dt className="text-ink-500">Reference</dt><dd className="break-all text-right font-mono text-xs">{receipt.payment.reference}</dd>
           <dt className="text-ink-500">Customer</dt><dd className="text-right font-semibold">{receipt.customer.name}</dd>
           <dt className="text-ink-500">{delivery ? "Deliver to" : "Pickup at"}</dt>
           <dd className="text-right font-semibold">{delivery ? `${receipt.zone?.name ? `${receipt.zone.name} — ` : ""}${receipt.customer.address}` : `${SITE.address.street}, ${SITE.address.locality}`}</dd>

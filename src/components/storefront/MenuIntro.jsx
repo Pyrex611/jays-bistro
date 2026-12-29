@@ -61,7 +61,7 @@ export default function MenuIntro({ onFinish }) {
             className={`flex flex-col items-center text-center transition-all duration-500 ease-out ${stage === 0 ? "scale-100 opacity-100 blur-0" : "scale-95 opacity-0 blur-[6px]"}`}
             aria-hidden={stage !== 0}
           >
-            <p className="text-[10px] font-bold uppercase tracking-[0.34em] text-sun-700">Welcome</p>
+            <p className="text-xs font-bold uppercase tracking-[0.34em] text-sun-700">Welcome</p>
             <img
               src={assetUrl(SITE.logoPath)}
               alt={`${SITE.name} logo`}
@@ -79,7 +79,7 @@ export default function MenuIntro({ onFinish }) {
             className={`absolute inset-0 flex flex-col items-center justify-center text-center transition-all duration-500 ease-out ${stage === 1 ? "translate-y-0 opacity-100 blur-0" : `translate-y-5 opacity-0 blur-[6px] ${stage === 0 ? "-z-10" : ""}`}`}
             aria-hidden={stage !== 1}
           >
-            <p className="text-[10px] font-bold uppercase tracking-[0.34em] text-sun-700">{SITE.locationLabel}</p>
+            <p className="text-xs font-bold uppercase tracking-[0.34em] text-sun-700">{SITE.locationLabel}</p>
             <h2 className="mt-3 font-display text-3xl font-extrabold leading-tight tracking-tight text-leaf-800">
               {SITE.tagline}
             </h2>

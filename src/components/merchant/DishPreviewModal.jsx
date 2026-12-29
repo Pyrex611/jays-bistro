@@ -78,7 +78,7 @@ export default function DishPreviewModal({ item, icon, onClose, onEdit }) {
         {/* Read-only dish details */}
         <div>
           <div className="flex items-center justify-between">
-            <span className="text-[10px] font-bold uppercase tracking-[0.25em] text-sun-700">
+            <span className="text-xs font-bold uppercase tracking-[0.25em] text-sun-700">
               {item.category}
             </span>
             <span className="font-display text-xl font-extrabold text-leaf-700">
@@ -120,7 +120,7 @@ export default function DishPreviewModal({ item, icon, onClose, onEdit }) {
           <div className="flex items-center justify-between gap-2">
             <div className="min-w-0 flex-1">
               <p className="text-xs font-bold text-leaf-900">Customer Dish Link</p>
-              <p className="truncate font-mono text-[11px] text-ink-500">{dishUrl}</p>
+              <p className="truncate font-mono text-xs text-ink-500">{dishUrl}</p>
             </div>
             <button
               type="button"
@@ -133,7 +133,7 @@ export default function DishPreviewModal({ item, icon, onClose, onEdit }) {
           </div>
 
           <div className="mt-2.5 flex items-center justify-between border-t border-cream-300/80 pt-2 text-xs">
-            <span className="text-[11px] text-ink-500">
+            <span className="text-xs text-ink-500">
               Leads customers directly to the menu with this dish open
             </span>
             <a

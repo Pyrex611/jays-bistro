@@ -118,7 +118,7 @@ function Console({ mustChangePassword, demo, capabilities, onSignedOut, onPasswo
             <img src={assetUrl(SITE.logoPath)} alt="" className="h-9 w-9 rounded-full border border-cream-300 object-cover" />
             <div className="leading-tight">
               <p className="font-display text-sm font-extrabold text-leaf-800">Kitchen Console</p>
-              <p className="text-[11px] text-ink-500">{demo ? "Demo · saved in this browser" : saved.source === "default" ? "Using starter menu" : `Version ${saved.version}`}</p>
+              <p className="text-xs text-ink-500">{demo ? "Demo · saved in this browser" : saved.source === "default" ? "Using starter menu" : `Version ${saved.version}`}</p>
             </div>
           </div>
           <label className="flex items-center gap-2 text-xs font-bold">
@@ -156,7 +156,7 @@ function Console({ mustChangePassword, demo, capabilities, onSignedOut, onPasswo
         )}
         <nav aria-label="Console sections" className="mx-auto grid max-w-2xl grid-cols-5 pb-[env(safe-area-inset-bottom)]">
           {TABS.map(({ key, label, icon: Icon }) => (
-            <button key={key} type="button" aria-current={tab === key ? "page" : undefined} disabled={mustChangePassword && key !== "settings"} onClick={() => go(key)} className={`flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-bold disabled:opacity-30 ${tab === key ? "text-leaf-700" : "text-ink-500"}`}>
+            <button key={key} type="button" aria-current={tab === key ? "page" : undefined} disabled={mustChangePassword && key !== "settings"} onClick={() => go(key)} className={`flex flex-col items-center gap-0.5 py-2.5 text-xs font-bold disabled:opacity-30 ${tab === key ? "text-leaf-700" : "text-ink-500"}`}>
               <Icon size={20} strokeWidth={tab === key ? 2.2 : 1.7} />{label}
             </button>
           ))}

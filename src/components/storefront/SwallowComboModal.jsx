@@ -44,7 +44,7 @@ export default function SwallowComboModal({ item, soups = [], proteins = [], onC
       </p>
 
       <fieldset className="mt-4">
-        <legend className="text-[10px] font-bold uppercase tracking-[0.25em] text-sun-700">Soup · choose one</legend>
+        <legend className="text-xs font-bold uppercase tracking-[0.25em] text-sun-700">Soup · choose one</legend>
         <div className="mt-2 space-y-2">
           {soups.length === 0 ? (
             <p className="rounded-xl bg-cream-200 p-3 text-sm text-ink-600">No soups are available right now.</p>
@@ -61,7 +61,7 @@ export default function SwallowComboModal({ item, soups = [], proteins = [], onC
       </fieldset>
 
       <fieldset className="mt-4">
-        <legend className="text-[10px] font-bold uppercase tracking-[0.25em] text-sun-700">Protein · optional</legend>
+        <legend className="text-xs font-bold uppercase tracking-[0.25em] text-sun-700">Protein · optional</legend>
         <div className="mt-2 space-y-2">
           <label className={rowClass(proteinId === null)}>
             <input type="radio" name="combo-protein" value="" checked={proteinId === null} onChange={() => setProteinId(null)} className="h-5 w-5 flex-shrink-0 accent-leaf-700" />

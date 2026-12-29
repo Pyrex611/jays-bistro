@@ -2,15 +2,38 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Self-hosted variable fonts (latin subset includes ₦). Preloaded in index.html; precached by the service worker. */
+@font-face {
+  font-family: "Outfit";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/outfit-latin-var.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-weight: 700 800;
+  font-display: swap;
+  src: url("/fonts/plus-jakarta-sans-latin-var.woff2") format("woff2");
+}
+
 @layer base {
+  :root {
+    /* Motion language tokens (mirrored in tailwind.config.js: duration-fast/base/slow, ease-standard/emphasized). */
+    --motion-fast: 120ms;
+    --motion-base: 200ms;
+    --motion-slow: 300ms;
+    --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+    --ease-emphasized: cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
   html {
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
   }
   body {
     @apply bg-cream-200 font-sans text-ink-900 antialiased;
-  }
-  ::placeholder {
+  }  ::placeholder {
     color: theme("colors.ink.500");
     opacity: 1;
   }
@@ -55,6 +78,15 @@
 }
 
 @layer utilities {
+  /* Standard press feedback for buttons and tappable controls. */
+  .press {
+    transition-property: transform, color, background-color, border-color, box-shadow, opacity;
+    transition-duration: var(--motion-fast);
+    transition-timing-function: var(--ease-standard);
+  }
+  .press:active {
+    transform: scale(0.97);
+  }
   .scrollbar-hide {
     -ms-overflow-style: none;
     scrollbar-width: none;

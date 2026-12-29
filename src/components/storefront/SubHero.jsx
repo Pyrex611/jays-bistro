@@ -15,7 +15,7 @@ function HorizontalCard({ item, icon, onOpenProduct }) {
         <div className="flex min-w-0 flex-1 flex-col justify-between py-0.5 text-sun-900">
           <div className="min-w-0">
             <h3 className="break-words font-display text-[12px] font-extrabold leading-tight tracking-tight">{item.name}</h3>
-            <p className="mt-0.5 line-clamp-2 break-words text-[10px] leading-tight">{item.description}</p>
+            <p className="mt-0.5 line-clamp-2 break-words text-xs leading-tight">{item.description}</p>
           </div>
           <p className="text-xs font-extrabold">{formatPrice(item.price)}</p>
         </div>

@@ -117,6 +117,7 @@ S5: Playwright golden-path E2E (browse → pay → receipt; console publish) · 
 | 2026-10-26 | Concierge key move to `/api` scheduled for S3 | ADR-0003 |
 | 2026-10-31 | Palette: Eucalyptus green surfaces + apricot left sub-hero; suya skewer protein icon; search collapses into a magnifier | DESIGN_SYSTEM, TASK |
 | 2026-11-01 | Demo-first: capability-driven demo layer; Vercel Blob proposed as the go-live store (two stores); Pro plan needed for commercial use | ADR-0007, DEMO_MODE |
+| 2026-12-29 | Vision-assisted bookkeeping groundwork: menu/company context, review-before-post, append-only journal, deterministic account balancing | ADR-0008, docs/BOOKKEEPING.md |
 
 ## 6. Risks (live)
 | Risk | Mitigation |

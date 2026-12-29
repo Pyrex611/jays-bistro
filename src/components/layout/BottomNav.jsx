@@ -25,8 +25,8 @@ export default function BottomNav({ onOpenChat }) {
         <div className="relative rounded-full bg-leaf-950/95 p-1.5 shadow-fab ring-1 ring-white/10 backdrop-blur-xl">
           <span
             aria-hidden="true"
-            className="absolute left-1.5 top-1.5 h-14 w-16 rounded-full bg-cream-50 shadow-sm transition-transform duration-300 min-[380px]:w-20"
-            style={{ transform: `translateX(${activeIndex * 100}%)`, transitionTimingFunction: "cubic-bezier(0.34, 1.56, 0.64, 1)" }}
+            className="absolute left-1.5 top-1.5 h-14 w-16 rounded-full bg-cream-50 shadow-sm transition-transform duration-slow ease-emphasized min-[380px]:w-20"
+            style={{ transform: `translateX(${activeIndex * 100}%)` }}
           />
           <ul className="relative flex items-center">
             {TABS.map(({ key, to, label, Icon }) => {
@@ -37,7 +37,7 @@ export default function BottomNav({ onOpenChat }) {
                     to={to}
                     aria-label={label}
                     aria-current={active ? "page" : undefined}
-                    className={`flex h-14 w-16 flex-col items-center justify-center gap-0.5 rounded-full text-[9px] font-bold uppercase tracking-wide transition-colors duration-200 min-[380px]:w-20 min-[380px]:text-[10px] ${
+                    className={`flex h-14 w-16 flex-col items-center justify-center gap-0.5 rounded-full text-xs font-bold uppercase tracking-wide transition-colors duration-200 min-[380px]:w-20 min-[380px]:text-xs ${
                       active ? "text-leaf-800" : "text-cream-100/70 hover:text-cream-50"
                     }`}
                   >

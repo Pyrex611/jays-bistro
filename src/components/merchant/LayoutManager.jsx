@@ -169,8 +169,8 @@ export default function LayoutManager({ draft, setDraft }) {
       {/* Live Preview section: clicking a dish opens the read-only preview modal */}
       <Card className="!p-0 overflow-hidden">
         <div className="flex items-center justify-between px-4 pt-3">
-          <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-ink-500">Live preview</p>
-          <span className="text-[10px] text-ink-500">Tap any dish to preview and copy link</span>
+          <p className="text-xs font-bold uppercase tracking-[0.25em] text-ink-500">Live preview</p>
+          <span className="text-xs text-ink-500">Tap any dish to preview and copy link</span>
         </div>
         <div className="mx-auto max-w-md bg-cream-100 pb-4" aria-hidden="false">
           <HeroCarousel
@@ -234,7 +234,7 @@ export default function LayoutManager({ draft, setDraft }) {
             const item = byId[subheroIds[slot]];
             return (
               <div key={slot} className="rounded-2xl border border-cream-300 bg-cream-100 p-2.5">
-                <p className="mb-1.5 text-[10px] font-bold uppercase tracking-widest text-ink-500">
+                <p className="mb-1.5 text-xs font-bold uppercase tracking-widest text-ink-500">
                   {slot === 0 ? "Left (apricot)" : "Right (sage)"}
                 </p>
                 {item ? (

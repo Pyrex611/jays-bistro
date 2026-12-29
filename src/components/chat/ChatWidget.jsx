@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Bot, Send, X } from "lucide-react";
+import IconButton from "../ui/IconButton.jsx";
 import { askConcierge } from "../../services/concierge.js";
 import { useBodyScrollLock } from "../../hooks/useBodyScrollLock.js";
 import { useEscapeKey } from "../../hooks/useEscapeKey.js";
@@ -7,6 +8,7 @@ import { useFocusTrap } from "../../hooks/useFocusTrap.js";
 import { track } from "../../lib/track.js";
 
 const ERROR_MESSAGE = "I'm having trouble connecting.";
+const EXIT_MS = 160;
 
 /**
  * Bottom-sheet AI concierge, opened from the chat button beside the bottom nav.
@@ -19,10 +21,23 @@ export default function ChatWidget({ open, onClose, byId, cartLines, onApplyActi
   const endRef = useRef(null);
   const inputRef = useRef(null);
   const panelRef = useRef(null);
+  const [prevOpen, setPrevOpen] = useState(open);
+  const [closing, setClosing] = useState(false);
+  if (open !== prevOpen) {
+    setPrevOpen(open);
+    if (open) setClosing(false);
+    else setClosing(true);
+  }
 
   useBodyScrollLock(open);
   useEscapeKey(open, onClose);
   useFocusTrap(open, panelRef);
+
+  useEffect(() => {
+    if (!closing) return undefined;
+    const timer = setTimeout(() => setClosing(false), EXIT_MS);
+    return () => clearTimeout(timer);
+  }, [closing]);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -59,10 +74,10 @@ export default function ChatWidget({ open, onClose, byId, cartLines, onApplyActi
     }
   };
 
-  if (!open) return null;
+  if (!open && !closing) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex animate-fade-in items-end justify-center">
+    <div className={`fixed inset-0 z-50 flex items-end justify-center ${open ? "animate-fade-in" : "animate-fade-out"}`}>
       <div className="absolute inset-0 bg-leaf-950/50 backdrop-blur-sm" onClick={onClose} />
 
       <aside
@@ -70,7 +85,7 @@ export default function ChatWidget({ open, onClose, byId, cartLines, onApplyActi
         role="dialog"
         aria-modal="true"
         aria-label="Jay's AI concierge"
-        className="relative flex h-[min(34rem,84svh)] w-full max-w-md flex-col overflow-hidden rounded-t-3xl bg-cream-50 shadow-2xl"
+        className={`relative flex h-[min(34rem,84svh)] w-full max-w-md flex-col overflow-hidden rounded-t-3xl bg-cream-50 shadow-2xl ${open ? "animate-slide-up" : "animate-slide-down"}`}
       >
         <header className="flex items-center justify-between border-b border-cream-300 p-4">
           <div className="flex items-center gap-3">
@@ -79,12 +94,12 @@ export default function ChatWidget({ open, onClose, byId, cartLines, onApplyActi
             </div>
             <div className="leading-tight">
               <h3 className="font-display font-extrabold">Jay&apos;s AI</h3>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-leaf-600">● Online</span>
+              <span className="text-xs font-bold uppercase tracking-wider text-leaf-600">● Online</span>
             </div>
           </div>
-          <button type="button" onClick={onClose} aria-label="Close chat" className="flex h-10 w-10 items-center justify-center rounded-full bg-cream-200 transition hover:bg-cream-300">
+          <IconButton variant="soft" onClick={onClose} aria-label="Close chat">
             <X size={16} />
-          </button>
+          </IconButton>
         </header>
 
         <div role="log" aria-live="polite" className="scrollbar-hide flex flex-1 flex-col gap-3 overflow-y-auto bg-cream-100 p-4">
@@ -124,15 +139,16 @@ export default function ChatWidget({ open, onClose, byId, cartLines, onApplyActi
             // 16px prevents iOS Safari from zooming the page when the field is focused.
             className="flex-1 rounded-full bg-cream-200 px-4 py-3 text-base outline-none focus:ring-2 focus:ring-sun-400"
           />
-          <button
-            type="button"
+          <IconButton
+            variant="primary"
+            size="xl"
             onClick={send}
             disabled={!input.trim() || typing}
             aria-label="Send message"
-            className="flex h-12 w-12 items-center justify-center rounded-full bg-leaf-700 text-white shadow-md transition hover:bg-leaf-800 disabled:opacity-50"
+            className="shadow-md"
           >
             <Send size={18} />
-          </button>
+          </IconButton>
         </div>
       </aside>
     </div>

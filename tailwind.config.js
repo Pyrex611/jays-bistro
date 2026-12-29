@@ -37,6 +37,12 @@ export default {
         sans: ["Outfit", "system-ui", "-apple-system", "sans-serif"],
         display: ['"Plus Jakarta Sans"', "Outfit", "system-ui", "sans-serif"],
       },
+      // Motion language: fast/base/slow + standard/emphasized easings (docs/DESIGN_SYSTEM.md § Motion).
+      transitionDuration: { fast: "120ms", base: "200ms", slow: "300ms" },
+      transitionTimingFunction: {
+        standard: "cubic-bezier(0.2, 0, 0, 1)",
+        emphasized: "cubic-bezier(0.34, 1.56, 0.64, 1)",
+      },
       boxShadow: {
         card: "0 12px 24px -10px rgba(20,50,25,0.38), 0 4px 10px -4px rgba(20,50,25,0.22)",
         "card-hover": "0 18px 32px -12px rgba(20,50,25,0.5), 0 6px 14px -4px rgba(20,50,25,0.28)",
@@ -46,7 +52,9 @@ export default {
       },
       keyframes: {
         "fade-in": { from: { opacity: "0" }, to: { opacity: "1" } },
+        "fade-out": { from: { opacity: "1" }, to: { opacity: "0" } },
         "slide-up": { from: { opacity: "0", transform: "translateY(16px)" }, to: { opacity: "1", transform: "translateY(0)" } },
+        "slide-down": { from: { opacity: "1", transform: "translateY(0)" }, to: { opacity: "0", transform: "translateY(16px)" } },
         pop: { "0%": { transform: "scale(0.6)" }, "60%": { transform: "scale(1.2)" }, "100%": { transform: "scale(1)" } },
         draw: { to: { strokeDashoffset: "0" } },
         confetti: { "0%": { transform: "translateY(0) rotate(0)", opacity: "1" }, "100%": { transform: "translateY(120px) rotate(280deg)", opacity: "0" } },
@@ -54,7 +62,9 @@ export default {
       },
       animation: {
         "fade-in": "fade-in 0.2s ease-out both",
+        "fade-out": "fade-out 0.15s ease-in both",
         "slide-up": "slide-up 0.35s ease-out both",
+        "slide-down": "slide-down 0.15s ease-in both",
         pop: "pop 0.3s ease-out both",
         draw: "draw 0.6s 0.2s ease-out forwards",
         confetti: "confetti 1.4s ease-out forwards",

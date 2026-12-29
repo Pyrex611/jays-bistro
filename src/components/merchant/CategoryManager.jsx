@@ -39,7 +39,7 @@ export default function CategoryManager({ categories, items, onChange, onClose }
                   <button key={k} type="button" aria-pressed={row.icon === k} aria-label={k} onClick={() => update(i, { icon: k })} className={`flex h-9 w-9 items-center justify-center rounded-full ring-1 ${row.icon === k ? "bg-leaf-700 text-sun-300 ring-leaf-700" : "bg-cream-50 text-leaf-600 ring-cream-300"}`}><CategoryIcon name={k} size={18} /></button>
                 ))}
               </div>
-              {n > 0 && <p className="mt-1.5 text-[11px] text-ink-500">{n} dish{n === 1 ? "" : "es"}</p>}
+              {n > 0 && <p className="mt-1.5 text-xs text-ink-500">{n} dish{n === 1 ? "" : "es"}</p>}
             </li>
           );
         })}

@@ -48,7 +48,7 @@ export default function MerchantLogin({ onUnlocked, demo = false }) {
           </p>
         )}
         <button type="submit" disabled={busy || !password} className={`${btnPrimary} mt-5 w-full`}><Lock size={16} /> {busy ? "Checking…" : "Unlock"}</button>
-        <p className="mt-4 text-center text-[11px] text-ink-500">This page is private and isn&apos;t listed on the website.</p>
+        <p className="mt-4 text-center text-xs text-ink-500">This page is private and isn&apos;t listed on the website.</p>
       </form>
     </div>
   );

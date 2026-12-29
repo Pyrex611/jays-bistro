@@ -52,7 +52,28 @@ Text on sage: `leaf-950` / `leaf-900`. Text on apricot: `sun-900`. Price chip: `
 **Enforcement:** `src/__tests__/palette.test.js` computes WCAG contrast for every documented pair and checks that surfaces stay light and actions saturated; PR check "no saturated card surfaces".
 
 ## Type
-Body **Outfit** 400–700 · Display **Plus Jakarta Sans** 700–800. Scale: 10 px eyebrow (uppercase, 0.3em) · 11–13 px card text · 14 px body · 16 px inputs · 24 px titles.
+Body **Outfit** 400–700 · Display **Plus Jakarta Sans** 700–800, both self-hosted as latin variable woff2 in `public/fonts/`
+(preloaded in `index.html`, precached by the service worker, so no third-party font request; the latin subset includes ₦).
+**12 px is the floor for readable copy** (labels, helper text, nav); eyebrows are 12 px uppercase with tracking.
+Scale: 12 px floor/helper · 13–14 px card/body · 16 px inputs · 24 px titles.
+
+## Motion language
+Tokens live in `tailwind.config.js` (`duration-fast/base/slow` = 120/200/300 ms; `ease-standard` = `cubic-bezier(0.2,0,0,1)`,
+`ease-emphasized` = `cubic-bezier(0.34,1.56,0.64,1)`) and as CSS variables in `src/index.css` (`--motion-*`, `--ease-*`).
+- **Press** (`.press`): every button/tappable control scales to 0.97 over 120 ms standard easing.
+- **Enter**: overlays fade 200 ms (`animate-fade-in`); sheets/chat slide up 350 ms (`animate-slide-up`).
+- **Exit**: overlays fade out 150 ms (`animate-fade-out`); sheets/chat slide down 150 ms (`animate-slide-down`) — `Sheet` and
+  `ChatWidget` keep themselves mounted for the exit, drawers already transition via transform.
+- **Hero / intro**: blur swap 140/60/200 ms, intro stage transitions 500 ms, nav pill uses `ease-emphasized` 300 ms.
+- All animations and transitions collapse to ~0 ms under `prefers-reduced-motion`.
+
+## Primitives (`src/components/ui/`)
+- `Button` — pill button: variants `primary`, `secondary`, `sun`, `whatsapp`, `danger`; sizes `sm`/`md`/`lg`.
+- `IconButton` — round icon-only control (`surface`, `primary`, `soft`, `ghost`, `overlay`, `overlayMuted`, `danger`;
+  sizes `sm`–`xl`, always with `aria-label`).
+- `Sheet` — accessible bottom sheet (focus trap, Esc, scroll lock, enter/exit animation), used by storefront and console.
+- `FoodImage`, `QuantityStepper`, `AddControl`, `FormField` / `formStyles`.
+Use these before hand-writing the same pill/round-button classes in a new component.
 
 ## Icons
 Line-art, 24×24 grid, 1.6 stroke, round caps/joins, `currentColor` (`components/icons/CategoryIcon.jsx`): **all** (cloche), **meals** (plate + cutlery), **protein** (suya skewer: three separated chunks on a stick with a handle knob; rendered options in `docs/design/skewer-final.png`), **starters** (samosa), **bites** (burger), **beverages** (Arabian tea glass), **soups** (steaming bowl) + a WhatsApp glyph in the same style. Add new icons there and in `lib/categoryIcons.js`.
@@ -91,8 +112,8 @@ Line-art, 24×24 grid, 1.6 stroke, round caps/joins, `currentColor` (`components
 - **Head:** `SeoHead` updates the prerendered title/meta/OG/JSON-LD tags in place (no runtime Helmet dependency); console, invoice and demo-payment pages use `usePageHead` for title/robots/theme-color.
 - Max upload 5 MB; stored ≤ 1000 px JPEG.
 
-## Motion
-`fade-in` 200 ms (overlays), `pop` 300 ms (badge), drawer slide 300 ms, hero blur swap 140/60/200 ms, intro stage transitions 500 ms. All disabled or shortened under `prefers-reduced-motion`.
+## Motion (legacy summary)
+`fade-in` 200 ms (overlays), `pop` 300 ms (badge), drawer slide 300 ms, hero blur swap 140/60/200 ms, intro stage transitions 500 ms. All disabled or shortened under `prefers-reduced-motion`. See **Motion language** above for the current tokens.
 
 ## Share previews
 Dish links use `https://jays-bistro.vercel.app/dish/:id`. `npm run build` prerenders static HTML with absolute HTTPS `og:image`, title, description and JSON-LD so WhatsApp and other crawlers (which do not execute JS) show the dish image and title. WhatsApp caches previews per URL; changed dish images may need a new share URL or cache expiry to refresh.

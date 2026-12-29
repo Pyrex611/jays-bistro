@@ -41,6 +41,8 @@ npm run images:optimize # rebuild 800w + 400w JPEG variants in public/menu (shar
 9. **Images:** every dish photo is presented full-bleed with `object-cover`; dish cards, modal and console preview tiles use 4:3. Use `FoodImage`; never a bare `<img>` for food. Legacy `imageStyle` values stay in stored docs but no longer change presentation.
 
 ## UI conventions
+- Fonts are self-hosted in `public/fonts/` (latin variable woff2, preloaded + precached); never reintroduce Google Fonts links.
+- Use the shared primitives in `src/components/ui/` (`Button`, `IconButton`, `Sheet`) and the motion tokens (`duration-fast/base/slow`, `ease-standard/emphasized`, `.press`) instead of hand-rolling pill/round-button/animation classes. 12 px is the minimum readable type size.
 - Mobile-first; verify at 320 px. Storefront column is `max-w-md` centred on larger screens; the console is `max-w-2xl`.
 - Use `svh`, not `vh`/`dvh`, for viewport-relative heights (no layout shift when the mobile URL bar collapses).
 - Inputs on mobile are ≥ 16 px font (prevents iOS zoom).

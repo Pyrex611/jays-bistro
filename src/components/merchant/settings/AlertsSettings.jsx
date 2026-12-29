@@ -168,7 +168,7 @@ export default function AlertsSettings({ capabilities }) {
                   <li key={a.id} className="rounded-xl border border-cream-300 bg-cream-50 p-2.5">
                     <div className="flex items-center justify-between gap-2"><p className="truncate text-sm font-bold">{a.orderCode} <span className="text-xs font-normal text-ink-500">· {a.type === "test" ? "test" : "paid order"}</span></p><Badge tone={STATUS_TONE[a.status]}>{a.status}</Badge></div>
                     <p className="truncate text-xs text-ink-500">{a.subject}</p>
-                    <p className="text-[11px] text-ink-400">{formatLagosDateTime(a.at).full}{a.reason ? ` · ${a.reason}` : ""}</p>
+                    <p className="text-xs text-ink-400">{formatLagosDateTime(a.at).full}{a.reason ? ` · ${a.reason}` : ""}</p>
                   </li>
                 ))}
               </ul>

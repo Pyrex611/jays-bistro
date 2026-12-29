@@ -18,7 +18,7 @@ export default function NotFoundPage() {
             <img src={assetUrl(SITE.logoPath)} alt="" className="h-10 w-10 rounded-full border border-cream-300 object-cover" />
             <span className="leading-tight">
               <span className="block font-display text-base font-extrabold text-leaf-800">{SITE.name}</span>
-              <span className="block text-[10px] font-bold uppercase tracking-[0.18em] text-ink-500">{SITE.locationLabel}</span>
+              <span className="block text-xs font-bold uppercase tracking-[0.18em] text-ink-500">{SITE.locationLabel}</span>
             </span>
           </Link>
         </header>
@@ -28,7 +28,7 @@ export default function NotFoundPage() {
             <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-cream-50/80 text-leaf-800">
               <SearchX size={28} strokeWidth={1.7} aria-hidden="true" />
             </span>
-            <p className="mt-4 text-[10px] font-bold uppercase tracking-[0.3em] text-leaf-900">404 · Off the menu</p>
+            <p className="mt-4 text-xs font-bold uppercase tracking-[0.3em] text-leaf-900">404 · Off the menu</p>
             <h1 className="mt-1 font-display text-3xl font-extrabold text-leaf-950">This dish isn&apos;t on the menu</h1>
             <p className="mx-auto mt-2 max-w-xs text-sm leading-relaxed text-leaf-900/80">
               The page you&apos;re looking for moved, expired, or never existed. Let&apos;s get you back to something delicious.
@@ -43,7 +43,7 @@ export default function NotFoundPage() {
             </div>
           </section>
 
-          <nav aria-label="Helpful links" className="mt-4 grid grid-cols-3 gap-2 text-center text-[11px] font-bold">
+          <nav aria-label="Helpful links" className="mt-4 grid grid-cols-3 gap-2 text-center text-xs font-bold">
             <Link to="/favorites" className="flex flex-col items-center gap-1 rounded-2xl border border-cream-300 bg-cream-50 px-2 py-3 text-ink-700 transition hover:bg-cream-200">
               <Heart size={17} className="text-leaf-700" aria-hidden="true" /> Favorites
             </Link>

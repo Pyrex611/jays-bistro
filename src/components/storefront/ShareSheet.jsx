@@ -82,9 +82,9 @@ export default function ShareSheet({ open, onClose, title, text, url }) {
     <Sheet open={open} title="Share dish" onClose={onClose}>
       <div className="space-y-4">
         <div className="rounded-2xl border border-cream-300 bg-cream-100 px-3.5 py-3">
-          <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-sun-700">Share this dish</p>
+          <p className="text-xs font-bold uppercase tracking-[0.24em] text-sun-700">Share this dish</p>
           <p className="mt-1 truncate font-display text-base font-extrabold text-leaf-800">{title}</p>
-          <p className="mt-0.5 truncate font-mono text-[11px] text-ink-500">{url}</p>
+          <p className="mt-0.5 truncate font-mono text-xs text-ink-500">{url}</p>
         </div>
 
         {canNativeShare && (
@@ -109,7 +109,7 @@ export default function ShareSheet({ open, onClose, title, text, url }) {
               className="flex min-h-[76px] flex-col items-center justify-center gap-1.5 rounded-2xl px-1 py-2 transition hover:bg-cream-100 active:scale-95"
             >
               <span className={`flex h-11 w-11 items-center justify-center rounded-full text-white ${app.bg}`}>{app.icon}</span>
-              <span className="text-[11px] font-semibold text-ink-700">{app.label}</span>
+              <span className="text-xs font-semibold text-ink-700">{app.label}</span>
             </a>
           ))}
         </div>

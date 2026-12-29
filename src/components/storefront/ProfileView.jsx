@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Check, Sparkles } from "lucide-react";
+import Button from "../ui/Button.jsx";
 import { Field } from "../ui/FormField.jsx";
 import { inputClass } from "../ui/formStyles.js";
 import { loadCustomer, saveCustomer } from "../../lib/cartStorage.js";
@@ -32,7 +33,7 @@ export default function ProfileView({ spend = 0 }) {
   return (
     <div className="space-y-5 px-4 pb-[calc(9.5rem+env(safe-area-inset-bottom))] pt-4">
       <section>
-        <p className="text-[10px] font-bold uppercase tracking-[0.28em] text-sun-700">Your account</p>
+        <p className="text-xs font-bold uppercase tracking-[0.28em] text-sun-700">Your account</p>
         <h1 className="font-display text-2xl font-extrabold text-leaf-800">Profile</h1>
         <p className="mt-1 text-xs text-ink-500">Your details are remembered on this device and filled in automatically at checkout.</p>
       </section>
@@ -40,7 +41,7 @@ export default function ProfileView({ spend = 0 }) {
       <section aria-labelledby="tier-heading" className="surface-sage rounded-3xl p-5 text-leaf-950 shadow-card">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.28em] text-leaf-900">Member level</p>
+            <p className="text-xs font-bold uppercase tracking-[0.28em] text-leaf-900">Member level</p>
             <h2 id="tier-heading" className="mt-1 font-display text-2xl font-extrabold text-leaf-950">
               Level {tier.level} · {tier.name}
             </h2>
@@ -50,7 +51,7 @@ export default function ProfileView({ spend = 0 }) {
 
         {next ? (
           <div className="mt-4">
-            <div className="flex justify-between gap-2 text-[11px] font-semibold text-leaf-900">
+            <div className="flex justify-between gap-2 text-xs font-semibold text-leaf-900">
               <span>Next: Level {next.level} · {next.name}</span>
               <span>{formatPrice(remaining)} to go</span>
             </div>
@@ -68,7 +69,7 @@ export default function ProfileView({ spend = 0 }) {
         ) : (
           <p className="mt-3 text-xs font-semibold text-leaf-900">Top level reached — thank you for being a regular.</p>
         )}
-        <p className="mt-3 text-[11px] leading-relaxed text-leaf-900/80">
+        <p className="mt-3 text-xs leading-relaxed text-leaf-900/80">
           Paid orders count toward your level 1–10. Accounts are coming soon; until then this device remembers your details, favorites and paid orders.
         </p>
       </section>
@@ -91,9 +92,9 @@ export default function ProfileView({ spend = 0 }) {
           <textarea id="pf-address" rows={2} className={`${inputClass()} h-auto py-3`} value={form.address} onChange={set("address")} autoComplete="street-address" placeholder="12 High Level, near the roundabout" />
         </Field>
         <div className="flex flex-wrap items-center gap-3">
-          <button type="submit" className="rounded-full bg-leaf-700 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-leaf-800 active:scale-[0.98]">
+          <Button type="submit" variant="primary">
             Save details
-          </button>
+          </Button>
           {saved && (
             <span role="status" className="inline-flex items-center gap-1 text-xs font-bold text-leaf-700">
               <Check size={14} aria-hidden="true" /> Saved — checkout will prefill this.

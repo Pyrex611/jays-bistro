@@ -15,7 +15,7 @@ const STATUS_TONE = { new: "warn", preparing: "demo", ready: "good", completed: 
 export function Kpi({ label, value }) {
   return (
     <div className="surface-sage rounded-2xl p-3 text-leaf-950">
-      <p className="text-[10px] font-bold uppercase tracking-widest text-leaf-800">{label}</p>
+      <p className="text-xs font-bold uppercase tracking-widest text-leaf-800">{label}</p>
       <p className="mt-1 font-display text-lg font-black leading-none tabular-nums">{value}</p>
     </div>
   );
@@ -34,7 +34,7 @@ export function HourBars({ hours }) {
           </div>
         ))}
       </div>
-      <div className="mt-1 flex justify-between text-[10px] text-ink-500"><span>12am</span><span>6am</span><span>12pm</span><span>6pm</span><span>11pm</span></div>
+      <div className="mt-1 flex justify-between text-xs text-ink-500"><span>12am</span><span>6am</span><span>12pm</span><span>6pm</span><span>11pm</span></div>
     </div>
   );
 }
@@ -66,7 +66,7 @@ export function OrderRow({ order, canTrack, onAdvance, busy }) {
       <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex w-full items-center gap-3 p-3 text-left">
         <span className="surface-apricot flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full text-sun-900"><Icon size={16} /></span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-bold">{order.customer.name} <span className="font-mono text-[11px] font-semibold text-ink-500">{order.code}</span></span>
+          <span className="block truncate text-sm font-bold">{order.customer.name} <span className="font-mono text-xs font-semibold text-ink-500">{order.code}</span></span>
           <span className="text-xs text-ink-500">{when.date} · {when.time} · {delivery ? order.zone?.name ?? "Delivery" : "Pickup"}</span>
         </span>
         <span className="flex flex-col items-end gap-1">

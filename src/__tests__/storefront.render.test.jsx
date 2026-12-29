@@ -270,7 +270,7 @@ describe("CartDrawer checkout row", () => {
   });
 
   it("blocks both buttons when orders are paused, an item is sold out, or the minimum isn't met", () => {
-    const disabledCount = (html) => (html.match(/<button[^>]*disabled=""[^>]*>/g) ?? []).filter((b) => b.includes("Order on WhatsApp") || b.includes("h-14 flex-1")).length;
+    const disabledCount = (html) => (html.match(/<button[^>]*disabled=""[^>]*>/g) ?? []).filter((b) => b.includes("Order on WhatsApp") || /\bflex-1\b/.test(b)).length;
     expect(disabledCount(drawer())).toBe(0);
     expect(drawer({ settings: { ...DEFAULT_SETTINGS, acceptingOrders: false } })).toContain("We&#x27;re not taking orders right now.");
     expect(disabledCount(drawer({ settings: { ...DEFAULT_SETTINGS, acceptingOrders: false } }))).toBe(2);

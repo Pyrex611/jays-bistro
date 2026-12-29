@@ -1,4 +1,5 @@
 import { Info, ShoppingBag } from "lucide-react";
+import IconButton from "../ui/IconButton.jsx";
 import { SITE, assetUrl } from "../../config/site.js";
 
 export default function Header({ cartCount, cartBump, onOpenCart, onOpenInfo }) {
@@ -19,27 +20,27 @@ export default function Header({ cartCount, cartBump, onOpenCart, onOpenInfo }) 
           />
           <div className="min-w-0 leading-tight">
             <p className="truncate font-display text-base font-extrabold tracking-tight text-leaf-700">{SITE.name}</p>
-            <p className="truncate text-[11px] font-medium text-sun-700">Arabian Tea · {SITE.locationLabel}</p>
+            <p className="truncate text-xs font-medium text-sun-700">Arabian Tea · {SITE.locationLabel}</p>
           </div>
         </div>
 
         <div className="flex flex-shrink-0 items-center gap-2">
-          <button type="button" onClick={onOpenInfo} aria-label="Opening hours, delivery and contact" className="flex h-10 w-10 items-center justify-center rounded-full border border-cream-300 bg-cream-50 text-leaf-700 transition hover:bg-cream-200 active:scale-95">
+          <IconButton variant="surface" onClick={onOpenInfo} aria-label="Opening hours, delivery and contact">
             <Info size={18} />
-          </button>
-          <button
-            type="button"
+          </IconButton>
+          <IconButton
+            variant="primary"
             onClick={onOpenCart}
             aria-label={cartCount > 0 ? `Open tray, ${cartCount} items` : "Open tray"}
-            className="relative flex h-10 w-10 items-center justify-center rounded-full bg-leaf-700 text-white transition hover:bg-leaf-800 active:scale-95"
+            className="relative"
           >
             <ShoppingBag size={18} />
             {cartCount > 0 && (
-              <span key={cartBump} className="absolute -right-1 -top-1 flex h-5 min-w-[1.25rem] animate-pop items-center justify-center rounded-full bg-sun-500 px-1 text-[11px] font-black text-leaf-950 ring-2 ring-cream-50">
+              <span key={cartBump} className="absolute -right-1 -top-1 flex h-5 min-w-[1.25rem] animate-pop items-center justify-center rounded-full bg-sun-500 px-1 text-xs font-black text-leaf-950 ring-2 ring-cream-50">
                 {cartCount}
               </span>
             )}
-          </button>
+          </IconButton>
         </div>
       </div>
     </header>

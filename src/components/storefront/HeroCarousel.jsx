@@ -25,7 +25,7 @@ export default function HeroCarousel({ items, iconByCategory, onOpenProduct, qua
   return (
     <section className="relative pt-2.5" aria-roledescription="carousel" aria-label="Featured dishes">
       <div className="px-4">
-        <h1 className="text-[10px] font-bold uppercase tracking-[0.3em] text-sun-700">{SITE.greeting}</h1>
+        <h1 className="text-xs font-bold uppercase tracking-[0.3em] text-sun-700">{SITE.greeting}</h1>
       </div>
 
       <div className="px-4 py-1.5" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} onPointerDown={markInteraction}>
@@ -62,13 +62,13 @@ export default function HeroCarousel({ items, iconByCategory, onOpenProduct, qua
             <div className="flex min-w-0 flex-1 flex-col justify-between pb-2 pt-0.5">
               <div className="min-w-0">
                 <h2 className="break-words font-display text-sm font-extrabold leading-tight tracking-tight text-leaf-900">{item.name}</h2>
-                <p className="mt-0.5 line-clamp-2 break-words text-[11px] leading-snug">{item.description}</p>
+                <p className="mt-0.5 line-clamp-2 break-words text-xs leading-snug">{item.description}</p>
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="w-fit rounded-full bg-sun-500 px-2.5 py-0.5 text-xs font-extrabold text-leaf-950">{formatPrice(item.price)}</span>
                 {soldOut ? (
-                  <span className="rounded-full bg-cream-50/85 px-2.5 py-0.5 text-[11px] font-bold text-ink-700">Sold out today</span>
+                  <span className="rounded-full bg-cream-50/85 px-2.5 py-0.5 text-xs font-bold text-ink-700">Sold out today</span>
                 ) : (
                   onAdd && (
                     <span className="pointer-events-auto">

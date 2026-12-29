@@ -127,7 +127,7 @@ export default function ItemEditor({ item, categories, onSave, onDelete, onClose
                   </button>
                 )}
               </div>
-              <p className="mt-1.5 text-[11px] text-ink-500">
+              <p className="mt-1.5 text-xs text-ink-500">
                 Landscape-friendly photos work best; every dish is cropped to the same 4:3 card.
               </p>
             </div>
@@ -199,7 +199,7 @@ export default function ItemEditor({ item, categories, onSave, onDelete, onClose
             <div key={key} className="flex items-center justify-between gap-3 py-3">
               <div>
                 <p className="text-sm font-bold">{label}</p>
-                <p className="text-[11px] text-ink-500">{hint}</p>
+                <p className="text-xs text-ink-500">{hint}</p>
               </div>
               <Switch checked={Boolean(form[key])} onChange={(v) => set(key, v)} label={label} />
             </div>

@@ -165,12 +165,12 @@ export default function MenuManager({ draft, setDraft }) {
                 </p>
                 <div className="mt-0.5 flex flex-wrap gap-1">
                   {!item.isActive && (
-                    <span className="rounded bg-ink-200 px-1.5 py-px text-[10px] font-bold text-ink-700">
+                    <span className="rounded bg-ink-200 px-1.5 py-px text-xs font-bold text-ink-700">
                       Hidden
                     </span>
                   )}
                   {item.image === "menu/placeholder.svg" && (
-                    <span className="inline-flex items-center gap-0.5 rounded bg-apricot-300 px-1.5 py-px text-[10px] font-bold text-sun-900">
+                    <span className="inline-flex items-center gap-0.5 rounded bg-apricot-300 px-1.5 py-px text-xs font-bold text-sun-900">
                       <ImageOff size={10} />
                       No photo
                     </span>
@@ -194,7 +194,7 @@ export default function MenuManager({ draft, setDraft }) {
                   onChange={(v) => patchItem(item.id, { isAvailable: v })}
                   label={`${item.name} in stock`}
                 />
-                <span className="text-[10px] font-semibold text-ink-500">
+                <span className="text-xs font-semibold text-ink-500">
                   {item.isAvailable ? "In stock" : "Sold out"}
                 </span>
               </div>

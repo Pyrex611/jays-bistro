@@ -67,7 +67,7 @@ export default function OverviewPanel({ draft, saved, capabilities, demo, canTra
         <div className="grid grid-cols-3 gap-2">
           {[["Today's sales", formatPrice(state.today.kpis.revenue)], ["Orders today", state.today.kpis.orders], ["Avg order", formatPrice(state.today.kpis.averageOrder)]].map(([label, value]) => (
             <div key={label} className="rounded-2xl border border-cream-300 bg-cream-50 p-3 shadow-sm">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-ink-500">{label}</p>
+              <p className="text-xs font-bold uppercase tracking-widest text-ink-500">{label}</p>
               <p className="mt-1 font-display text-lg font-black leading-none tabular-nums text-leaf-800">{value}</p>
             </div>
           ))}
@@ -88,9 +88,9 @@ export default function OverviewPanel({ draft, saved, capabilities, demo, canTra
               return (
                 <li key={o.id} className="flex items-center gap-3 rounded-xl border border-cream-300 bg-cream-100 p-2.5">
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-bold">{o.customer.name} <span className="font-mono text-[11px] text-ink-500">{o.code}</span></p>
+                    <p className="truncate text-sm font-bold">{o.customer.name} <span className="font-mono text-xs text-ink-500">{o.code}</span></p>
                     <p className="truncate text-xs text-ink-500">{o.items.map((i) => `${i.quantity}× ${i.name}`).join(", ")}</p>
-                    <p className="text-[11px] text-ink-400">{formatLagosDateTime(o.payment.paidAt).time} · {STATUS_LABEL[o.fulfilmentStatus ?? "new"]}</p>
+                    <p className="text-xs text-ink-400">{formatLagosDateTime(o.payment.paidAt).time} · {STATUS_LABEL[o.fulfilmentStatus ?? "new"]}</p>
                   </div>
                   {action && <button type="button" disabled={busyId === o.id} onClick={() => advance(o.id, action.to)} className="flex-shrink-0 rounded-full bg-leaf-700 px-3 py-2 text-xs font-bold text-white disabled:opacity-50">{action.label}</button>}
                 </li>
@@ -114,7 +114,7 @@ export default function OverviewPanel({ draft, saved, capabilities, demo, canTra
           <span className="surface-sage flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl text-leaf-800"><QrCode size={20} /></span>
           <span className="min-w-0 flex-1">
             <span className="block">Menu QR code</span>
-            <span className="block text-[11px] font-semibold text-ink-500">Download or print your branded menu QR</span>
+            <span className="block text-xs font-semibold text-ink-500">Download or print your branded menu QR</span>
           </span>
           <ArrowRight size={16} className="flex-shrink-0 text-leaf-700" />
         </button>

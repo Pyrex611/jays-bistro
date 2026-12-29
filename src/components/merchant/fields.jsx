@@ -23,7 +23,7 @@ export const SwitchRow = ({ title, hint, checked, onChange, disabled }) => (
   <div className="flex items-center justify-between gap-3 py-3">
     <div className="min-w-0">
       <p className="text-sm font-bold">{title}</p>
-      {hint && <p className="text-[11px] text-ink-500">{hint}</p>}
+      {hint && <p className="text-xs text-ink-500">{hint}</p>}
     </div>
     <Switch checked={checked} onChange={onChange} label={title} disabled={disabled} />
   </div>
@@ -33,7 +33,7 @@ export const Row = ({ title, hint, children }) => (
   <div className="flex items-center justify-between gap-3 py-3">
     <div className="min-w-0">
       <p className="text-sm font-bold">{title}</p>
-      {hint && <p className="text-[11px] text-ink-500">{hint}</p>}
+      {hint && <p className="text-xs text-ink-500">{hint}</p>}
     </div>
     {children}
   </div>
@@ -70,5 +70,5 @@ export function Badge({ tone = "neutral", children }) {
     bad: "bg-red-100 text-red-700",
     soon: "bg-cream-200 text-ink-500 ring-1 ring-cream-400",
   };
-  return <span className={`inline-flex flex-shrink-0 items-center rounded-full px-2.5 py-1 text-[11px] font-bold ${tones[tone]}`}>{children}</span>;
+  return <span className={`inline-flex flex-shrink-0 items-center rounded-full px-2.5 py-1 text-xs font-bold ${tones[tone]}`}>{children}</span>;
 }

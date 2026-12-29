@@ -1,6 +1,8 @@
 import { lazy, Suspense, useRef, useState } from "react";
 import { Share2, X } from "lucide-react";
+import Button from "../ui/Button.jsx";
 import FoodImage from "../ui/FoodImage.jsx";
+import IconButton from "../ui/IconButton.jsx";
 import QuantityStepper from "../ui/QuantityStepper.jsx";
 import { useBodyScrollLock } from "../../hooks/useBodyScrollLock.js";
 import { useEscapeKey } from "../../hooks/useEscapeKey.js";
@@ -41,29 +43,24 @@ export default function ProductModal({ item, icon, quantity, onClose, onAdd, onD
           <FoodImage src={item.image} alt={item.name} icon={icon} sizes="(max-width: 448px) 100vw, 448px" className={`h-full w-full ${soldOut ? "opacity-50 grayscale" : ""}`} />
           
           <div className="absolute right-3 top-3 flex items-center gap-2">
-            <button
-              type="button"
+            <IconButton
+              variant="overlay"
+              size="lg"
               onClick={() => setShareForId(item.id)}
               aria-label={`Share link for ${item.name}`}
               title="Share link"
-              className="flex h-11 w-11 items-center justify-center rounded-full bg-cream-50/90 text-leaf-800 shadow-sm transition hover:bg-cream-50 hover:scale-105 active:scale-95"
             >
               <Share2 size={18} />
-            </button>
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Close"
-              className="flex h-11 w-11 items-center justify-center rounded-full bg-cream-50/90 text-ink-700 shadow-sm transition hover:bg-cream-50 hover:scale-105 active:scale-95"
-            >
+            </IconButton>
+            <IconButton variant="overlayMuted" size="lg" onClick={onClose} aria-label="Close">
               <X size={20} />
-            </button>
+            </IconButton>
           </div>
         </div>
 
         <div className="p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
           <div className="flex items-center justify-between">
-            <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-sun-700">{item.category}</p>
+            <p className="text-xs font-bold uppercase tracking-[0.3em] text-sun-700">{item.category}</p>
             <button
               type="button"
               onClick={() => setShareForId(item.id)}
@@ -81,15 +78,15 @@ export default function ProductModal({ item, icon, quantity, onClose, onAdd, onD
             {soldOut ? (
               <p className="rounded-full bg-cream-300 py-3 text-center text-sm font-bold text-ink-700">Sold out today</p>
             ) : swallow ? (
-              <button type="button" onClick={() => onAdd(item)} className="w-full rounded-full bg-leaf-700 py-3.5 text-sm font-bold uppercase tracking-widest text-white transition hover:bg-leaf-800 active:scale-[0.99]">
+              <Button size="lg" block onClick={() => onAdd(item)} className="uppercase tracking-widest">
                 Choose soup &amp; protein · {formatPrice(item.price)}
-              </button>
+              </Button>
             ) : quantity > 0 ? (
               <QuantityStepper quantity={quantity} label={item.name} onDecrement={() => onDecrement(item.id)} onIncrement={() => onAdd(item)} />
             ) : (
-              <button type="button" onClick={() => onAdd(item)} className="w-full rounded-full bg-leaf-700 py-3.5 text-sm font-bold uppercase tracking-widest text-white transition hover:bg-leaf-800 active:scale-[0.99]">
+              <Button size="lg" block onClick={() => onAdd(item)} className="uppercase tracking-widest">
                 Add to tray · {formatPrice(item.price)}
-              </button>
+              </Button>
             )}
           </div>
         </div>

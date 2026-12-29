@@ -65,7 +65,7 @@ export default function IntegrationsPanel({ capabilities, demo }) {
           <button type="button" className={confirm ? btnDanger : btnGhost} onClick={async () => { if (!confirm) return setConfirm(true); await api.merchant.resetDemo(); window.location.reload(); }}>
             <RotateCcw size={15} /> {confirm ? "Tap again to erase demo data" : "Reset demo data"}
           </button>
-          <p className="mt-1.5 text-[11px] text-ink-500">Clears this browser&apos;s demo menu edits, orders, alerts and password. The real menu and your customers are not affected.</p>
+          <p className="mt-1.5 text-xs text-ink-500">Clears this browser&apos;s demo menu edits, orders, alerts and password. The real menu and your customers are not affected.</p>
         </div>
       )}
     </Section>

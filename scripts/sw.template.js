@@ -5,7 +5,6 @@ const PRECACHE = __SW_PRECACHE__;
 const PRECACHE_CACHE = `jb-${VERSION}-precache`;
 const ASSET_CACHE = `jb-${VERSION}-assets`;
 const IMAGE_CACHE = `jb-${VERSION}-images`;
-const FONT_CACHE = `jb-${VERSION}-fonts`;
 const MAX_IMAGE_ENTRIES = 80;
 
 self.addEventListener("install", (event) => {
@@ -109,20 +108,5 @@ self.addEventListener("fetch", (event) => {
       }),
     );
     return;
-  }
-
-  if (url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com") {
-    const corsRequest = new Request(request.url, { mode: "cors", credentials: "omit" });
-    event.respondWith(
-      staleWhileRevalidate(request, FONT_CACHE, corsRequest).then(async ({ cached, network }) => {
-        event.waitUntil(network.catch(() => {}));
-        if (cached) return cached;
-        try {
-          return await network;
-        } catch {
-          return Response.error();
-        }
-      }),
-    );
   }
 });

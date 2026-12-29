@@ -39,7 +39,7 @@ export default function ProductCard({ item, icon, quantity, onOpen, onAdd, onDec
           </button>
         )}
         {soldOut ? (
-          <span className="absolute inset-x-0 bottom-2 mx-auto w-fit rounded-full bg-cream-50 px-2.5 py-0.5 text-[11px] font-bold text-ink-700">Sold out today</span>
+          <span className="absolute inset-x-0 bottom-2 mx-auto w-fit rounded-full bg-cream-50 px-2.5 py-0.5 text-xs font-bold text-ink-700">Sold out today</span>
         ) : (
           <div className="absolute bottom-2 right-2">
             <AddControl item={item} quantity={controlQty} onAdd={onAdd} onDecrement={onDecrement} />

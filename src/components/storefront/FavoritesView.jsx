@@ -6,7 +6,7 @@ import ProductCard from "./ProductCard.jsx";
 export default function FavoritesView({ items, iconByCategory, quantities, favoriteIds, onToggleFavorite, onOpenProduct, onAdd, onDecrement }) {
   return (
     <section aria-labelledby="favorites-heading" className="px-4 pb-[calc(9.5rem+env(safe-area-inset-bottom))] pt-4">
-      <p className="text-[10px] font-bold uppercase tracking-[0.28em] text-sun-700">Saved for later</p>
+      <p className="text-xs font-bold uppercase tracking-[0.28em] text-sun-700">Saved for later</p>
       <h1 id="favorites-heading" className="font-display text-2xl font-extrabold text-leaf-800">Favorites</h1>
       <p className="mt-1 text-xs text-ink-500">Tap the heart on any dish to keep it here on this device.</p>
 

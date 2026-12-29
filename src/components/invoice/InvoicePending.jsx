@@ -52,10 +52,10 @@ export default function InvoicePending({ invoice, settings, confirming, gaveUp, 
     <div className="rounded-3xl bg-cream-50 p-6 text-ink-900 shadow-card">
       <div className="flex items-start justify-between">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-ink-500">Invoice</p>
+          <p className="text-xs font-bold uppercase tracking-[0.25em] text-ink-500">Invoice</p>
           <p className="font-display text-2xl font-black text-leaf-800">{invoice.code}</p>
         </div>
-        <span className="inline-flex items-center gap-1 rounded-full bg-apricot-200 px-2.5 py-1 text-[11px] font-bold text-sun-900"><Clock size={12} />{left ? `Valid for ${left}` : "Expiring"}</span>
+        <span className="inline-flex items-center gap-1 rounded-full bg-apricot-200 px-2.5 py-1 text-xs font-bold text-sun-900"><Clock size={12} />{left ? `Valid for ${left}` : "Expiring"}</span>
       </div>
 
       {(confirming || gaveUp) && (
@@ -87,7 +87,7 @@ export default function InvoicePending({ invoice, settings, confirming, gaveUp, 
                 <label key={key} className={`flex cursor-pointer items-center gap-2 rounded-xl border-2 p-3 transition ${fulfilment === key ? "border-leaf-700 bg-sage-100" : "border-cream-300 bg-cream-50"}`}>
                   <input type="radio" name="fulfilment" value={key} checked={fulfilment === key} onChange={() => setFulfilment(key)} className="sr-only" />
                   <Icon size={18} className="text-leaf-700" aria-hidden="true" />
-                  <span className="leading-tight"><span className="block text-sm font-bold">{label}</span><span className="text-[11px] text-ink-500">{sub}</span></span>
+                  <span className="leading-tight"><span className="block text-sm font-bold">{label}</span><span className="text-xs text-ink-500">{sub}</span></span>
                 </label>
               ))}
           </div>
@@ -116,7 +116,7 @@ export default function InvoicePending({ invoice, settings, confirming, gaveUp, 
         <button type="submit" disabled={busy || !settings.acceptingOrders || totals.belowMinimum} className="h-14 w-full rounded-full bg-leaf-700 text-sm font-bold uppercase tracking-widest text-white transition hover:bg-leaf-800 disabled:opacity-60">
           {busy ? "Opening Paystack…" : `Pay ${formatPrice(totals.total)}`}
         </button>
-        <p className="flex items-center justify-center gap-1 text-[11px] text-ink-500"><Lock size={11} aria-hidden="true" /> Secured by Paystack · card, bank transfer or USSD</p>
+        <p className="flex items-center justify-center gap-1 text-xs text-ink-500"><Lock size={11} aria-hidden="true" /> Secured by Paystack · card, bank transfer or USSD</p>
       </form>
     </div>
   );

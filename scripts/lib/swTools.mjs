@@ -40,6 +40,13 @@ export function collectPrecache(distDir) {
     }
   }
 
+  const fontsDir = path.join(distDir, "fonts");
+  if (fs.existsSync(fontsDir)) {
+    for (const name of fs.readdirSync(fontsDir).sort()) {
+      if (/\.woff2?$/i.test(name)) add(`/fonts/${name}`, path.join(fontsDir, name));
+    }
+  }
+
   const hash = crypto.createHash("sha256");
   entries.forEach(({ url, file }) => {
     hash.update(url);

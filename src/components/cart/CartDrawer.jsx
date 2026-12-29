@@ -1,6 +1,8 @@
 import { lazy, Suspense, useState } from "react";
 import { AlertCircle, RotateCcw, ShoppingBag, X } from "lucide-react";
+import Button from "../ui/Button.jsx";
 import FoodImage from "../ui/FoodImage.jsx";
+import IconButton from "../ui/IconButton.jsx";
 import QuantityStepper from "../ui/QuantityStepper.jsx";
 import WhatsAppIcon from "../icons/WhatsAppIcon.jsx";
 import OpayIcon from "../icons/OpayIcon.jsx";
@@ -68,7 +70,7 @@ export default function CartDrawer({ open, onClose, lines, subtotal, settings, u
           <aside role="dialog" aria-modal="true" aria-label="Your tray" className={`flex h-full w-[92%] flex-col bg-cream-50 shadow-2xl transition-transform duration-300 ease-out ${open ? "translate-x-0" : "translate-x-full"}`}>
             <div className="flex items-center justify-between border-b border-cream-300 p-4 pt-[calc(1rem+env(safe-area-inset-top))]">
               <h2 className="font-display text-lg font-extrabold text-leaf-800">{step === "tray" ? "Your tray" : "Checkout"}</h2>
-              <button type="button" onClick={close} aria-label="Close tray" className="flex h-10 w-10 items-center justify-center rounded-full transition hover:bg-cream-200"><X size={20} /></button>
+              <IconButton variant="ghost" onClick={close} aria-label="Close tray"><X size={20} /></IconButton>
             </div>
 
             {step === "details" && lines.length > 0 ? (
@@ -83,12 +85,16 @@ export default function CartDrawer({ open, onClose, lines, subtotal, settings, u
                       <div className="mb-3 flex h-20 w-20 items-center justify-center rounded-full bg-sage-200 text-leaf-700"><ShoppingBag size={28} /></div>
                       <p className="font-bold text-ink-800">Your tray is empty</p>
                       <p className="mt-1 text-xs">Add a few dishes and they&apos;ll wait for you here.</p>
-                      {lastOrder && (
-                        <button type="button" onClick={onReorder} className="mt-4 inline-flex items-center gap-2 rounded-full bg-leaf-700 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-leaf-800 active:scale-[0.98]">
-                          <RotateCcw size={15} aria-hidden="true" /> Reorder last order · {formatPrice(lastOrder.total)}
-                        </button>
+                      {lastOrder ? (
+                        <>
+                          <Button onClick={onReorder} className="mt-4">
+                            <RotateCcw size={15} aria-hidden="true" /> Reorder last order · {formatPrice(lastOrder.total)}
+                          </Button>
+                          <button type="button" onClick={close} className="mt-2 py-2 text-xs font-bold text-leaf-700 underline underline-offset-4">Explore the menu</button>
+                        </>
+                      ) : (
+                        <Button onClick={close} className="mt-4">Explore the menu</Button>
                       )}
-                      <button type="button" onClick={close} className={lastOrder ? "mt-2 py-2 text-xs font-bold text-leaf-700 underline underline-offset-4" : "mt-4 rounded-full bg-leaf-700 px-5 py-2.5 text-sm font-bold text-white"}>Explore the menu</button>
                     </div>
                   ) : (
                     lines.map(({ item, quantity, lineTotal }) => {
@@ -115,7 +121,7 @@ export default function CartDrawer({ open, onClose, lines, subtotal, settings, u
                 {lines.length > 0 && (
                   <div className="border-t border-cream-300 bg-cream-50 p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
                     <div className="mb-3 rounded-2xl border border-cream-300 bg-cream-100 px-3 py-2.5">
-                      <div className="flex items-center justify-between gap-2 text-[11px] font-bold text-leaf-900">
+                      <div className="flex items-center justify-between gap-2 text-xs font-bold text-leaf-900">
                         <span>Level {loyalty.tier.level} · {loyalty.tier.name}</span>
                         <span className="tabular-nums text-ink-500">{loyalty.next ? `${formatPrice(loyalty.remaining)} to Level ${loyalty.next.level}` : "Top level"}</span>
                       </div>
@@ -129,7 +135,7 @@ export default function CartDrawer({ open, onClose, lines, subtotal, settings, u
                       >
                         <div className="h-full rounded-full bg-sun-500 transition-[width] duration-500" style={{ width: `${loyalty.percent}%` }} />
                       </div>
-                      <p className="mt-1 text-[10px] leading-snug text-ink-500">
+                      <p className="mt-1 text-xs leading-snug text-ink-500">
                         {loyalty.next
                           ? projected.level > loyalty.tier.level
                             ? `This order adds ${formatPrice(subtotal)} and unlocks Level ${projected.level} · ${projected.name} once paid.`
@@ -164,11 +170,11 @@ export default function CartDrawer({ open, onClose, lines, subtotal, settings, u
                           <OpayIcon width={34} />
                         </button>
                       )}
-                      <button type="button" onClick={() => { checkout.reset(); setStep("details"); }} disabled={blocked} className="h-14 flex-1 rounded-full bg-leaf-700 text-sm font-bold uppercase tracking-widest text-white transition hover:bg-leaf-800 active:scale-[0.99] disabled:opacity-50">
+                      <Button size="lg" className="flex-1 uppercase tracking-widest" onClick={() => { checkout.reset(); setStep("details"); }} disabled={blocked}>
                         Checkout
-                      </button>
+                      </Button>
                     </div>
-                    <p className="mt-2 text-center text-[11px] text-ink-500">
+                    <p className="mt-2 text-center text-xs text-ink-500">
                       {opayAvailable
                         ? "Checkout pays with Paystack · WhatsApp sends the order · OPay copies the transfer details"
                         : "Checkout pays securely with Paystack · the green button sends your order on WhatsApp"}

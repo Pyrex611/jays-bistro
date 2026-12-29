@@ -82,7 +82,7 @@ export default function QrPanel() {
       <div className="space-y-4">
         <div className="flex flex-col items-center gap-2 rounded-2xl border border-cream-300 bg-cream-100 p-4">
           <div ref={containerRef} aria-label="Menu QR code preview" className="flex min-h-[216px] min-w-[216px] items-center justify-center overflow-hidden rounded-2xl bg-cream-50 shadow-sm" />
-          <p className="text-center text-[11px] text-ink-500">Scanning opens the menu with the logo intro, then the full dishes list.</p>
+          <p className="text-center text-xs text-ink-500">Scanning opens the menu with the logo intro, then the full dishes list.</p>
         </div>
 
         <div className="grid gap-3 sm:grid-cols-2">
@@ -144,8 +144,8 @@ export default function QrPanel() {
         </div>
 
         <div className="rounded-2xl border border-cream-300 bg-cream-100 px-3.5 py-3">
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-sun-700">Destination</p>
-          <a href={MENU_URL} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex items-center gap-1 break-all font-mono text-[11px] text-leaf-700 underline underline-offset-2">
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-sun-700">Destination</p>
+          <a href={MENU_URL} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex items-center gap-1 break-all font-mono text-xs text-leaf-700 underline underline-offset-2">
             {MENU_URL} <ExternalLink size={12} className="flex-shrink-0" />
           </a>
         </div>

@@ -30,11 +30,11 @@ export default function FeeSettings({ settings, set }) {
         </div>
         <p className="mt-2 flex items-baseline justify-between text-sm"><span>Customer pays fee</span><b className="font-display text-xl tabular-nums">{formatPrice(computeServiceFee(sample, f))}</b></p>
         <p className="flex items-baseline justify-between text-sm"><span>Customer total</span><b className="tabular-nums">{formatPrice(sample + computeServiceFee(sample, f))}</b></p>
-        <ul className="mt-3 grid grid-cols-4 gap-1.5 text-center text-[11px]">
+        <ul className="mt-3 grid grid-cols-4 gap-1.5 text-center text-xs">
           {SAMPLES.map((n) => <li key={n} className="rounded-lg bg-white/40 px-1 py-1.5"><span className="block opacity-70">{formatPrice(n)}</span><b className="tabular-nums">+{formatPrice(computeServiceFee(n, f))}</b></li>)}
         </ul>
       </div>
-      <p className="mt-2 text-[11px] text-ink-500">Defaults mirror a typical local-card structure. Check them against your own Paystack plan; Paystack&apos;s actual charge is deducted from what you receive, this line lets customers cover it.</p>
+      <p className="mt-2 text-xs text-ink-500">Defaults mirror a typical local-card structure. Check them against your own Paystack plan; Paystack&apos;s actual charge is deducted from what you receive, this line lets customers cover it.</p>
     </Section>
   );
 }

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ArrowLeft, Bike, Clock, Lock, Store } from "lucide-react";
+import Button from "../ui/Button.jsx";
 import { formatPrice } from "../../lib/format.js";
 import { loadCustomer } from "../../lib/cartStorage.js";
 import { activeZones, computeTotals } from "../../lib/pricing.js";
@@ -48,7 +49,7 @@ export default function CheckoutForm({ lines, settings, busy, error, fieldErrors
                 <label key={key} className={`flex cursor-pointer items-center gap-2 rounded-xl border-2 p-3 transition ${fulfilment === key ? "border-leaf-700 bg-sage-100" : "border-cream-300 bg-cream-50"}`}>
                   <input type="radio" name="fulfilment" value={key} checked={fulfilment === key} onChange={() => setFulfilment(key)} className="sr-only" />
                   <Icon size={18} className="text-leaf-700" aria-hidden="true" />
-                  <span className="leading-tight"><span className="block text-sm font-bold">{label}</span><span className="text-[11px] text-ink-500">{sub}</span></span>
+                  <span className="leading-tight"><span className="block text-sm font-bold">{label}</span><span className="text-xs text-ink-500">{sub}</span></span>
                 </label>
               ))}
           </div>
@@ -103,10 +104,10 @@ export default function CheckoutForm({ lines, settings, busy, error, fieldErrors
         </dl>
         {totals.belowMinimum && <p role="alert" className="mb-2 text-xs font-semibold text-red-600">Minimum order is {formatPrice(totals.minOrder)}. Add {formatPrice(totals.shortBy)} more.</p>}
         {error && <p role="alert" className="mb-2 rounded-lg bg-red-50 px-3 py-2 text-xs font-semibold text-red-700">{error}</p>}
-        <button type="submit" disabled={busy !== null || totals.belowMinimum} className="flex h-14 w-full items-center justify-center gap-2 rounded-full bg-leaf-700 text-sm font-bold uppercase tracking-widest text-white transition hover:bg-leaf-800 active:scale-[0.99] disabled:opacity-60">
+        <Button type="submit" size="lg" block disabled={busy !== null || totals.belowMinimum} className="uppercase tracking-widest">
           {busy === "pay" ? "Opening secure payment…" : <>Pay {formatPrice(totals.total)}</>}
-        </button>
-        <p className="mt-2 flex items-center justify-center gap-1 text-[11px] text-ink-500"><Lock size={11} aria-hidden="true" /> Secured by Paystack · card, bank transfer or USSD</p>
+        </Button>
+        <p className="mt-2 flex items-center justify-center gap-1 text-xs text-ink-500"><Lock size={11} aria-hidden="true" /> Secured by Paystack · card, bank transfer or USSD</p>
       </div>
     </form>
   );

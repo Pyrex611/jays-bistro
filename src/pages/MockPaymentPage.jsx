@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Banknote, CreditCard, Hash, Lock, ShieldCheck } from "lucide-react";
+import Button from "../components/ui/Button.jsx";
 import { SITE, assetUrl } from "../config/site.js";
 import { demoApi } from "../demo/demoApi.js";
 import { formatPrice } from "../lib/format.js";
@@ -63,7 +64,7 @@ export default function MockPaymentPage() {
       <div className="mx-auto max-w-md">
         <div className="mb-3 flex items-center justify-between text-xs font-bold text-leaf-900">
           <span className="inline-flex items-center gap-1.5"><ShieldCheck size={15} /> Secure checkout</span>
-          <span className="rounded-full bg-sun-500 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-widest text-leaf-950">Demo · no real money</span>
+          <span className="rounded-full bg-sun-500 px-2.5 py-0.5 text-xs font-black uppercase tracking-widest text-leaf-950">Demo · no real money</span>
         </div>
 
         {state.phase === "loading" && <div className="skeleton h-80 rounded-3xl" role="status" aria-label="Loading" />}
@@ -128,12 +129,18 @@ export default function MockPaymentPage() {
                   <p className="text-xs text-ink-500">Sample code for the demo</p>
                 </div>
               )}
-              <p className="text-[11px] text-ink-500">Demo details are pre-filled. This page stands in for Paystack until the account is connected.</p>
+              <p className="text-xs text-ink-500">Demo details are pre-filled. This page stands in for Paystack until the account is connected.</p>
             </div>
 
-            <button type="button" onClick={() => pay("success")} disabled={state.phase === "processing"} className="mt-5 flex h-14 w-full items-center justify-center gap-2 rounded-full bg-leaf-700 text-sm font-bold uppercase tracking-widest text-white transition hover:bg-leaf-800 disabled:opacity-60">
+            <Button
+              size="lg"
+              block
+              onClick={() => pay("success")}
+              disabled={state.phase === "processing"}
+              className="mt-5 uppercase tracking-widest"
+            >
               <Lock size={14} /> Pay {formatPrice(amount)}
-            </button>
+            </Button>
             <div className="mt-3 flex items-center justify-between text-xs">
               <button type="button" onClick={() => pay("failed")} disabled={state.phase === "processing"} className="font-semibold text-ink-500 underline underline-offset-4">Simulate a failed payment</button>
               <Link to={`/invoice/${id}`} className="font-semibold text-ink-500 underline underline-offset-4">Cancel</Link>

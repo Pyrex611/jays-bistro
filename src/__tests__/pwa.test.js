@@ -57,6 +57,8 @@ describe("service worker build", () => {
     fs.writeFileSync(path.join(dir, "menu/jollof-400.jpg"), "small");
     fs.writeFileSync(path.join(dir, "menu/jollof.jpg"), "large");
     fs.writeFileSync(path.join(dir, "menu/placeholder.svg"), "<svg/>");
+    fs.mkdirSync(path.join(dir, "fonts"));
+    fs.writeFileSync(path.join(dir, "fonts/outfit-latin-var.woff2"), "font");
 
     const { urls, version } = collectPrecache(dir);
     expect(urls).toEqual([
@@ -67,6 +69,7 @@ describe("service worker build", () => {
       "/assets/index-abc123.js",
       "/menu/jollof-400.jpg",
       "/menu/placeholder.svg",
+      "/fonts/outfit-latin-var.woff2",
     ]);
     expect(version).toMatch(/^[0-9a-f]{12}$/);
 
