@@ -40,7 +40,7 @@ flowchart LR
 | Hooks | `src/hooks` | `useCart` (persisted), `useCheckout`, `useInvoice`, `useHeroRotation`, `useFocusTrap`, overlays |
 | Services | `src/services` | `api.js` (our API **or** the demo backend, chosen by `runtime.js` capabilities), `concierge.js` (POSTs `/api/chat`), `imageCompress.js` |
 | Demo | `src/demo` | Browser-local mock backend that mirrors the API (`demoApi`, `demoStore`, seeded orders). Shares all business rules with production via `lib/`. See [DEMO_MODE](DEMO_MODE.md) |
-| Lib | `src/lib` | Pure, shared by browser **and** server (`pricing`, `menuDoc`, `search`, `settings`, `hours`, `seo`…) |
+| Lib | `src/lib` | Pure, shared by browser **and** server (`pricing`, `menuDoc`, `search`, `settings`, `hours`, `seo`, `books`…) |
 | API | `api/*`, `api/_lib/*` | Vercel Functions; `_lib` = storage, auth, paystack, invoices, http |
 | Dev | `dev/apiPlugin.js` | Serves `/api` from `npm run dev` with local-file storage |
 
