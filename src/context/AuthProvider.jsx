@@ -12,8 +12,14 @@ export default function AuthProvider({ children }) {
     () =>
       api.auth
         .me()
-        .then((me) => setState({ status: "ready", user: me.authenticated ? me.user : null, profile: me.profile ?? null, auth: me.auth ?? null }))
-        .catch(() => setState({ status: "ready", user: null, profile: null, auth: null })),
+        .then((me) => {
+          setState({ status: "ready", user: me.authenticated ? me.user : null, profile: me.profile ?? null, auth: me.auth ?? null });
+          return me;
+        })
+        .catch(() => {
+          setState({ status: "ready", user: null, profile: null, auth: null });
+          return { authenticated: false };
+        }),
     [],
   );
 

@@ -89,5 +89,6 @@ npm run images:optimize # rebuild 800w + 400w JPEG variants in public/menu (shar
 - Production without S3 variables: storefront works from the bundled menu; `/merchant`, invoices and orders do not.
 - Mock payments only run when there is no Paystack key AND the deployment is not production.
 - The Gemini key is still browser-exposed (ADR-0003, go-live backlog T3.16).
+- OAuth: Supabase Google sign-in uses a centred popup (`services/supabaseAuth.js` + `/auth/callback` postMessage); `redirectTo` must be `<origin>/auth/callback` and allowed in Supabase Redirect URLs. PDF receipts use lazy `html2canvas` + `jspdf` in `lib/receiptPdf.js` capturing the live receipt DOM. OPay is Paystack's Bank channel (`channels:["bank"]` when checkout `method==="opay"`); no manual OPay account settings remain.
 - Accounts/roles: Supabase env vars are optional — with none set the app runs demo roles (or owner password in live storage dev). New Postgres-backed endpoints (`/api/merchant/shopping`, `/notifications`) return 503 `db_not_configured` until Supabase is set up (`docs/AUTH_RBAC.md`). Notifications poll every 30 s; Brevo email is best-effort and recorded as `emailStatus`.
 - On a Vercel **Preview** deployment `storageConfigured()` is true (only *production* without storage is demo): set `DEMO_MODE=1` there to demo.

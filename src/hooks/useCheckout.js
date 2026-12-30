@@ -19,14 +19,14 @@ export function useCheckout({ lines, total, whatsapp, navigate }) {
   const [fieldErrors, setFieldErrors] = useState({});
 
   const payOnline = useCallback(
-    async ({ customer, fulfilment, zoneId }) => {
+    async ({ customer, fulfilment, zoneId, method = "card" }) => {
       setBusy("pay");
       setError("");
       setFieldErrors({});
       try {
         saveCustomer(customer);
-        track("checkout_click", { channel: "paystack", total });
-        const res = await api.checkout({ items: payload(lines), fulfilment, zoneId, intent: "pay", customer });
+        track("checkout_click", { channel: method === "opay" ? "opay" : "paystack", total });
+        const res = await api.checkout({ items: payload(lines), fulfilment, zoneId, intent: "pay", customer, method });
         saveLastOrder(lines.map((l) => ({ id: l.item.id, quantity: l.quantity })));
         // Internal payment pages (demo) stay an SPA transition; hosted Paystack pages need a full navigation.
         if (typeof res.authorizationUrl === "string" && res.authorizationUrl.startsWith("/") && navigate) navigate(res.authorizationUrl);

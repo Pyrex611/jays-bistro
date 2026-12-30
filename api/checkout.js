@@ -17,7 +17,8 @@ import { getOpenStatus } from "../src/lib/hours.js";
  *
  * Prices, availability, delivery fee and minimum order are all decided HERE from the live menu.
  */
-export default async function handler(req, res) {  if (!allow(req, res, ["POST"])) return;
+export default async function handler(req, res) {
+  if (!allow(req, res, ["POST"])) return;
   if (!requireStorage(res)) return;
   const body = parseBody(req);
 
@@ -37,6 +38,7 @@ export default async function handler(req, res) {  if (!allow(req, res, ["POST"]
   if (!resolved.ok) return fail(res, resolved.code === "sold_out" || resolved.code === "unknown_item" ? 409 : 400, resolved.error, { code: resolved.code, soldOut: resolved.soldOut });
 
   const intent = body.intent === "pay" ? "pay" : "invoice";
+  const method = body.method === "opay" ? "opay" : "card";
   const totals = computeTotals(resolved.lines.map((l) => ({ unitPrice: l.item.price, quantity: l.quantity })), fulfilment, settings, { zoneId, payOnline: intent === "pay" });
   if (totals.zoneRequired) return fail(res, 422, "Please choose your delivery area.", { fields: { zone: "Choose your delivery area." } });
   if (totals.belowMinimum) return fail(res, 400, `The minimum order is ₦${totals.minOrder.toLocaleString("en-NG")}. Add ₦${totals.shortBy.toLocaleString("en-NG")} more.`, { code: "below_minimum" });
@@ -64,7 +66,9 @@ export default async function handler(req, res) {  if (!allow(req, res, ["POST"]
       amountKobo,
       reference,
       callbackUrl: invoiceUrl,
-      metadata: { invoiceId: record.id, code: record.code, customer: customer.name },
+      metadata: { invoiceId: record.id, code: record.code, customer: customer.name, method },
+      // Paystack's "Pay with OPay" is the Bank channel on Checkout (merchant enables Bank in Paystack dashboard).
+      channels: method === "opay" ? ["bank"] : undefined,
     });
     await saveInvoice(record);
     return ok(res, { invoiceId: record.id, invoiceUrl, authorizationUrl: init.authorizationUrl });

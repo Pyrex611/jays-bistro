@@ -3,6 +3,7 @@
 ## The buttons
 Tray footer: **[ round WhatsApp ]  [ Checkout ]**
 - **Checkout** → details step (pickup/delivery, name, phone, email, address, note) → **Pay ₦X** → Paystack's hosted page (card, bank transfer, USSD) → back to `/invoice/<id>` → receipt.
+- **OPay** → the round OPay button between WhatsApp and Checkout opens the same details step labelled *Pay with OPay* → Paystack is initialized with `channels: ["bank"]` → customer picks OPay under Bank / is redirected to OPay app with amount prefilled → authenticates → returns to the receipt (verified by `verifyTransaction`, same as any Paystack payment). Enable the Bank channel in Paystack Preferences.
 - **Round WhatsApp button** → creates an expiring invoice, opens WhatsApp with the order and an invoice link. The customer (or the merchant on their behalf) can pay from that link at any time within 24 h.
 
 ## One URL, three lives: `/invoice/<id>`
@@ -11,7 +12,7 @@ pending ──(Paystack confirms exact amount)──▶ paid (receipt)
    └──(24 h, unpaid)──▶ expired (410; file auto-deleted by S3 lifecycle after 3 days)
 ```
 - **Pending:** itemised invoice, countdown ("Valid for 23h 12m"), choose pickup/delivery, enter details, pay.
-- **Paid:** success animation (check ring + confetti, motion-reduced for sensitive users) → receipt paper (torn edge, PAID stamp, code like `JB-K3F9Q`, Lagos date/time, items, subtotal, delivery, total, payment method, Paystack reference, customer, pickup/delivery details) → *Save PDF* (browser print), *Share*, *Message us* on WhatsApp → "What happens next".
+- **Paid:** success animation (check ring + confetti, motion-reduced for sensitive users) → receipt paper (torn edge, PAID stamp, code like `JB-K3F9Q`, Lagos date/time, items, subtotal, delivery, total, payment method, Paystack reference, customer, pickup/delivery details) → *Save PDF* (downloads a real A4 PDF matching the on-screen receipt, via lazy html2canvas + jsPDF), *Share*, *Message us* on WhatsApp → "What happens next".
 - **Expired / missing:** friendly page with *Back to the menu* and *Chat with us*.
 - The id is 80 random bits, so the link is the access token; pages are `noindex`.
 

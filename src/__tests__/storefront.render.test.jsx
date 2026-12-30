@@ -278,17 +278,16 @@ describe("CartDrawer checkout row", () => {
     expect(drawer({ settings: { ...DEFAULT_SETTINGS, minOrder: 5000 } })).toContain("Minimum order is ₦5,000. Add ₦2,000 more.");
   });
 
-  it("adds a round OPay button between WhatsApp and Checkout only when OPay details are configured", () => {
-    const settings = normalizeSettings({ business: { opayAccountNumber: "08123456789", opayAccountName: "Jay's Bistro" } });
-    const html = drawer({ settings });
+  it("puts the Paystack OPay button between WhatsApp and Checkout", () => {
+    const html = drawer();
     const whatsapp = html.indexOf('aria-label="Order on WhatsApp"');
-    const opay = html.indexOf('aria-label="Pay with OPay transfer"');
+    const opay = html.indexOf('aria-label="Pay with OPay"');
     const pay = html.indexOf(">Checkout</button>");
     expect(whatsapp).toBeGreaterThan(-1);
     expect(opay).toBeGreaterThan(whatsapp);
     expect(pay).toBeGreaterThan(opay);
     expect(html).toContain("bg-opay-teal");
-    expect(drawer()).not.toContain('aria-label="Pay with OPay transfer"');
+    expect(html).toContain("Paystack&#x27;s OPay flow");
   });
 
   it("shows loyalty progress in the tray and what this order will unlock", () => {

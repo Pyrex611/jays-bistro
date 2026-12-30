@@ -97,6 +97,14 @@ describe("CheckoutForm account prefill", () => {
     expect(html).not.toContain("Old Name");
     expect(html).not.toContain("Old Address");
   });
+
+  it("OPay mode labels the submit clearly and explains the Paystack handoff", () => {
+    const settings = normalizeSettings({});
+    const item = { id: 1, name: "Party Jollof Rice", price: 1500 };
+    const html = renderToStaticMarkup(<CheckoutForm lines={[{ item, quantity: 1 }]} settings={settings} busy={null} error="" fieldErrors={{}} onBack={() => {}} onSubmit={() => {}} method="opay" />);
+    expect(html).toContain("Continue with OPay");
+    expect(html).toContain("OPay opens with the amount prefilled");
+  });
 });
 
 describe("favorites sync rule", () => {

@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Bike, Printer, Share2, Store } from "lucide-react";
+import { useRef, useState } from "react";
+import { Bike, Download, Share2, Store } from "lucide-react";
 import WhatsAppIcon from "../icons/WhatsAppIcon.jsx";
 import { SITE, assetUrl } from "../../config/site.js";
 import { formatPrice } from "../../lib/format.js";
@@ -7,13 +7,30 @@ import { channelLabel, formatLagosDateTime, isTestMode } from "../../lib/receipt
 
 const Rule = () => <div className="my-4 border-t border-dashed border-ink-300" aria-hidden="true" />;
 
-/** The receipt "paper": cream card, torn bottom edge, PAID stamp. Prints cleanly (Save as PDF). */
+/** The receipt "paper": cream card, torn bottom edge, PAID stamp. Save PDF captures this exact card into a PDF. */
 export default function Receipt({ receipt, mode, whatsapp = SITE.whatsappNumber }) {
+  const paperRef = useRef(null);
   const [copied, setCopied] = useState(false);
+  const [pdfBusy, setPdfBusy] = useState(false);
+  const [pdfError, setPdfError] = useState("");
   const when = formatLagosDateTime(receipt.payment.paidAt);
   const delivery = receipt.fulfilment === "delivery";
   const url = typeof window === "undefined" ? "" : window.location.origin + window.location.pathname;
   const waText = `Hello Jay's Bistro, I've paid for order ${receipt.code} (${formatPrice(receipt.total)}). ${delivery ? "Delivery" : "Pickup"} for ${receipt.customer.name}.`;
+
+  const savePdf = async () => {
+    setPdfBusy(true);
+    setPdfError("");
+    try {
+      const { downloadReceiptPdf } = await import("../../lib/receiptPdf.js");
+      await downloadReceiptPdf(paperRef.current, receipt);
+    } catch {
+      setPdfError("Couldn't build the PDF — opening the print dialog instead.");
+      window.print();
+    } finally {
+      setPdfBusy(false);
+    }
+  };
 
   const share = async () => {
     const data = { title: `Receipt ${receipt.code} · ${SITE.name}`, text: `My Jay's Bistro receipt ${receipt.code} — ${formatPrice(receipt.total)}`, url };
@@ -31,7 +48,7 @@ export default function Receipt({ receipt, mode, whatsapp = SITE.whatsappNumber 
 
   return (
     <div>
-      <div className="print-paper receipt-edge-bottom relative bg-cream-50 px-6 pb-8 pt-7 text-ink-900 shadow-card">
+      <div ref={paperRef} className="print-paper receipt-edge-bottom relative bg-cream-50 px-6 pb-8 pt-7 text-ink-900 shadow-card">
         <span
           className="pointer-events-none absolute right-4 top-3 -rotate-12 rounded-md border-[3px] border-sun-500 px-2.5 py-0.5 font-display text-lg font-black tracking-widest text-sun-500 opacity-90"
           aria-label={isTestMode(mode) ? (mode === "demo" ? "Demo payment" : "Test payment") : "Paid"}
@@ -86,10 +103,11 @@ export default function Receipt({ receipt, mode, whatsapp = SITE.whatsappNumber 
       </div>
 
       <div className="no-print mt-5 grid grid-cols-3 gap-2">
-        <button type="button" onClick={() => window.print()} className="flex flex-col items-center gap-1 rounded-2xl bg-cream-50 py-3 text-xs font-bold text-leaf-900 shadow-sm ring-1 ring-cream-300 transition hover:bg-white"><Printer size={18} />Save PDF</button>
+        <button type="button" onClick={savePdf} disabled={pdfBusy} aria-busy={pdfBusy} className="flex flex-col items-center gap-1 rounded-2xl bg-cream-50 py-3 text-xs font-bold text-leaf-900 shadow-sm ring-1 ring-cream-300 transition hover:bg-white disabled:opacity-60"><Download size={18} />{pdfBusy ? "Building PDF…" : "Save PDF"}</button>
         <button type="button" onClick={share} className="flex flex-col items-center gap-1 rounded-2xl bg-cream-50 py-3 text-xs font-bold text-leaf-900 shadow-sm ring-1 ring-cream-300 transition hover:bg-white"><Share2 size={18} />{copied ? "Link copied" : "Share"}</button>
         <a href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(waText)}`} target="_blank" rel="noopener noreferrer" className="flex flex-col items-center gap-1 rounded-2xl bg-[#25D366] py-3 text-xs font-bold text-white transition hover:brightness-95"><WhatsAppIcon size={18} />Message us</a>
       </div>
+      {pdfError && <p role="alert" className="no-print mt-2 rounded-xl bg-apricot-200 px-3 py-2 text-xs font-semibold text-sun-900">{pdfError}</p>}
     </div>
   );
 }

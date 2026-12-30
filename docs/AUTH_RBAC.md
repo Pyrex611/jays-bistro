@@ -55,28 +55,17 @@ rules). Live data lives in Supabase Postgres; menu/orders stay in the existing S
 
 ## Setup (one time)
 
-1. **Supabase project** → copy Project URL and the `anon` + `service_role` keys.
-2. **SQL Editor** → run [`supabase/schema.sql`](../supabase/schema.sql).
-3. **Authentication → Providers → Google**: enable it and paste the Google Cloud OAuth client id/secret. Authorized
-   redirect URI to add in Google Cloud:
-   `https://<project-ref>.supabase.co/auth/v1/callback`.
-   Add your site URL (`https://jays-bistro.vercel.app`, and `http://localhost:5173` for local dev) under
-   Authentication → URL Configuration.
-4. **Environment variables** (Vercel + `.env.local`):
+Full step-by-step instructions (Supabase project + schema + keys + redirect URLs, Google Cloud OAuth consent screen
+and client ID for the popup flow, Brevo sender/API key, Paystack keys + webhook + Bank/OPay preference, Vercel env
+vars, seeding Jay, verification checklist and troubleshooting) live in **[SETUP.md](SETUP.md)**.
 
-   | Variable | Where | Purpose |
-   |---|---|---|
-   | `VITE_SUPABASE_URL` | public (browser) | Supabase project URL |
-   | `VITE_SUPABASE_ANON_KEY` | public (browser) | Auth (PKCE) only; RLS protects tables |
-   | `SUPABASE_SERVICE_ROLE_KEY` | **server only** | `/api` reads/writes `profiles`, `shopping_items`, `notifications`, `book_entries` |
-   | `BREVO_API_KEY` | **server only** | Transactional email (`https://api.brevo.com/v3/smtp/email`) |
-   | `BREVO_FROM_EMAIL` | server | Verified Brevo sender address |
-   | `BREVO_FROM_NAME` | server (optional) | Sender name, defaults to "Jay's Bistro" |
-
-5. **First sign-in**: sign in with Google once, then in SQL Editor:
-   `update public.profiles set role = 'jay' where email = 'you@example.com';`
-   Promote staff/accountants/managers the same way; grant `can_purchase = true` to a trusted storekeeper; set
-   `active = false` to revoke access immediately (tokens are rejected on the next request).
+Quick checklist:
+1. Supabase project → run [`supabase/schema.sql`](../supabase/schema.sql) → copy Project URL + `anon` + `service_role`.
+2. Enable Google + Email providers in Supabase; paste Google Cloud OAuth client ID/secret; add `/auth/callback`
+   (site + localhost + previews) to Supabase Redirect URLs.
+3. Set `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `BREVO_API_KEY`,
+   `BREVO_FROM_EMAIL`, `PAYSTACK_SECRET_KEY` (Vercel + `.env.local`).
+4. First Google sign-in → promote yourself with `update public.profiles set role = 'jay' where email = '…';`.
 
 ## Security notes
 
@@ -89,6 +78,7 @@ rules). Live data lives in Supabase Postgres; menu/orders stay in the existing S
 - Break-glass: the owner password cookie (`/api/merchant/auth`) still grants Jay so the owner can never be locked out
   before Google sign-in is verified. Remove it once Google sign-in is confirmed working.
 - Images and scanned paperwork are not sent to any provider by this phase.
+- OAuth uses a popup (`/auth/callback` postMessage); secrets stay server-side. Break-glass password remains Jay-only.
 
 ## Not built yet (next phases)
 

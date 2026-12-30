@@ -50,16 +50,6 @@ describe("normalizeSettings", () => {
     expect(normalizeSettings({ business: { announcement: "x".repeat(500) } }).business.announcement).toHaveLength(160);
   });
 
-  it("keeps only valid OPay transfer details and defaults them off", () => {
-    expect(DEFAULT_SETTINGS.business.opayAccountNumber).toBe("");
-    expect(normalizeSettings({ business: { opayAccountNumber: "0812 345 6789", opayAccountName: "  Jay's Bistro  " } }).business).toMatchObject({
-      opayAccountNumber: "08123456789",
-      opayAccountName: "Jay's Bistro",
-    });
-    expect(normalizeSettings({ business: { opayAccountNumber: "12345" } }).business.opayAccountNumber).toBe("");
-    expect(normalizeSettings({ business: { opayAccountNumber: "123456789012" } }).business.opayAccountNumber).toBe("");
-  });
-
   it("bounds the service fee", () => {
     const f = normalizeSettings({ serviceFee: { percent: 99, flat: 999999, cap: -1 } }).serviceFee;
     expect(f.percent).toBeLessThanOrEqual(10);

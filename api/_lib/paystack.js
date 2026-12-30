@@ -39,17 +39,16 @@ async function call(path, init = {}) {
   }
 }
 
-export async function initializeTransaction({ email, amountKobo, reference, callbackUrl, metadata }) {
+export async function initializeTransaction({ email, amountKobo, reference, callbackUrl, metadata, channels }) {
   const mode = paystackMode();
   if (mode === "off") throw Object.assign(new Error("Online payment is not configured yet"), { code: "payments_off" });
   if (mode === "mock") {
     const sep = callbackUrl.includes("?") ? "&" : "?";
     return { authorizationUrl: `${callbackUrl}${sep}reference=${encodeURIComponent(reference)}&mock=success`, reference, mock: true };
   }
-  const data = await call("/transaction/initialize", {
-    method: "POST",
-    body: JSON.stringify({ email, amount: amountKobo, currency: "NGN", reference, callback_url: callbackUrl, metadata }),
-  });
+  const payload = { email, amount: amountKobo, currency: "NGN", reference, callback_url: callbackUrl, metadata };
+  if (Array.isArray(channels) && channels.length) payload.channels = channels;
+  const data = await call("/transaction/initialize", { method: "POST", body: JSON.stringify(payload) });
   return { authorizationUrl: data.authorization_url, reference: data.reference ?? reference, mock: false };
 }
 

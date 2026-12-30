@@ -30,8 +30,6 @@ export const DEFAULT_SETTINGS = Object.freeze({
     pickupNote: "",
     announcement: "",
     announcementEnabled: false,
-    opayAccountNumber: "",
-    opayAccountName: "",
   },
   hours: DEFAULT_HOURS,
   closures: [], // [{ date: "YYYY-MM-DD", note }]
@@ -88,7 +86,6 @@ export function normalizeSettings(input = {}) {
   const b = s.business ?? {};
   const d = DEFAULT_SETTINGS;
   const whatsapp = String(b.whatsapp ?? "").replace(/\D/g, "");
-  const opayDigits = String(b.opayAccountNumber ?? "").replace(/\D/g, "");
 
   return {
     acceptingOrders: s.acceptingOrders !== false,
@@ -114,8 +111,6 @@ export function normalizeSettings(input = {}) {
       pickupNote: text(b.pickupNote, 200),
       announcement: text(b.announcement, 160),
       announcementEnabled: Boolean(b.announcementEnabled),
-      opayAccountNumber: /^\d{10,11}$/.test(opayDigits) ? opayDigits : "",
-      opayAccountName: text(b.opayAccountName, 60),
     },
     hours: normalizeHours(s.hours),
     closures: (Array.isArray(s.closures) ? s.closures : [])

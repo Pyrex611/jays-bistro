@@ -6,34 +6,29 @@ import IconButton from "../ui/IconButton.jsx";
 import QuantityStepper from "../ui/QuantityStepper.jsx";
 import WhatsAppIcon from "../icons/WhatsAppIcon.jsx";
 import OpayIcon from "../icons/OpayIcon.jsx";
-import OpaySheet from "./OpaySheet.jsx";
 import { useBodyScrollLock } from "../../hooks/useBodyScrollLock.js";
 import { useEscapeKey } from "../../hooks/useEscapeKey.js";
 import { formatPrice } from "../../lib/format.js";
 import { tierForSpend, tierProgress } from "../../lib/tiers.js";
-import { hasOpayDetails } from "../../lib/opay.js";
-import { copyText } from "../../lib/clipboard.js";
 import { track } from "../../lib/track.js";
 
 const CheckoutForm = lazy(() => import("./CheckoutForm.jsx"));
 
 /**
  * The tray. Step 1 = review items. Step 2 = details + pay.
- * Footer: [WhatsApp] [OPay (when configured)] [Checkout]. Checkout pays online with Paystack;
- * WhatsApp sends the order; OPay copies the merchant account number for OPay's Tap to Prefill transfer flow.
+ * Footer: [WhatsApp] [OPay] [Checkout]. Checkout pays online with Paystack (all channels);
+ * WhatsApp sends the order; OPay launches Paystack's Pay with Bank/OPay flow (verified by Paystack).
  */
 export default function CartDrawer({ open, onClose, lines, subtotal, settings, unavailable, iconByCategory, checkout, onIncrement, onDecrement, onRemove, spend = 0, lastOrder = null, onReorder }) {
   const [step, setStep] = useState("tray");
-  const [opayOpen, setOpayOpen] = useState(false);
-  const [opayCopied, setOpayCopied] = useState(false);
+  const [payMethod, setPayMethod] = useState("card");
   const close = () => {
     setStep("tray");
-    setOpayOpen(false);
     checkout.reset();
     onClose();
   };
   useBodyScrollLock(open);
-  useEscapeKey(open && !opayOpen, close);
+  useEscapeKey(open, close);
 
   const paused = !settings.acceptingOrders;
   const belowMin = subtotal < settings.minOrder;
@@ -47,18 +42,11 @@ export default function CartDrawer({ open, onClose, lines, subtotal, settings, u
         : "";
   const loyalty = tierProgress(spend);
   const projected = tierForSpend(spend + subtotal);
-  const opayAvailable = hasOpayDetails(settings);
-
-  const copyOpay = () => copyText(settings.business.opayAccountNumber).then(setOpayCopied);
-  const openOpay = () => {
-    setOpayCopied(false);
-    setOpayOpen(true);
-    copyText(settings.business.opayAccountNumber).then(setOpayCopied);
-    track("opay_open", { total: subtotal });
-  };
-  const sendOpayOrderOnWhatsApp = () => {
-    setOpayOpen(false);
-    checkout.shareOnWhatsApp({ fulfilment: "pickup" });
+  const openStep = (method) => {
+    checkout.reset();
+    setPayMethod(method);
+    setStep("details");
+    if (method === "opay") track("opay_open", { total: subtotal });
   };
 
   return (
@@ -69,13 +57,13 @@ export default function CartDrawer({ open, onClose, lines, subtotal, settings, u
         <div className="relative mx-auto flex h-full max-w-md justify-end">
           <aside role="dialog" aria-modal="true" aria-label="Your tray" className={`flex h-full w-[92%] flex-col bg-cream-50 shadow-2xl transition-transform duration-300 ease-out ${open ? "translate-x-0" : "translate-x-full"}`}>
             <div className="flex items-center justify-between border-b border-cream-300 p-4 pt-[calc(1rem+env(safe-area-inset-top))]">
-              <h2 className="font-display text-lg font-extrabold text-leaf-800">{step === "tray" ? "Your tray" : "Checkout"}</h2>
+              <h2 className="font-display text-lg font-extrabold text-leaf-800">{step === "tray" ? "Your tray" : payMethod === "opay" ? "Pay with OPay" : "Checkout"}</h2>
               <IconButton variant="ghost" onClick={close} aria-label="Close tray"><X size={20} /></IconButton>
             </div>
 
             {step === "details" && lines.length > 0 ? (
               <Suspense fallback={<div className="skeleton h-64 rounded-2xl" role="status" aria-label="Loading checkout" />}>
-                <CheckoutForm lines={lines} settings={settings} busy={checkout.busy} error={checkout.error} fieldErrors={checkout.fieldErrors} onBack={() => setStep("tray")} onSubmit={checkout.payOnline} />
+                <CheckoutForm lines={lines} settings={settings} busy={checkout.busy} error={checkout.error} fieldErrors={checkout.fieldErrors} onBack={() => setStep("tray")} onSubmit={checkout.payOnline} method={payMethod} />
               </Suspense>
             ) : (
               <>
@@ -158,26 +146,22 @@ export default function CartDrawer({ open, onClose, lines, subtotal, settings, u
                       >
                         {checkout.busy === "whatsapp" ? <span className="h-5 w-5 animate-spin rounded-full border-2 border-white/40 border-t-white" /> : <WhatsAppIcon size={26} />}
                       </button>
-                      {opayAvailable && (
-                        <button
-                          type="button"
-                          onClick={openOpay}
-                          disabled={blocked || checkout.busy !== null}
-                          aria-label="Pay with OPay transfer"
-                          title="Pay with OPay"
-                          className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-full bg-opay-teal text-opay-navy shadow-md transition hover:brightness-105 active:scale-95 disabled:opacity-50"
-                        >
-                          <OpayIcon width={34} />
-                        </button>
-                      )}
-                      <Button size="lg" className="flex-1 uppercase tracking-widest" onClick={() => { checkout.reset(); setStep("details"); }} disabled={blocked}>
+                      <button
+                        type="button"
+                        onClick={() => openStep("opay")}
+                        disabled={blocked || checkout.busy !== null}
+                        aria-label="Pay with OPay"
+                        title="Pay with OPay"
+                        className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-full bg-opay-teal text-opay-navy shadow-md transition hover:brightness-105 active:scale-95 disabled:opacity-50"
+                      >
+                        <OpayIcon width={34} />
+                      </button>
+                      <Button size="lg" className="flex-1 uppercase tracking-widest" onClick={() => openStep("card")} disabled={blocked}>
                         Checkout
                       </Button>
                     </div>
                     <p className="mt-2 text-center text-xs text-ink-500">
-                      {opayAvailable
-                        ? "Checkout pays with Paystack · WhatsApp sends the order · OPay copies the transfer details"
-                        : "Checkout pays securely with Paystack · the green button sends your order on WhatsApp"}
+                      Checkout pays with Paystack · OPay pays via Paystack's OPay flow · WhatsApp sends the order
                     </p>
                   </div>
                 )}
@@ -186,16 +170,6 @@ export default function CartDrawer({ open, onClose, lines, subtotal, settings, u
           </aside>
         </div>
       </div>
-
-      <OpaySheet
-        open={opayOpen}
-        onClose={() => setOpayOpen(false)}
-        amount={subtotal}
-        settings={settings}
-        copied={opayCopied}
-        onCopy={copyOpay}
-        onWhatsAppOrder={sendOpayOrderOnWhatsApp}
-      />
     </>
   );
 }

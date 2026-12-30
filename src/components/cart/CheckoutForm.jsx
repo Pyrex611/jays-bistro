@@ -15,7 +15,7 @@ const eta = (range) => (range?.[1] ? `${range[0]}–${range[1]} min` : "");
  * (synced account details take priority when signed in), the full price (delivery AND the online-payment fee) always
  * visible, and the form is never cleared on error.
  */
-export default function CheckoutForm({ lines, settings, busy, error, fieldErrors, onBack, onSubmit }) {
+export default function CheckoutForm({ lines, settings, busy, error, fieldErrors, onBack, onSubmit, method = "card" }) {
   const auth = useAuthOptional();
   const [customer, setCustomer] = useState(() => {
     const saved = loadCustomer();
@@ -43,7 +43,7 @@ export default function CheckoutForm({ lines, settings, busy, error, fieldErrors
       className="flex min-h-0 flex-1 flex-col"
       onSubmit={(e) => {
         e.preventDefault();
-        onSubmit({ customer, fulfilment, zoneId });
+        onSubmit({ customer, fulfilment, zoneId, method });
       }}
       noValidate
     >
@@ -118,9 +118,11 @@ export default function CheckoutForm({ lines, settings, busy, error, fieldErrors
         {totals.belowMinimum && <p role="alert" className="mb-2 text-xs font-semibold text-red-600">Minimum order is {formatPrice(totals.minOrder)}. Add {formatPrice(totals.shortBy)} more.</p>}
         {error && <p role="alert" className="mb-2 rounded-lg bg-red-50 px-3 py-2 text-xs font-semibold text-red-700">{error}</p>}
         <Button type="submit" size="lg" block disabled={busy !== null || totals.belowMinimum} className="uppercase tracking-widest">
-          {busy === "pay" ? "Opening secure payment…" : <>Pay {formatPrice(totals.total)}</>}
+          {busy === "pay" ? (method === "opay" ? "Opening OPay…" : "Opening secure payment…") : method === "opay" ? <>Continue with OPay · {formatPrice(totals.total)}</> : <>Pay {formatPrice(totals.total)}</>}
         </Button>
-        <p className="mt-2 flex items-center justify-center gap-1 text-xs text-ink-500"><Lock size={11} aria-hidden="true" /> Secured by Paystack · card, bank transfer or USSD</p>
+        <p className="mt-2 flex items-center justify-center gap-1 text-xs text-ink-500">
+          <Lock size={11} aria-hidden="true" /> {method === "opay" ? "Secured by Paystack · OPay opens with the amount prefilled" : "Secured by Paystack · card, bank transfer or USSD"}
+        </p>
       </div>
     </form>
   );

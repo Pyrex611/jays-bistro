@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { channelLabel, formatLagosDateTime, timeLeft } from "../lib/receipt.js";
+import { receiptPdfFilename } from "../lib/receiptPdf.js";
 
 describe("receipt helpers", () => {
   it("labels Paystack channels for humans", () => {
@@ -14,6 +15,12 @@ describe("receipt helpers", () => {
     const t = formatLagosDateTime("2026-10-25T22:30:00Z"); // 23:30 Lagos
     expect(t.time).toBe("11:30 PM");
     expect(t.date).toMatch(/25 Oct 2026/);
+  });
+
+  it("names downloaded PDF receipts after their code", () => {
+    expect(receiptPdfFilename({ code: "JB-ABCDE" })).toBe("Jays-Bistro-receipt-JB-ABCDE.pdf");
+    expect(receiptPdfFilename({ id: "20261229abc" })).toBe("Jays-Bistro-receipt-20261229abc.pdf");
+    expect(receiptPdfFilename({})).toBe("Jays-Bistro-receipt-order.pdf");
   });
 
   it("counts down to expiry", () => {

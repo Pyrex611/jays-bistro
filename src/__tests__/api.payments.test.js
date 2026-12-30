@@ -167,6 +167,18 @@ describe("pay online (live mode, Paystack stubbed)", () => {
     expect(fn.mock.calls[0][1].headers.Authorization).toBe("Bearer sk_test_stub");
   });
 
+  it("initializes OPay payments with Paystack's bank channel (Pay with OPay)", async () => {
+    const fn = initStub(() => ({ status: "abandoned" }));
+    const r = await call(checkout, { method: "POST", body: { items: ITEMS, intent: "pay", fulfilment: "pickup", customer: CUSTOMER, method: "opay" } });
+    expect(r.status).toBe(200);
+    const sent = JSON.parse(fn.mock.calls[0][1].body);
+    expect(sent.channels).toEqual(["bank"]);
+    expect(sent.metadata).toMatchObject({ method: "opay" });
+    // normal checkout leaves Paystack's default channel list untouched
+    await call(checkout, { method: "POST", body: { items: ITEMS, intent: "pay", fulfilment: "pickup", customer: CUSTOMER } });
+    expect(JSON.parse(fn.mock.calls[1][1].body).channels).toBeUndefined();
+  });
+
   it("settles only when Paystack confirms success with the exact amount", async () => {
     let verdict = { status: "success", amount: 123, currency: "NGN", channel: "bank_transfer", paid_at: "2026-10-25T10:00:00Z" };
     initStub(() => verdict);

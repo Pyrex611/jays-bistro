@@ -7,6 +7,7 @@ import StorefrontPage from "./pages/StorefrontPage.jsx";
 // The merchant console and the invoice/receipt page are separate chunks: customers browsing the menu never download them.
 const MerchantPage = lazy(() => import("./pages/MerchantPage.jsx"));
 const LoginPage = lazy(() => import("./pages/LoginPage.jsx"));
+const OAuthCallbackPage = lazy(() => import("./pages/OAuthCallbackPage.jsx"));
 const InvoicePage = lazy(() => import("./pages/InvoicePage.jsx"));
 const MockPaymentPage = lazy(() => import("./pages/MockPaymentPage.jsx"));
 const NotFoundPage = lazy(() => import("./pages/NotFoundPage.jsx"));
@@ -31,6 +32,7 @@ export default function App() {
               <Route path="/favorites" element={<StorefrontPage view="favorites" />} />
               <Route path="/profile" element={<StorefrontPage view="profile" />} />
               <Route path="/login" element={<LoginPage />} />
+              <Route path="/auth/callback" element={<OAuthCallbackPage />} />
               <Route path="/invoice/:id" element={<InvoicePage />} />
               {/* Demo payment page: stands in for Paystack until the account is connected (demo/live) */}
               <Route path="/pay/demo/:id" element={<MockPaymentPage />} />

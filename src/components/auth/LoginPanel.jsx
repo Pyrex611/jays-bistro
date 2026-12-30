@@ -48,7 +48,15 @@ export default function LoginPanel({ redirect = "/merchant", onSignedIn }) {
   });
 
   const google = () => run("google", async () => {
-    await signInWithGoogle(redirect);
+    try {
+      const session = await signInWithGoogle();
+      if (!session) return; // popup blocked: the page is redirecting
+      const me = await refresh();
+      onSignedIn?.(me?.user ?? { role: "client" });
+    } catch (e) {
+      if (e?.cancelled) return; // user closed the popup
+      throw e;
+    }
   });
 
   const sendCode = () => run("send", async () => {
