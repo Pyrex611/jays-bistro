@@ -66,6 +66,7 @@ npm run images:optimize # rebuild 800w + 400w JPEG variants in public/menu (shar
 
 ## Git & docs
 - Conventional commits. One concern per commit.
+- **Auto commit + push (standing instruction):** every code delivery is verified (`npm run lint && npm test && npm run build`), committed with a Conventional Commit message and pushed to the current branch without asking. Stage specific files, review `git diff --cached` first; never stage `.env*` secrets, `dist/`, `.qoder/` or other untracked tooling data. Never force-push or rewrite published history without explicit approval.
 - When behaviour changes: update INTENT (requirement status), PLAN (tick tasks, decision log), and ARCHITECTURE/DATA_MODEL if touched. Significant choices get an ADR in `docs/adr/`.
 - Do not delete user content or assets without being asked. Legacy files are removed only in the dedicated cleanup commit (see `docs/SPRINT-1-RUNBOOK.md` §6).
 
