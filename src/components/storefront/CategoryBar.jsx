@@ -16,8 +16,7 @@ export default function CategoryBar({ groups, active, onSelect, searchOpen, quer
     const row = scroller.current;
     const pill = row?.querySelector(`[data-pill="${CSS.escape(active ?? "")}"]`);
     if (!row || !pill) return;
-    const visibleWidth = row.clientWidth - 56;
-    const left = pill.offsetLeft - (visibleWidth - pill.offsetWidth) / 2;
+    const left = pill.offsetLeft - (row.clientWidth - pill.offsetWidth) / 2;
     const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     row.scrollTo({ left, behavior: reduce ? "auto" : "smooth" });
   }, [active]);
@@ -34,7 +33,7 @@ export default function CategoryBar({ groups, active, onSelect, searchOpen, quer
           ref={scroller}
           aria-label="Menu categories"
           aria-hidden={searchOpen}
-          className={`scrollbar-hide absolute inset-0 flex items-center gap-2 overflow-x-auto pl-4 pr-[5.5rem] transition duration-200 ${searchOpen ? "pointer-events-none -translate-x-3 opacity-0" : "opacity-100"}`}
+          className={`scrollbar-hide absolute inset-y-0 left-0 right-14 flex items-center gap-2 overflow-x-auto pl-4 pr-4 transition duration-200 ${searchOpen ? "pointer-events-none -translate-x-3 opacity-0" : "opacity-100"}`}
         >
           {groups.map((g) => {
             const on = g.name === active;
@@ -56,7 +55,7 @@ export default function CategoryBar({ groups, active, onSelect, searchOpen, quer
         </nav>
 
         {/* soft fade + the magnifier pinned at the end of the row */}
-        <div className={`pointer-events-none absolute inset-y-0 right-0 w-20 bg-gradient-to-l from-coffee-900 via-coffee-900/90 to-transparent transition-opacity ${searchOpen ? "opacity-0" : "opacity-100"}`} />
+        <div className={`pointer-events-none absolute inset-y-0 right-14 w-10 bg-gradient-to-l from-coffee-900 via-coffee-900/80 to-transparent transition-opacity ${searchOpen ? "opacity-0" : "opacity-100"}`} />
         <button
           type="button"
           onClick={onOpenSearch}

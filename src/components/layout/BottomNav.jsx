@@ -20,7 +20,9 @@ export default function BottomNav({ onOpenChat }) {
   const activeIndex = Math.max(0, TABS.findIndex((t) => t.key === activeKey));
 
   return (
-    <nav aria-label="Primary" className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+    <>
+      <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 bottom-0 z-30 h-32 bg-gradient-to-t from-coffee-950 via-coffee-950/75 to-transparent" />
+      <nav aria-label="Primary" className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
       <div className="pointer-events-auto flex items-center gap-2">
         <div className="relative rounded-full bg-leaf-950/95 p-1.5 shadow-fab ring-1 ring-white/10 backdrop-blur-xl">
           <span
@@ -67,5 +69,6 @@ export default function BottomNav({ onOpenChat }) {
         </button>
       </div>
     </nav>
+    </>
   );
 }

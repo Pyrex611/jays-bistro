@@ -206,7 +206,7 @@ export default function StorefrontPage({ scrollToMenu = false, view = "home" }) 
         : {};
 
   return (
-    <div className="min-h-svh bg-coffee-950">
+    <div className="min-h-svh bg-coffee-950 bg-[radial-gradient(110%_70%_at_50%_0%,rgba(148,112,74,0.22),transparent_60%)]">
       <SeoHead isMenu={isMenuPage} settings={settings} item={selectedProduct} items={activeItems} {...viewSeo} />
 
       <div className="mx-auto min-h-svh max-w-md border-x border-coffee-800 bg-coffee-900 shadow-frame">

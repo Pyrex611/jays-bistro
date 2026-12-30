@@ -12,7 +12,7 @@ export default function AddControl({ item, quantity, onAdd, onDecrement }) {
         type="button"
         onClick={() => onAdd(item)}
         aria-label={`Add ${item.name} to tray`}
-        className="flex h-10 w-10 animate-pop items-center justify-center rounded-full bg-sun-500 text-leaf-950 shadow-[0_4px_10px_-2px_rgba(160,83,9,0.55)] transition hover:bg-sun-400 active:scale-95"
+        className="flex h-10 w-10 items-center justify-center rounded-full bg-sun-500 text-leaf-950 shadow-[0_4px_10px_-2px_rgba(160,83,9,0.55)] transition hover:bg-sun-400 active:scale-95"
       >
         <Plus size={18} strokeWidth={2.4} />
       </button>

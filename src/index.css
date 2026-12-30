@@ -69,6 +69,23 @@
       linear-gradient(135deg, theme("colors.sage.400"), theme("colors.sage.500"));
     box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3);
   }
+  /* Console sidebar drawer: instant visibility on open (so focus can move inside), delayed on close for the slide-out. */
+  .sidebar-drawer {
+    transform: translateX(0);
+    transition: transform var(--motion-slow) var(--ease-standard), visibility 0s linear 0s;
+  }
+  .sidebar-drawer[data-open="false"] {
+    visibility: hidden;
+    transform: translateX(-100%);
+    transition: transform var(--motion-slow) var(--ease-standard), visibility 0s linear var(--motion-slow);
+  }
+  @media (min-width: 1024px) {
+    .sidebar-drawer[data-open="false"] {
+      visibility: visible;
+      transform: none;
+      transition: none;
+    }
+  }
   .surface-apricot {
     background-image:
       radial-gradient(120% 90% at 20% 15%, rgb(255 255 255 / 0.45), transparent 60%),

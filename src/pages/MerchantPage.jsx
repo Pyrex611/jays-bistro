@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  BookOpen, LayoutDashboard, LayoutTemplate, Loader2, LogOut, ReceiptText, Settings, ShoppingBasket, UtensilsCrossed,
+  BookOpen, LayoutDashboard, LayoutTemplate, Loader2, Menu, ReceiptText, Settings, ShoppingBasket, UtensilsCrossed,
 } from "lucide-react";
 import LoginPanel from "../components/auth/LoginPanel.jsx";
 import OverviewPanel from "../components/merchant/OverviewPanel.jsx";
@@ -12,6 +12,7 @@ import ShoppingPanel from "../components/merchant/ShoppingPanel.jsx";
 import BooksPanel from "../components/merchant/BooksPanel.jsx";
 import StaffMenuPanel from "../components/merchant/StaffMenuPanel.jsx";
 import NotificationsBell from "../components/merchant/NotificationsBell.jsx";
+import ConsoleSidebar from "../components/merchant/ConsoleSidebar.jsx";
 import { Badge } from "../components/merchant/fields.jsx";
 import { Sheet, Switch, btnGhost, btnPrimary } from "../components/merchant/ui.jsx";
 import { SITE, assetUrl } from "../config/site.js";
@@ -51,6 +52,7 @@ function Console({ user, can, mustChangePassword, demo, capabilities, onSignedOu
   const [problems, setProblems] = useState([]);
   const [conflict, setConflict] = useState(null);
   const [busyItem, setBusyItem] = useState(null);
+  const [navOpen, setNavOpen] = useState(false);
 
   const canTrack = demo || Boolean(capabilities?.orderStatus);
 
@@ -141,75 +143,77 @@ function Console({ user, can, mustChangePassword, demo, capabilities, onSignedOu
   const showPublish = can("menu.edit") && dirty && !["orders", "shopping", "books"].includes(tab);
 
   return (
-    <div className="min-h-svh bg-cream-100 text-ink-900">
-      <header className="sticky top-0 z-30 border-b border-cream-300 bg-cream-50/95 pt-[env(safe-area-inset-top)] backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-2xl items-center justify-between gap-2 px-4">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <img src={assetUrl(SITE.logoPath)} alt="" className="h-9 w-9 flex-shrink-0 rounded-full border border-cream-300 object-cover" />
-            <div className="min-w-0 leading-tight">
-              <p className="truncate font-display text-sm font-extrabold text-leaf-800">Kitchen Console</p>
-              <p className="truncate text-xs text-ink-500">{user.name} · {ROLE_LABELS[user.role]}</p>
+    <div className="min-h-svh bg-cream-100 text-ink-900 lg:pl-64">
+      <ConsoleSidebar open={navOpen} onClose={() => setNavOpen(false)} tabs={tabs} tab={tab} onSelect={go} user={user} onSignOut={onSignedOut} />
+
+      <div className="mx-auto max-w-2xl">
+        <header className="sticky top-0 z-30 border-b border-cream-300 bg-cream-50/90 pt-[env(safe-area-inset-top)] backdrop-blur">
+          <div className="flex h-14 items-center justify-between gap-2 px-4">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => setNavOpen(true)}
+                aria-label="Open navigation"
+                aria-expanded={navOpen}
+                className="press flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full border border-cream-300 bg-cream-50 text-ink-700 lg:hidden"
+              >
+                <Menu size={18} />
+              </button>
+              <div className="min-w-0 leading-tight">
+                <p className="truncate font-display text-sm font-extrabold text-leaf-800">Kitchen Console</p>
+                <p className="truncate text-xs text-ink-500">{user.name} · {ROLE_LABELS[user.role]}</p>
+              </div>
+            </div>
+            <div className="flex flex-shrink-0 items-center gap-2">
+              <NotificationsBell />
+              {can("settings.edit") && settings && (
+                <label className="flex items-center gap-2 text-xs font-bold">
+                  <span className={settings.acceptingOrders ? "hidden text-leaf-700 min-[440px]:inline" : "hidden text-red-600 min-[440px]:inline"}>{settings.acceptingOrders ? "Taking orders" : "Paused"}</span>
+                  <Switch checked={saved.settings?.acceptingOrders} onChange={toggleOrders} label="Taking orders" />
+                </label>
+              )}
             </div>
           </div>
-          <div className="flex flex-shrink-0 items-center gap-2">
-            <NotificationsBell />
-            {can("settings.edit") && settings && (
-              <label className="flex items-center gap-2 text-xs font-bold">
-                <span className={settings.acceptingOrders ? "hidden text-leaf-700 min-[380px]:inline" : "hidden text-red-600 min-[380px]:inline"}>{settings.acceptingOrders ? "Taking orders" : "Paused"}</span>
-                <Switch checked={saved.settings?.acceptingOrders} onChange={toggleOrders} label="Taking orders" />
-              </label>
-            )}
-            <button type="button" onClick={onSignedOut} aria-label="Sign out" className="flex h-9 w-9 items-center justify-center rounded-full border border-cream-300 bg-cream-50 text-ink-600">
-              <LogOut size={16} />
-            </button>
-          </div>
-        </div>
-      </header>
+        </header>
 
-      <main className="mx-auto max-w-2xl px-4 pb-8 pt-4">
-        {demo && tab === "overview" && (
-          <div className="mb-4 flex items-start gap-2 rounded-2xl bg-apricot-200 p-3 text-xs text-sun-900">
-            <Badge tone="demo">Demo</Badge>
-            <p>Everything here works: edit the menu, change settings, place orders on the storefront and watch them arrive. It&apos;s saved in this browser only until storage is connected.</p>
-          </div>
-        )}
-        {demo && (tab === "shopping" || tab === "books") && (
-          <div className="mb-4 flex items-start gap-2 rounded-2xl bg-apricot-200 p-3 text-xs text-sun-900">
-            <Badge tone="demo">Demo</Badge>
-            <p>Saved in this browser only. Connect Supabase to share the list and books across devices.</p>
-          </div>
-        )}
-        {tab === "overview" && can("overview.view") && <OverviewPanel draft={draft} saved={saved} capabilities={capabilities} demo={demo} canTrack={canTrack} onNavigate={go} onToggleOrders={toggleOrders} />}
-        {tab === "menu" && (can("menu.edit")
-          ? <MenuManager draft={draft} setDraft={setDraft} />
-          : <StaffMenuPanel draft={draft} canToggle={can("menu.soldOut")} showPrices={can("menu.viewPrices")} onToggle={toggleSoldOut} busyId={busyItem} />)}
-        {tab === "home" && can("menu.edit") && <LayoutManager draft={draft} setDraft={setDraft} />}
-        {tab === "orders" && <OrdersPanel canTrack={can("orders.updateStatus") && canTrack} showMoney={can("orders.viewMoney")} />}
-        {tab === "shopping" && <ShoppingPanel user={user} can={can} />}
-        {tab === "books" && <BooksPanel can={can} />}
-        {tab === "settings" && <SettingsPanel draft={draft} setDraft={setDraft} capabilities={capabilities} demo={demo} section={section} forcePasswordChange={mustChangePassword} onPasswordChanged={onPasswordChanged} onLogout={onSignedOut} can={can} />}
-      </main>
+        <main className="px-4 pb-10 pt-4">
+          {demo && tab === "overview" && (
+            <div className="mb-4 flex items-start gap-2 rounded-2xl bg-apricot-200 p-3 text-xs text-sun-900">
+              <Badge tone="demo">Demo</Badge>
+              <p>Everything here works: edit the menu, change settings, place orders on the storefront and watch them arrive. It&apos;s saved in this browser only until storage is connected.</p>
+            </div>
+          )}
+          {demo && (tab === "shopping" || tab === "books") && (
+            <div className="mb-4 flex items-start gap-2 rounded-2xl bg-apricot-200 p-3 text-xs text-sun-900">
+              <Badge tone="demo">Demo</Badge>
+              <p>Saved in this browser only. Connect Supabase to share the list and books across devices.</p>
+            </div>
+          )}
+          {tab === "overview" && can("overview.view") && <OverviewPanel draft={draft} saved={saved} capabilities={capabilities} demo={demo} canTrack={canTrack} onNavigate={go} onToggleOrders={toggleOrders} />}
+          {tab === "menu" && (can("menu.edit")
+            ? <MenuManager draft={draft} setDraft={setDraft} />
+            : <StaffMenuPanel draft={draft} canToggle={can("menu.soldOut")} showPrices={can("menu.viewPrices")} onToggle={toggleSoldOut} busyId={busyItem} />)}
+          {tab === "home" && can("menu.edit") && <LayoutManager draft={draft} setDraft={setDraft} />}
+          {tab === "orders" && <OrdersPanel canTrack={can("orders.updateStatus") && canTrack} showMoney={can("orders.viewMoney")} />}
+          {tab === "shopping" && <ShoppingPanel user={user} can={can} />}
+          {tab === "books" && <BooksPanel can={can} />}
+          {tab === "settings" && <SettingsPanel draft={draft} setDraft={setDraft} capabilities={capabilities} demo={demo} section={section} forcePasswordChange={mustChangePassword} onPasswordChanged={onPasswordChanged} onLogout={onSignedOut} can={can} />}
+        </main>
+      </div>
 
-      {notice && <div role="status" className="fixed inset-x-0 top-[calc(4rem+env(safe-area-inset-top))] z-40 mx-auto w-fit max-w-[90%] animate-slide-up rounded-full bg-leaf-900 px-4 py-2 text-xs font-bold text-cream-50 shadow-fab">{notice}</div>}
+      {notice && <div role="status" className="fixed left-1/2 top-[calc(4rem+env(safe-area-inset-top))] z-40 w-fit max-w-[90%] -translate-x-1/2 animate-slide-up rounded-full bg-leaf-900 px-4 py-2 text-xs font-bold text-cream-50 shadow-fab">{notice}</div>}
 
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-cream-300 bg-cream-50/95 backdrop-blur">
-        {showPublish && (
-          <div className="mx-auto flex max-w-2xl items-center justify-between gap-3 border-b border-cream-300 bg-apricot-200 px-4 py-2">
+      {showPublish && (
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-cream-300 bg-cream-50/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:left-64">
+          <div className="mx-auto flex max-w-2xl items-center justify-between gap-3 bg-apricot-200 px-4 py-2.5">
             <p className="text-xs font-bold text-sun-900">Unpublished changes</p>
             <div className="flex gap-2">
               <button type="button" className={`${btnGhost} !px-4 !py-2 text-xs`} onClick={() => setDraft(saved)} disabled={publishing}>Discard</button>
               <button type="button" className={`${btnPrimary} !px-4 !py-2 text-xs`} onClick={() => publish()} disabled={publishing || mustChangePassword}>{publishing ? "Publishing…" : "Publish"}</button>
             </div>
           </div>
-        )}
-        <nav aria-label="Console sections" className="mx-auto grid max-w-2xl pb-[env(safe-area-inset-bottom)]" style={{ gridTemplateColumns: `repeat(${Math.max(1, tabs.length)}, minmax(0, 1fr))` }}>
-          {tabs.map(({ key, label, icon: Icon }) => (
-            <button key={key} type="button" aria-current={tab === key ? "page" : undefined} disabled={mustChangePassword && key !== "settings"} onClick={() => go(key)} className={`flex flex-col items-center gap-0.5 py-2.5 text-xs font-bold disabled:opacity-30 ${tab === key ? "text-leaf-700" : "text-ink-500"}`}>
-              <Icon size={20} strokeWidth={tab === key ? 2.2 : 1.7} />{label}
-            </button>
-          ))}
-        </nav>
-      </div>
+        </div>
+      )}
 
       <Sheet open={problems.length > 0} title="Fix these first" onClose={() => setProblems([])}>
         <ul className="list-disc space-y-1 pl-5 text-sm text-red-700">{problems.map((p) => <li key={p}>{p}</li>)}</ul>

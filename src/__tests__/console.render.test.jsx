@@ -17,6 +17,7 @@ import ShoppingPanel from "../components/merchant/ShoppingPanel.jsx";
 import BooksPanel from "../components/merchant/BooksPanel.jsx";
 import StaffMenuPanel from "../components/merchant/StaffMenuPanel.jsx";
 import LoginPanel from "../components/auth/LoginPanel.jsx";
+import ConsoleSidebar from "../components/merchant/ConsoleSidebar.jsx";
 import { AuthContext } from "../context/AuthContext.js";
 import { can } from "../lib/rbac.js";
 import { runtime } from "../services/runtime.js";
@@ -244,6 +245,21 @@ describe("auth and team roles UI", () => {
     const accountant = html(<StaffMenuPanel draft={draft} canToggle={false} showPrices onToggle={noop} busyId={null} />);
     expect(accountant).toContain("₦");
     expect(accountant).not.toContain('role="switch"');
+  });
+
+  it("console sidebar renders the tab navigation, active state and sign out", () => {
+    const tabs = [
+      { key: "overview", label: "Overview" },
+      { key: "orders", label: "Orders" },
+      { key: "shopping", label: "Shopping" },
+      { key: "books", label: "Books" },
+      { key: "settings", label: "Settings" },
+    ].map((t) => ({ ...t, icon: () => null }));
+    const user = { name: "Ngozi Adamu", role: "manager" };
+    const out = html(<ConsoleSidebar open tabs={tabs} tab="orders" onSelect={noop} onClose={noop} user={user} onSignOut={noop} />);
+    ["Console navigation", "Kitchen Console", "Ngozi Adamu", "Manager", "Overview", "Orders", "Shopping", "Books", "Settings", "Sign out"].forEach((t) => expect(out).toContain(t));
+    expect(out).toMatch(/aria-current="page"[^>]*>[\s\S]*?Orders/);
+    expect(out).toContain("Close navigation");
   });
 
   it("shopping and books panels start with their loading state and forms", () => {

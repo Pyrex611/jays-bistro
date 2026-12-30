@@ -135,7 +135,7 @@ export default function StorefrontFooter({ settings }) {
 
       <div className="mt-5 flex flex-wrap items-center justify-between gap-2 text-xs text-coffee-200">
         <p>© {new Date().getFullYear()} {SITE.name} · {SITE.address.locality}, {SITE.address.region}</p>
-        <Link to="/menu" className="font-bold text-sun-300 underline underline-offset-2">Full menu</Link>
+        <Link to="/menu" className="inline-flex min-h-9 items-center font-bold text-sun-300 underline underline-offset-2">Full menu</Link>
       </div>
     </footer>
   );

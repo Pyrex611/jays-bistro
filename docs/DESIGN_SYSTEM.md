@@ -1,130 +1,164 @@
 # Design system
 
-Source: the Bonti HTML draft, re-skinned for Jay's. Tokens live in `tailwind.config.js`.
+> **North star:** the quiet confidence of Google/Android system pages on a warm café menu board.
+> Generous space, one clear action per view, deliberate typography, layered surfaces instead of flat white, and
+> motion that explains cause and effect in 120–300 ms.
 
-## Layout
-- App column: `max-w-md` centred, `bg-ink-50`, `shadow-frame`, on an `bg-ink-100` page. Mobile = full width.
-- Vertical rhythm: header (56 px) → status banners (only when needed) → hero (pt-2.5) → sub-hero (mt-2) → menu section (pt-2) with the sticky category bar (56 px) → footer. Page gutters `px-4`.
-- Hero: single rotating dish card on the sage surface — image, description, price chip and add control — at `h-[15.6svh] max-h-[180px] min-h-[134px]` (≈20% taller than the old 13svh strip). Swipe left/right to change; no dots or pause pill overlay. Content blurs out and unblurs after the next image decodes; if it is already loaded, the blur is a brief transition-only swap. The "Welcome to Jay's Bistro" eyebrow stays.
-- Above-the-fold target (360×740 and 390×844): header, hero, sub-hero, the pill bar and the first row of dishes. Verify on a real phone: this sandbox has no browser.
-- Bottom navigation: a floating dark "dynamic island" pill (Home, Favorites, Profile line icons, sliding active pill) pinned bottom-centre, with the round chat orb on its right; the tray bar stacks above it, and the footer keeps bottom padding so content clears it.
-- The open/closed + pickup/delivery strip is gone: that information lives behind the **(i)** button (`InfoSheet`) and in the footer.
+Tokens live in `tailwind.config.js`; surface recipes and motion variables live in `src/index.css`; contrast pairs are
+enforced in `src/__tests__/palette.test.js`.
 
-## Colour (sampled from the logo)
+## 1. Canvas → surface → action (three tiers)
+
+The old "everything is a light pastel card" rule was limiting. The system now has three deliberate tiers:
+
+| Tier | Role | Rule |
+|---|---|---|
+| **Canvas** | The room the content sits in | Storefront: rich coffee brown (`coffee-950` surround, `coffee-900` app column) with a subtle warm radial glow. Console/invoice/login: cream/sage backdrops. Canvases can be dark. |
+| **Surface** | Cards, tiles, sheets, rows, banners | Brand pastel clouds (`surface-sage*`, `surface-apricot`) OR clean cream cards (`cream-50` + `cream-300` ring). Sheets/modals stay light for legibility. Use elevation to separate from the canvas. |
+| **Action** | Primary CTAs, prices, active pills, toggles, steppers, focus | Saturated `leaf-700` / `sun-500`; `sun-300` for prices/accents **on dark coffee**. Never mute an action. |
+
+Contrast rules stay non-negotiable: text on sage/apricot is `leaf-900/950` or `sun-900`; text on coffee is `cream-50`
+(primary), `coffee-200` (secondary), `sun-300` (price/accent); never white on orange; never cream text on pastel.
+Every documented pair is tested ≥ 4.5:1 (graphics ≥ 3:1).
+
+## 2. Colour tokens
+
+### Brand (sampled from the logo)
 | Token | Hex | Use |
 |---|---|---|
-| `leaf-700` | #286334 | **Logo green.** Primary buttons, active pill, wordmark, hero cards (with `leaf-900`) |
-| `leaf-800` / `leaf-900` | #1E4B28 / #143219 | Product tile behind dishes, receipt page background |
-| `sun-500` | #E4830E | **Logo orange.** Add button, price chip, badges, success disc, PAID stamp |
-| `sun-400` → `sun-500` | #EE9B2D → #E4830E | Left sub-hero card (text `leaf-950`) |
-| `cream-100` / `cream-50` | #FBF8EE / #FDFCF6 | **Logo background.** App background / cards |
-| `cream-200` / `-300` | #F4EEDC / #E9E2CC | Page surround, borders |
-| `ink-900` … `ink-500` | #121C16 … #5C6B61 | Text (green-tinted neutrals). `ink-500` is the lightest allowed for body text (≥ 4.5:1 on cream) |
-| `#25D366` | WhatsApp green | Only the round WhatsApp buttons |
-| `coffee-900` / `coffee-950` | #2A1C12 / #1B110A | **Menu canvas.** Storefront app column / page surround (replaced cream-100/200 on the menu) |
-| `coffee-800` / `coffee-700` | #3F2C1C / #5A3F28 | Sticky header/category bar controls, inactive pills, search field |
-| `coffee-200` / `coffee-300` | #E4D1B8 / #CFB38E | Secondary copy / search placeholder on coffee |
-| `sun-300` | #F6B95E | Menu prices and accents on coffee (dish name uses `cream-50`) |
+| `leaf-700` | #286334 | Primary button, active pill, wordmark |
+| `leaf-800` / `900` / `950` | #1E4B28 / #143219 / #0C2012 | Console sidebar rail, receipt backdrop, deep text |
+| `sun-500` | #E4830E | Add button, badges, success disc, PAID stamp |
+| `sun-300` | #F6B95E | Prices and accent labels **on coffee** |
+| `cream-50` / `100` | #FDFCF6 / #FBF8EE | Light cards/sheets / console canvas |
+| `cream-200` / `300` / `400` | #F4EEDC / #E9E2CC / #D4CBAE | Console surround, borders, dividers |
+| `ink-500 … 900` | #5C6B61 … #121C16 | Text on light surfaces (500 is the lightest body tone on cream) |
+| `#25D366` | WhatsApp green | Only round WhatsApp buttons |
 
-Orange never carries white text (contrast); it carries `leaf-950`.
-
-### Menu canvas (adopted 2026-12-30)
-The storefront menu sits on a rich coffee-brown canvas (`coffee-900`, page surround `coffee-950`) while the product
-cards stay sage tiles, hero/sub-hero stay sage/apricot, and sheets/tray/modal stay cream. Header, sticky category bar,
-search, dish labels, favourites/profile page headings and footer surround use the coffee tokens with `cream-50` /
-`coffee-200` text and `sun-300` prices. Console, invoice/receipt, login and demo-payment pages keep their cream
-surfaces. Contrast pairs are enforced in `src/__tests__/palette.test.js`.
-
-## Methodology: brand-aware soft pastel (adopted 2026-10-27; final values chosen 2026-10-31)
-
-> **Surfaces are pastel tints of the brand hues. Actions stay saturated. Text stays deep.**
-
-| Tier | Used for | Rule |
+### Menu canvas (coffee)
+| Token | Hex | Use |
 |---|---|---|
-| Surface | cards, tiles, hero/sub-hero, no-photo tiles, banners, chips, panels, receipt/invoice/login backdrops, console cards | tints of brand green (hue ≈134°) / orange (hue ≈34°) + cream; diagonal two-stop gradient + soft white radial glow ("cloud") |
-| Action | buttons, active pill, tray bar, stepper, add button, prices, toggles, focus rings | saturated `leaf-700` / `sun-500`, unchanged |
-| Text | all copy | `leaf-900` / `leaf-950` / `ink-*` on pastel; never cream text on pastel, never white on orange; body ≥ 4.5:1 |
+| `coffee-950` / `900` | #1B110A / #2A1C12 | Page surround + storefront app canvas |
+| `coffee-800` / `700` / `600` | #3F2C1C / #5A3F28 / #755536 | Sticky controls, inactive pills, search field, borders |
+| `coffee-300` / `200` | #CFB38E / #E4D1B8 | Search placeholder / secondary copy on coffee |
 
-**Chosen palette:** option **C "Eucalyptus"** for every green surface (`sage-*`), and option **A "Sage Mist"'s orange** for the left sub-hero (`apricot-*`). Previews: `docs/design/palette-options.png`.
-
+### Brand-aware pastel surfaces
 | Token | Hex |
 |---|---|
 | `sage-100 … 700` | 100 #E6EFE8 · 200 #CFE0D4 · 300 #B7D0BE · 400 #9DBEA5 · 500 #93B49A · 600 #81A78A · 700 #6B9275 |
 | `apricot-100 … 500` | 100 #FBEBD7 · 200 #F8E2C6 · 300 #F5DAB8 · 400 #EDC897 · 500 #E3B578 |
 
-| Class (`src/index.css`) | Where | Gradient |
+| Class (`src/index.css`) | Where | Recipe |
 |---|---|---|
-| `.surface-sage` | hero cards, right sub-hero, overview hero, icon chips | `sage-400 → sage-600` + glow |
-| `.surface-sage-tile` | product tiles, no-photo tiles, thumbnails, modal image area | `sage-400 → sage-500` + glow |
-| `.surface-apricot` | left sub-hero, order avatars, fee calculator | `apricot-300 → apricot-400` + glow |
+| `.surface-sage` | hero card, right sub-hero, overview hero | `sage-400 → sage-600` + white cloud glow + 1 px highlight |
+| `.surface-sage-tile` | product tiles, no-photo tiles, thumbnails | `sage-400 → sage-500` + cloud |
+| `.surface-apricot` | left sub-hero, avatars, fee calculator | `apricot-300 → apricot-400` + cloud |
 
-Cloud recipe: `linear-gradient(135deg, c1, c2)` + `radial-gradient(120% 90% at 20% 15%, rgba(255,255,255,.35–.45), transparent 60%)` + 1 px inner highlight.
-Text on sage: `leaf-950` / `leaf-900`. Text on apricot: `sun-900`. Price chip: `sun-500` with `leaf-950`.
-**Enforcement:** `src/__tests__/palette.test.js` computes WCAG contrast for every documented pair and checks that surfaces stay light and actions saturated; PR check "no saturated card surfaces".
+Third-party: `opay` teal/navy only on OPay UI; WhatsApp green only on WhatsApp buttons.
 
-## Type
-Body **Outfit** 400–700 · Display **Plus Jakarta Sans** 700–800, both self-hosted as latin variable woff2 in `public/fonts/`
-(preloaded in `index.html`, precached by the service worker, so no third-party font request; the latin subset includes ₦).
-**12 px is the floor for readable copy** (labels, helper text, nav); eyebrows are 12 px uppercase with tracking.
-Scale: 12 px floor/helper · 13–14 px card/body · 16 px inputs · 24 px titles.
+## 3. Layout & rhythm
+- **Storefront:** `max-w-md` app column centred on large screens, coffee canvas, `shadow-frame`; mobile full-width.
+  Order: glass header (56 px) → status banners (only when needed) → hero (`15.6svh`, 134–180 px) → sub-hero
+  (`13svh`) → sticky category rail (56 px) → continuous 2-column dish grid → footer. Page gutters `px-4`; grid gap
+  `12 px × 16 px`.
+- **Console:** responsive shell — `< lg`: full-width content with hamburger; `≥ lg` (1024 px): fixed **256 px left
+  sidebar** + `max-w-2xl` content column. No bottom tab bar. Header 56 px, glass (`bg-cream-50/90 backdrop-blur`).
+- **Auth / invoice / receipt:** centred single card, comfortable 28–32 px padding.
+- **Spacing:** 4/8 px grid; cards 16–20 px padding; section gaps 16–20 px; safe-area insets respected everywhere.
+- **Radius:** chips/pills `rounded-full`; inputs/cards `rounded-xl`/`rounded-2xl`; feature cards and sheets
+  `rounded-3xl`; sheets on phones `rounded-t-3xl`.
+- **Elevation:** `card` (resting cards), `card-hover`, `frame` (app column), `fab`/`bar` (floating nav/tray), shadows
+  tinted brand dark — no pure-black drop shadows. On coffee, separation comes from contrast + border + shadow.
 
-## Motion language
-Tokens live in `tailwind.config.js` (`duration-fast/base/slow` = 120/200/300 ms; `ease-standard` = `cubic-bezier(0.2,0,0,1)`,
-`ease-emphasized` = `cubic-bezier(0.34,1.56,0.64,1)`) and as CSS variables in `src/index.css` (`--motion-*`, `--ease-*`).
-- **Press** (`.press`): every button/tappable control scales to 0.97 over 120 ms standard easing.
-- **Enter**: overlays fade 200 ms (`animate-fade-in`); sheets/chat slide up 350 ms (`animate-slide-up`).
-- **Exit**: overlays fade out 150 ms (`animate-fade-out`); sheets/chat slide down 150 ms (`animate-slide-down`) — `Sheet` and
-  `ChatWidget` keep themselves mounted for the exit, drawers already transition via transform.
-- **Hero / intro**: blur swap 140/60/200 ms, intro stage transitions 500 ms, nav pill uses `ease-emphasized` 300 ms.
-- All animations and transitions collapse to ~0 ms under `prefers-reduced-motion`.
+## 4. Typography
+Self-hosted latin variable woff2 in `public/fonts/` (preloaded + precached; never Google Fonts links).
 
-## Primitives (`src/components/ui/`)
-- `Button` — pill button: variants `primary`, `secondary`, `sun`, `whatsapp`, `danger`; sizes `sm`/`md`/`lg`.
-- `IconButton` — round icon-only control (`surface`, `primary`, `soft`, `ghost`, `overlay`, `overlayMuted`, `danger`;
-  sizes `sm`–`xl`, always with `aria-label`).
-- `Sheet` — accessible bottom sheet (focus trap, Esc, scroll lock, enter/exit animation), used by storefront and console.
-- `FoodImage`, `QuantityStepper`, `AddControl`, `FormField` / `formStyles`.
-Use these before hand-writing the same pill/round-button classes in a new component.
+- **Display:** Plus Jakarta Sans 700–800 — page titles, section headlines, big numbers.
+- **Body/UI:** Outfit 400–700 — labels, nav, body, prices (tabular-nums for money).
+- **Floor:** 12 px is the minimum readable size; inputs ≥ 16 px on mobile (prevents iOS zoom).
+- **Scale:** 12 px eyebrow/helper · 13–14 px body/card · 16 px input/body-large · 20–24 px titles · 28–32 px
+  hero/account numbers.
+- **Eyebrows:** 12 px, 700, uppercase, `tracking-[0.28em]`, accent colour (`sun-300` on coffee, `sun-700` on cream).
 
-## Icons
-Line-art, 24×24 grid, 1.6 stroke, round caps/joins, `currentColor` (`components/icons/CategoryIcon.jsx`): **all** (cloche), **meals** (plate + cutlery), **protein** (suya skewer: three separated chunks on a stick with a handle knob; rendered options in `docs/design/skewer-final.png`), **starters** (samosa), **bites** (burger), **beverages** (Arabian tea glass), **soups** (steaming bowl) + a WhatsApp glyph in the same style. Add new icons there and in `lib/categoryIcons.js`.
+## 5. Navigation patterns
+- **Storefront:** floating dark **island** bottom-centre (Home · Favorites · Profile) with sliding active pill and a
+  round orange chat orb to its right; a soft bottom scrim (`coffee-950 → transparent`) keeps menu text from bleeding
+  behind it; the tray bar stacks above.
+- **Console:** **collapsible left sidebar** — hamburger button in the header opens a slide-in drawer on phones and
+  tablets; on `≥ lg` it becomes a fixed dark `leaf-950` rail with brand mark, signed-in user card, icon+label nav
+  (active item = cream pill), and Sign out at the bottom. Esc / backdrop closes the drawer, focus is trapped, body
+  scroll locked, `aria-current="page"` on the active item.
+- **Sticky category rail:** icon pills follow scroll (`useScrollSpy`), active pill scrolls into view, magnifier
+  collapses the rail into a search field; right edge fade is narrow (`w-16`) and never overlaps the last pill.
 
-## Components
-| Component | Notes |
+## 6. Motion language
+Tokens in `tailwind.config.js` (`duration-fast/base/slow` = 120/200/300 ms; `ease-standard` =
+`cubic-bezier(0.2, 0, 0, 1)`; `ease-emphasized` = `cubic-bezier(0.34, 1.56, 0.64, 1)`) and CSS variables
+`--motion-*` / `--ease-*`.
+
+| Moment | Motion |
 |---|---|
-| `Header` | Sticky, translucent, safe-area aware. Logo (36 px round) + name + location; tray button with pop badge |
-| `HeroCarousel` | Single rotating sage card (full-bleed 4:3-style cover image 38 % left, description, price chip, `AddControl`), up to 6 featured dishes; swipe; autoplay 8 s; blur-out/swap/blur-in (140/60/200 ms when cached, waits for decode otherwise; instant under reduced motion); no dot or pause overlay |
-| `SubHero` | Left horizontal **apricot**, right vertical **sage**; defaults are the two Arabian teas (ids 7 and 10); falls back to one full-width card |
-| `CategoryBar` | Sticky under the header, 56 px. Six pills with line-art icons (no "All"); the active pill follows the scroll (`useScrollSpy`) and slides into view; tapping a pill smooth-scrolls to its group. A magnifier sits at the end of the row; tapping it swaps the pills for the search field (same strip) |
-| `MenuSections` | One continuous grid. No repeated category headings: each group's first card is the scroll anchor (`data-group-start`) with an `sr-only` heading for screen readers. Search replaces the grid with ranked results |
-| `ProductCard` | 4:3 sage tile with every dish photo cropped full-bleed (`object-cover`); no-photo dishes show the category icon on the same tile. **Add control lives on the tile's bottom-right corner** (no layout shift): round **+** → **− 2 +**; **−** at 1 removes; "Sold out today" state. Swallow dishes keep the round **+** and open `SwallowComboModal` instead. Heart toggle (top-right) saves the dish to Favorites on this device |
-| `BottomNav` | Floating dark "dynamic island" pill, bottom-centre: **Home**, **Favorites**, **Profile** with line icons and a sliding active pill, plus a round orange **chat orb** to its right that opens the concierge; tabs shrink at <380 px so the row fits 320 px; safe-area aware |
-| `FavoritesView` | Dishes hearted on this device (`jb:favorites:v1`), with an empty state that links back to the menu |
-| `ProfileView` | Customer details prefilled from the last checkout (`jb:customer:v1`) and saved back for future checkouts; loyalty card (`Level 1–10`, progress to next) and the full perks ladder — ₦250,000 spent is Level 3 (personal jug) |
-| `AddControl` | Shared round **+** / **− qty +** control used on cards, hero and modals; exposes accessible labels and pressed/decrement states |
-| `ShareSheet` | Bottom sheet with WhatsApp, X, Facebook, Telegram and Copy link; dish links use canonical `/dish/:id` URLs whose static pages carry OG/Twitter image previews |
-| `MenuIntro` | Full-screen two-tap welcome overlay on `/menu?welcome=1` (logo/name → welcome copy → menu); focus-trapped, reduced-motion aware, strips `?welcome=1` on finish |
-| `StorefrontFooter` | Sage card: address, WhatsApp/call, hours, delivery/pickup summary and FAQ `<details>`; respects the mobile safe area |
-| `InfoSheet` | Behind the **(i)** header button: open/closed, hours (today highlighted), address, pickup note, delivery areas with fee + ETA, free-delivery/minimum, WhatsApp + call |
-| `StatusBanners` | Only when needed: orders paused, closed with auto-pause on, or the merchant's announcement |
-| `ProductModal` | Centred sheet, 4:3 full-bleed cover image area, stepper or "Add to tray"; swallow dishes show "Choose soup & protein" which opens `SwallowComboModal` |
-| `SwallowComboModal` | Bottom sheet for semo, pounded yam, amala, fufu and garri: required soup (Soups category) + optional protein (Protein category, excluding complete dishes like isi-ewu, pepper soup and nkwobi); adds all picked parts to the tray as separate lines, with the running total in the footer |
-| `CartBar` | Sticky "View tray · ₦X" pill |
-| `CartDrawer` | Tray → details step. Footer: round WhatsApp button + Checkout |
-| `Receipt` | Cream paper, torn edge, stamp **PAID** (live) / **TEST** (mock, test key) / **DEMO** (demo payment); zone, delivery and online-payment-fee lines; prints to PDF. Sits on a sage backdrop |
-| `MockPaymentPage` | Demo-only stand-in for Paystack (`/pay/demo/:id`): card / transfer / USSD, processing steps, simulate failure |
-| Console | Tabs: Overview, Menu, Home, Orders, Settings. The Overview quick actions include a **Menu QR code** card that jumps to the Settings QR section; the branded menu QR generator (`QrPanel`: logo centre, dot style, quiet zone, brand colours, PNG/SVG download, destination `/menu?welcome=1`); `Badge` tones: good, warn, demo, soon, bad |
-| `ChatWidget` | Opened from the chat orb right of `BottomNav` on every storefront view; bottom-sheet chat, 16 px input; calls server-side `/api/chat` so no AI key ships to the browser. Without a Gemini key it runs a deterministic demo concierge that still adds/removes dishes, quotes prices and summarises the tray |
+| Press (`.press`) | scale 0.97, 120 ms standard |
+| Hover / colour state | 120–200 ms standard |
+| Overlay backdrop | fade in 200 ms / out 150 ms |
+| Sheets / chat | slide up 350 ms / down 150 ms (kept mounted for exit) |
+| Console sidebar | translate + visibility 300 ms standard; backdrop fades 200 ms |
+| Storefront intro | 500 ms stage transitions; strips `?welcome=1` when done |
+| Hero rotation | blur/scale out-in 140/60/200 ms (waits for image decode; instant if reduced motion) |
+| Nav active pill | 300 ms emphasized |
+| Skeleton | shimmer 1.4 s linear, tone-matched to surface |
 
-## Image guidance (for the Phase 2 dashboard)
-- **Standard:** every dish photo uses the same full-bleed `object-cover` treatment: 4:3 tiles on cards, product modal and console previews; hero panels and thumbnails use full-bleed cover crops of the same source. Legacy `imageStyle` metadata is ignored.
-- **Source:** landscape-friendly 4:3 crop, ≥ 800 px wide, subject centred.
-- **Delivery:** seed photos in `public/menu` are optimised to 4:3 800×600 JPEG (quality 74, mozjpeg, progressive) plus a 400×300 `-400.jpg` variant (`npm run images:optimize`). `FoodImage` emits `srcSet`/`sizes` for local seed photos: cards and the hero load the 400w file, the product sheet loads the 800w file; remote Unsplash and uploaded photos are untouched.
-- **Head:** `SeoHead` updates the prerendered title/meta/OG/JSON-LD tags in place (no runtime Helmet dependency); console, invoice and demo-payment pages use `usePageHead` for title/robots/theme-color.
-- Max upload 5 MB; stored ≤ 1000 px JPEG.
+`prefers-reduced-motion: reduce` collapses transitions/animations globally to ~0 ms and switches scroll behaviour to
+auto; JS-driven motion (`useHeroRotation`, scroll spy) must check it too.
 
-## Motion (legacy summary)
-`fade-in` 200 ms (overlays), `pop` 300 ms (badge), drawer slide 300 ms, hero blur swap 140/60/200 ms, intro stage transitions 500 ms. All disabled or shortened under `prefers-reduced-motion`. See **Motion language** above for the current tokens.
+## 7. Icons & imagery
+- **Icons:** line-art 24×24 grid, 1.6 stroke, round caps/joins, `currentColor` via `CategoryIcon` (all/meals/protein/
+  starters/bites/beverages/soups) and `lucide-react` elsewhere. New category icons belong in
+  `src/components/icons/` + `lib/categoryIcons.js`.
+- **Food photos:** every dish photo full-bleed `object-cover`; 4:3 on cards, modal and console previews; 2-column cards
+  use 400w srcset, modal uses 800w. Missing photo → category icon on the sage tile (never a wrong photo). `FoodImage`
+  only. Legacy `imageStyle` metadata is ignored.
 
-## Share previews
-Dish links use `https://jays-bistro.vercel.app/dish/:id`. `npm run build` prerenders static HTML with absolute HTTPS `og:image`, title, description and JSON-LD so WhatsApp and other crawlers (which do not execute JS) show the dish image and title. WhatsApp caches previews per URL; changed dish images may need a new share URL or cache expiry to refresh.
+## 8. Components (current)
+| Area | Components |
+|---|---|
+| Primitives | `Button` (primary/secondary/sun/whatsapp/danger; sm/md/lg), `IconButton`, `Sheet`, `AddControl`, `QuantityStepper`, `FoodImage`, `FormField` + `formStyles` |
+| Storefront | `Header` (glass), `HeroCarousel`, `SubHero`, `CategoryBar`, `MenuSections`, `ProductCard`, `ProductModal`, `SwallowComboModal`, `CartBar`, `CartDrawer`, `FavoritesView`, `ProfileView` (guest + account, order history/reorder), `BottomNav` (island + scrim), `ShareSheet`, `MenuIntro`, `StatusBanners`, `StorefrontFooter`, `InfoSheet`, `ChatWidget` |
+| Console | Shell `MerchantPage` + `ConsoleSidebar`, `OverviewPanel`, `MenuManager`/`StaffMenuPanel`, `LayoutManager`, `OrdersPanel`, `ShoppingPanel`, `BooksPanel`, `SettingsPanel` + cards, `QrPanel`, `NotificationsBell`, `MerchantLogin`, `LoginPanel` |
+| Pages | `StorefrontPage`, `MerchantPage`, `LoginPage`, `InvoicePage`, `MockPaymentPage`, `NotFoundPage` |
+
+## 9. States & accessibility
+- **States:** every screen ships loading (skeleton/`role="status"`), empty (icon + one-line guidance + action), error
+  (inline `role="alert"`), disabled (reduced opacity, no shadow) and offline (PWA saved menu + banner).
+- **Accessibility baseline (WCAG 2.2 AA):** semantic buttons/links, 36 px minimum tap targets (44 px preferred),
+  `aria-label` on icon-only controls, visible `focus-visible` sun ring, overlays are `role="dialog"`/`aria-modal`
+  with Esc + focus trap + scroll lock, `aria-current` for active navigation, reduced-motion support, no meaning by
+  colour alone.
+- **Contrast:** every documented text/surface pair is unit-tested; add pairs when introducing a new surface.
+
+## 10. Performance & platform fit
+- Storefront main chunk ≈ 115 KB gzip (budget 150 KB); console/invoice/demo/login/demo backend/supabase client load
+  lazily per route. Keep new libraries out of the storefront entry or dynamic-import them.
+- Images are optimised 4:3 JPEGs with `srcset`; hero LCP image is `loading="eager" fetchPriority="high"`; below-fold
+  images lazy by default.
+- Use `svh` (not `vh`/`dvh`) for viewport heights; respect `env(safe-area-inset-*)`; service worker precaches the app
+  shell and fonts for offline menu browsing.
+- Verify layout at 320 px, 360 px, 390 px and desktop; no horizontal scroll; inputs 16 px to avoid iOS zoom.
+
+## 11. Guardrails (what not to regress)
+1. Brand tokens only — no raw hex except WhatsApp/OPay.
+2. Actions stay saturated; cards/sheets stay on the surface tier; canvases may be dark coffee (storefront) or cream
+   (console).
+3. No rounded-full buttons with hand-rolled motion classes — use `Button`/`IconButton`/`.press`.
+4. Never reintroduce the console bottom tab bar; navigation is the sidebar (drawer < lg, rail ≥ lg).
+5. Never put white text on `sun-500`; never put `leaf-700` text on `coffee-900` (use `sun-300`/`cream`).
+6. 12 px type floor; 16 px inputs; 4/8 px spacing rhythm.
+7. Every new surface/text pair gets a `palette.test.js` pair.
+8. Motion must stay in the 120–300 ms range and keep a reduced-motion fallback.
+
+## 12. Change log
+- **2026-12-30:** Rewrote the system from light-only pastel cards to layered canvas/surface/action tiers; added the
+  coffee menu canvas, ambient glow, bottom nav scrim; replaced the console bottom tab bar with the responsive left
+  sidebar; documented fluid widths, elevation, motion matrix and verification gates.
+- **2026-10-31:** Eucalyptus + apricot brand-aware pastel surfaces; suya skewer icon; search collapses to magnifier.
+- **2026-10-27:** Motion tokens, UI primitives, 12 px type floor, self-hosted fonts.
