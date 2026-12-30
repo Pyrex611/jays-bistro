@@ -2,7 +2,7 @@
 
 > *How and when.* Reads with [INTENT.md](INTENT.md). Update at the end of **every** sprint. ✅ done · 🟡 in progress · ⬜ not started.
 
-**Plan version:** 2.1 — 2026-11-01 · **Current:** Sprint 3 demo build delivered (pending real-device QA and owner approval) → go-live integration next
+**Plan version:** 2.2 — 2026-12-30 · **Current:** Sprint 3 demo build delivered (pending real-device QA) · Auth/RBAC + shopping list delivered in demo and live code → owner connects Supabase/Brevo; go-live integration next
 
 ## 1. Roadmap
 | Sprint | Theme | Outcome | Status |
@@ -13,6 +13,7 @@
 | **S3** | **Demo build + look & first screen + business settings** | Pastel theme · scroll-aware menu · stepper · info sheet · delivery zones/fees/hours · console Overview/Orders/Settings · simulated alerts · demo payments · photo tooling | ✅ (pending real-device QA; see §3) |
 | S3b | Go-live integration | Vercel Blob driver · order status + notifications endpoints · email channel · retention cron · domain move | ⬜ (on approval; docs/DEMO_MODE.md) |
 | S3c | SEO + concierge | Prerender or Next.js decision · concierge behind `/api` · per-host canonical/noindex | ⬜ |
+| **S3d** | **Accounts, roles, shopping list** | Supabase Auth (Google + email OTP), 5 roles with server-enforced permissions, shopping list → notifications (in-app + Brevo) → draft expenses in Books, demo role switcher | ✅ code + tests (owner connects Supabase/Google/Brevo; client accounts + users UI next) |
 | S4 | Growth | Popular row from data · reorder · item options · promo slides | ⬜ |
 | S5 | Hardening | Playwright E2E · Lighthouse CI · axe a11y · monitoring · owner handbook | ⬜ |
 
@@ -118,12 +119,14 @@ S5: Playwright golden-path E2E (browse → pay → receipt; console publish) · 
 | 2026-10-31 | Palette: Eucalyptus green surfaces + apricot left sub-hero; suya skewer protein icon; search collapses into a magnifier | DESIGN_SYSTEM, TASK |
 | 2026-11-01 | Demo-first: capability-driven demo layer; Vercel Blob proposed as the go-live store (two stores); Pro plan needed for commercial use | ADR-0007, DEMO_MODE |
 | 2026-12-29 | Vision-assisted bookkeeping groundwork: menu/company context, review-before-post, append-only journal, deterministic account balancing | ADR-0008, docs/BOOKKEEPING.md |
+| 2026-12-30 | Five roles (client, staff, accountant, manager, Jay) via Supabase Auth + Postgres for new features; Brevo email; owner password kept as Jay break-glass; shopping purchases create draft expenses | ADR-0009, docs/AUTH_RBAC.md |
 
 ## 6. Risks (live)
 | Risk | Mitigation |
 |---|---|
 | Owner forgets the password | Delete `config/merchant.json` in S3 → starter password works again (runbook) |
-| Single shared password | Strong-password rule, throttle, session revocation on change; upgrade path in ADR-0005 |
+| Single shared password | Replaced by per-user roles (ADR-0009); password cookie remains Jay-only break-glass until Google sign-in is verified |
+| Two data planes (Supabase Postgres + S3 JSON) | Clear split: new team features in Postgres, menu/orders unchanged; revisit migration later |
 | Paystack delay on bank transfers | Page polls ~30 s; webhook settles regardless |
 | JSON-in-S3 won't scale to thousands of orders/month | Revisit when listing slows; receipts are already filed by month |
 | Stock photos / nine dishes on icon tiles | `npm run photos:curate`; per-dish upload is in the console |

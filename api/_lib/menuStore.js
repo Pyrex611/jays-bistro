@@ -40,3 +40,14 @@ export async function saveMenuDoc(input, baseVersion) {
   await getStorage().putJSON(KEY, doc);
   return { ...doc, source: "storage" };
 }
+
+/** Sold-out toggle for staff: changes one item's availability and bumps the version so other consoles see it. */
+export async function setMenuAvailability(id, isAvailable) {
+  const current = await loadMenuDoc({ strict: true });
+  const doc = { ...current, items: current.items.map((item) => (item.id === id ? { ...item, isAvailable: Boolean(isAvailable) } : item)) };
+  const v = validateMenuDoc(doc);
+  if (!v.ok) throw new MenuInvalid(v.errors);
+  const saved = { ...v.doc, version: (current.version ?? 0) + 1, updatedAt: new Date().toISOString() };
+  await getStorage().putJSON(KEY, saved);
+  return { ...saved, source: "storage" };
+}

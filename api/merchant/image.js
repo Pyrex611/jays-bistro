@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import { allow, fail, ok, parseBody, requireAjax } from "../_lib/http.js";
 import { requireStorage } from "../_lib/guard.js";
-import { requireMerchant } from "../_lib/auth.js";
+import { requireRole } from "../_lib/rbac.js";
 import { getStorage } from "../_lib/storage.js";
 
 const MAX_BYTES = 1_500_000; // the portal compresses to well under this before uploading
@@ -13,12 +13,12 @@ const sniff = (buf) => {
   return null;
 };
 
-/** POST /api/merchant/image { dataUrl } → { url }  (password-protected; WebP/PNG/JPEG only, ≤ 1.5 MB) */
+/** POST /api/merchant/image { dataUrl } → { url }  (menu editors only; WebP/PNG/JPEG only, ≤ 1.5 MB) */
 export default async function handler(req, res) {
   if (!allow(req, res, ["POST"])) return;
   if (!requireStorage(res)) return;
   if (!requireAjax(req, res)) return;
-  if (!(await requireMerchant(req, res))) return;
+  if (!(await requireRole(req, res, "menu.edit"))) return;
 
   const rawDataUrl = String(parseBody(req).dataUrl ?? "").trim();
   const match = /^data:image\/(?:webp|png|jpe?g);base64,([A-Za-z0-9+/=\s]+)$/.exec(rawDataUrl);

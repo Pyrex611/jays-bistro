@@ -18,9 +18,10 @@ const SECTIONS = [
  * Settings, split into cards with a section strip. Public settings (ordering, delivery, fees, hours, business) edit the draft
  * and go live with Publish. Alerts and security are private and save on their own.
  */
-export default function SettingsPanel({ draft, setDraft, capabilities, demo, section, forcePasswordChange, onPasswordChanged, onLogout }) {
+export default function SettingsPanel({ draft, setDraft, capabilities, demo, section, forcePasswordChange, onPasswordChanged, onLogout, can = () => true }) {
   const settings = draft.settings;
   const set = (patch) => setDraft((d) => ({ ...d, settings: { ...d.settings, ...patch } }));
+  const sections = SECTIONS.filter(([key]) => key !== "integrations" || can("settings.integrations"));
 
   useEffect(() => {
     if (section) document.getElementById(`settings-${section}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -31,7 +32,7 @@ export default function SettingsPanel({ draft, setDraft, capabilities, demo, sec
   return (
     <div className="space-y-4 pb-28">
       <nav aria-label="Settings sections" className="scrollbar-hide sticky top-14 z-20 -mx-4 flex gap-2 overflow-x-auto bg-cream-100/95 px-4 py-2 backdrop-blur">
-        {SECTIONS.map(([key, label]) => (
+        {sections.map(([key, label]) => (
           <button key={key} type="button" onClick={() => jump(key)} className="flex-shrink-0 rounded-full bg-cream-50 px-3.5 py-2 text-xs font-bold text-ink-700 ring-1 ring-cream-300 transition hover:bg-cream-200">{label}</button>
         ))}
       </nav>
@@ -50,7 +51,7 @@ export default function SettingsPanel({ draft, setDraft, capabilities, demo, sec
       <BusinessSettings settings={settings} set={set} />
       <QrPanel />
       <AlertsSettings capabilities={capabilities} />
-      <IntegrationsPanel capabilities={capabilities} demo={demo} />
+      {can("settings.integrations") && <IntegrationsPanel capabilities={capabilities} demo={demo} />}
       <SecuritySettings demo={demo} forcePasswordChange={forcePasswordChange} onPasswordChanged={onPasswordChanged} onLogout={onLogout} />
     </div>
   );

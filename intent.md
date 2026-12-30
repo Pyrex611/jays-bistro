@@ -34,7 +34,9 @@ Jay's Bistro takes food orders over WhatsApp. The current storefront works, but:
 |---|---|---|
 | **Customer** ("Snackie") | Phone (iPhone / mid-range Android), often 3G/4G, in Makurdi, hungry, impatient | See food instantly, find it in ≤2 taps, build a tray, order via WhatsApp in <60 s |
 | **Owner** (Jay) | Phone first, occasionally laptop. Non-technical | Add/edit/hide dishes in under a minute, feature the right dishes, know best sellers and revenue |
-| **Staff** (future) | Shift staff on a phone | Mark items sold out; see incoming orders. No access to prices or analytics |
+| **Staff** | Shift staff on a phone | Mark items sold out; see the kitchen queue and request stock. No access to prices or analytics |
+| **Accountant** | Bookkeeper on phone/laptop | Read-only orders + full Books; fill missing purchase prices |
+| **Manager** | Day-to-day lead | Menu, settings, orders, approve/purchase shopping requests |
 | **Developer** (Pyrexx) | Windows, Node, Git, Vercel | Clean, tested, documented code; safe deploys; AI-assistable workflow |
 
 ## 4. Goals and non-goals by phase
@@ -50,7 +52,7 @@ Jay's Bistro takes food orders over WhatsApp. The current storefront works, but:
 **Non-goals:** customer accounts, order-status tracking, loyalty, multi-branch.
 
 ### Phase 3 — Hardening, SEO and growth (Sprint 3+)
-SEO prerendering decision, AI concierge behind the API, kitchen notifications, order statuses, reorder, popular row, E2E/Lighthouse CI. See PLAN.md.
+SEO prerendering decision, AI concierge behind the API, kitchen notifications, order statuses, reorder, popular row, E2E/Lighthouse CI. Accounts/roles (client, staff, accountant, manager, Jay) with Google/email sign-in and the team shopping list are delivered (ADR-0009); client accounts, users UI and the vision scan UI follow. See PLAN.md.
 
 ### (Original Phase 2/3 text, kept for history)
 ### Phase 2 (original) — Menu management backend + dashboard

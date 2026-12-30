@@ -1,33 +1,47 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { LayoutDashboard, LayoutTemplate, Loader2, ReceiptText, Settings, UtensilsCrossed } from "lucide-react";
-import MerchantLogin from "../components/merchant/MerchantLogin.jsx";
+import {
+  BookOpen, LayoutDashboard, LayoutTemplate, Loader2, LogOut, ReceiptText, Settings, ShoppingBasket, UtensilsCrossed,
+} from "lucide-react";
+import LoginPanel from "../components/auth/LoginPanel.jsx";
 import OverviewPanel from "../components/merchant/OverviewPanel.jsx";
 import MenuManager from "../components/merchant/MenuManager.jsx";
 import LayoutManager from "../components/merchant/LayoutManager.jsx";
 import OrdersPanel from "../components/merchant/OrdersPanel.jsx";
 import SettingsPanel from "../components/merchant/SettingsPanel.jsx";
+import ShoppingPanel from "../components/merchant/ShoppingPanel.jsx";
+import BooksPanel from "../components/merchant/BooksPanel.jsx";
+import StaffMenuPanel from "../components/merchant/StaffMenuPanel.jsx";
+import NotificationsBell from "../components/merchant/NotificationsBell.jsx";
 import { Badge } from "../components/merchant/fields.jsx";
 import { Sheet, Switch, btnGhost, btnPrimary } from "../components/merchant/ui.jsx";
 import { SITE, assetUrl } from "../config/site.js";
 import { useMenu } from "../context/MenuContext.js";
+import { useAuth } from "../context/AuthContext.js";
 import { api } from "../services/api.js";
 import { runtime } from "../services/runtime.js";
 import { usePageHead } from "../hooks/usePageHead.js";
+import { ROLE_LABELS, tabsForRole } from "../lib/rbac.js";
 
-const TABS = [
-  { key: "overview", label: "Overview", icon: LayoutDashboard },
-  { key: "menu", label: "Menu", icon: UtensilsCrossed },
-  { key: "home", label: "Home", icon: LayoutTemplate },
-  { key: "orders", label: "Orders", icon: ReceiptText },
-  { key: "settings", label: "Settings", icon: Settings },
-];
+const TAB_ICONS = {
+  overview: LayoutDashboard,
+  menu: UtensilsCrossed,
+  home: LayoutTemplate,
+  orders: ReceiptText,
+  shopping: ShoppingBasket,
+  books: BookOpen,
+  settings: Settings,
+};
 
 /** What gets published (storage adds version/updatedAt itself). */
 const content = (doc) => ({ categories: doc.categories, items: doc.items, layout: doc.layout, settings: doc.settings });
 const signature = (doc) => JSON.stringify(content(doc));
 
-function Console({ mustChangePassword, demo, capabilities, onSignedOut, onPasswordChanged }) {
-  const [tab, setTab] = useState(mustChangePassword ? "settings" : "overview");
+function Console({ user, can, mustChangePassword, demo, capabilities, onSignedOut, onPasswordChanged }) {
+  const tabs = useMemo(() => tabsForRole(user.role, user).map((tab) => ({ ...tab, icon: TAB_ICONS[tab.key] })), [user]);
+  const defaultTab = mustChangePassword
+    ? "settings"
+    : can("overview.view") ? "overview" : user.role === "accountant" ? "books" : "orders";
+  const [tab, setTab] = useState(defaultTab);
   const [section, setSection] = useState(mustChangePassword ? "security" : null);
   const [saved, setSaved] = useState(null);
   const [draft, setDraft] = useState(null);
@@ -36,6 +50,7 @@ function Console({ mustChangePassword, demo, capabilities, onSignedOut, onPasswo
   const [notice, setNotice] = useState("");
   const [problems, setProblems] = useState([]);
   const [conflict, setConflict] = useState(null);
+  const [busyItem, setBusyItem] = useState(null);
 
   const canTrack = demo || Boolean(capabilities?.orderStatus);
 
@@ -102,29 +117,52 @@ function Console({ mustChangePassword, demo, capabilities, onSignedOut, onPasswo
     }
   };
 
-  const signOut = async () => {
-    await api.merchant.logout().catch(() => {});
-    onSignedOut();
+  /** Staff sold-out toggle (no menu publish needed). */
+  const toggleSoldOut = async (id, isAvailable) => {
+    setBusyItem(id);
+    try {
+      await api.merchant.setSoldOut(id, isAvailable);
+      const patch = (doc) => ({ ...doc, items: doc.items.map((i) => (i.id === id ? { ...i, isAvailable } : i)) });
+      setSaved(patch);
+      setDraft(patch);
+      setNotice(isAvailable ? "Back on the menu." : "Marked sold out.");
+    } catch (e) {
+      guard(e);
+      setNotice(e.message);
+    } finally {
+      setBusyItem(null);
+    }
   };
 
   if (loadError) return <div className="flex min-h-svh items-center justify-center bg-cream-100 p-6 text-center"><div><p className="font-bold">Couldn&apos;t load the menu.</p><p className="mt-1 text-sm text-ink-500">{loadError}</p></div></div>;
   if (!draft) return <div className="flex min-h-svh items-center justify-center bg-cream-100" role="status" aria-label="Loading"><Loader2 className="animate-spin text-leaf-700" /></div>;
 
+  const settings = draft.settings;
+  const showPublish = can("menu.edit") && dirty && !["orders", "shopping", "books"].includes(tab);
+
   return (
     <div className="min-h-svh bg-cream-100 text-ink-900">
       <header className="sticky top-0 z-30 border-b border-cream-300 bg-cream-50/95 pt-[env(safe-area-inset-top)] backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-2xl items-center justify-between gap-3 px-4">
+        <div className="mx-auto flex h-14 max-w-2xl items-center justify-between gap-2 px-4">
           <div className="flex min-w-0 items-center gap-2.5">
-            <img src={assetUrl(SITE.logoPath)} alt="" className="h-9 w-9 rounded-full border border-cream-300 object-cover" />
-            <div className="leading-tight">
-              <p className="font-display text-sm font-extrabold text-leaf-800">Kitchen Console</p>
-              <p className="text-xs text-ink-500">{demo ? "Demo · saved in this browser" : saved.source === "default" ? "Using starter menu" : `Version ${saved.version}`}</p>
+            <img src={assetUrl(SITE.logoPath)} alt="" className="h-9 w-9 flex-shrink-0 rounded-full border border-cream-300 object-cover" />
+            <div className="min-w-0 leading-tight">
+              <p className="truncate font-display text-sm font-extrabold text-leaf-800">Kitchen Console</p>
+              <p className="truncate text-xs text-ink-500">{user.name} · {ROLE_LABELS[user.role]}</p>
             </div>
           </div>
-          <label className="flex items-center gap-2 text-xs font-bold">
-            <span className={draft.settings.acceptingOrders ? "text-leaf-700" : "text-red-600"}>{draft.settings.acceptingOrders ? "Taking orders" : "Paused"}</span>
-            <Switch checked={saved.settings.acceptingOrders} onChange={toggleOrders} label="Taking orders" />
-          </label>
+          <div className="flex flex-shrink-0 items-center gap-2">
+            <NotificationsBell />
+            {can("settings.edit") && settings && (
+              <label className="flex items-center gap-2 text-xs font-bold">
+                <span className={settings.acceptingOrders ? "hidden text-leaf-700 min-[380px]:inline" : "hidden text-red-600 min-[380px]:inline"}>{settings.acceptingOrders ? "Taking orders" : "Paused"}</span>
+                <Switch checked={saved.settings?.acceptingOrders} onChange={toggleOrders} label="Taking orders" />
+              </label>
+            )}
+            <button type="button" onClick={onSignedOut} aria-label="Sign out" className="flex h-9 w-9 items-center justify-center rounded-full border border-cream-300 bg-cream-50 text-ink-600">
+              <LogOut size={16} />
+            </button>
+          </div>
         </div>
       </header>
 
@@ -135,17 +173,27 @@ function Console({ mustChangePassword, demo, capabilities, onSignedOut, onPasswo
             <p>Everything here works: edit the menu, change settings, place orders on the storefront and watch them arrive. It&apos;s saved in this browser only until storage is connected.</p>
           </div>
         )}
-        {tab === "overview" && <OverviewPanel draft={draft} saved={saved} capabilities={capabilities} demo={demo} canTrack={canTrack} onNavigate={go} onToggleOrders={toggleOrders} />}
-        {tab === "menu" && <MenuManager draft={draft} setDraft={setDraft} />}
-        {tab === "home" && <LayoutManager draft={draft} setDraft={setDraft} />}
-        {tab === "orders" && <OrdersPanel canTrack={canTrack} />}
-        {tab === "settings" && <SettingsPanel draft={draft} setDraft={setDraft} capabilities={capabilities} demo={demo} section={section} forcePasswordChange={mustChangePassword} onPasswordChanged={onPasswordChanged} onLogout={signOut} />}
+        {demo && (tab === "shopping" || tab === "books") && (
+          <div className="mb-4 flex items-start gap-2 rounded-2xl bg-apricot-200 p-3 text-xs text-sun-900">
+            <Badge tone="demo">Demo</Badge>
+            <p>Saved in this browser only. Connect Supabase to share the list and books across devices.</p>
+          </div>
+        )}
+        {tab === "overview" && can("overview.view") && <OverviewPanel draft={draft} saved={saved} capabilities={capabilities} demo={demo} canTrack={canTrack} onNavigate={go} onToggleOrders={toggleOrders} />}
+        {tab === "menu" && (can("menu.edit")
+          ? <MenuManager draft={draft} setDraft={setDraft} />
+          : <StaffMenuPanel draft={draft} canToggle={can("menu.soldOut")} showPrices={can("menu.viewPrices")} onToggle={toggleSoldOut} busyId={busyItem} />)}
+        {tab === "home" && can("menu.edit") && <LayoutManager draft={draft} setDraft={setDraft} />}
+        {tab === "orders" && <OrdersPanel canTrack={can("orders.updateStatus") && canTrack} showMoney={can("orders.viewMoney")} />}
+        {tab === "shopping" && <ShoppingPanel user={user} can={can} />}
+        {tab === "books" && <BooksPanel can={can} />}
+        {tab === "settings" && <SettingsPanel draft={draft} setDraft={setDraft} capabilities={capabilities} demo={demo} section={section} forcePasswordChange={mustChangePassword} onPasswordChanged={onPasswordChanged} onLogout={onSignedOut} can={can} />}
       </main>
 
       {notice && <div role="status" className="fixed inset-x-0 top-[calc(4rem+env(safe-area-inset-top))] z-40 mx-auto w-fit max-w-[90%] animate-slide-up rounded-full bg-leaf-900 px-4 py-2 text-xs font-bold text-cream-50 shadow-fab">{notice}</div>}
 
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-cream-300 bg-cream-50/95 backdrop-blur">
-        {dirty && tab !== "orders" && (
+        {showPublish && (
           <div className="mx-auto flex max-w-2xl items-center justify-between gap-3 border-b border-cream-300 bg-apricot-200 px-4 py-2">
             <p className="text-xs font-bold text-sun-900">Unpublished changes</p>
             <div className="flex gap-2">
@@ -154,8 +202,8 @@ function Console({ mustChangePassword, demo, capabilities, onSignedOut, onPasswo
             </div>
           </div>
         )}
-        <nav aria-label="Console sections" className="mx-auto grid max-w-2xl grid-cols-5 pb-[env(safe-area-inset-bottom)]">
-          {TABS.map(({ key, label, icon: Icon }) => (
+        <nav aria-label="Console sections" className="mx-auto grid max-w-2xl pb-[env(safe-area-inset-bottom)]" style={{ gridTemplateColumns: `repeat(${Math.max(1, tabs.length)}, minmax(0, 1fr))` }}>
+          {tabs.map(({ key, label, icon: Icon }) => (
             <button key={key} type="button" aria-current={tab === key ? "page" : undefined} disabled={mustChangePassword && key !== "settings"} onClick={() => go(key)} className={`flex flex-col items-center gap-0.5 py-2.5 text-xs font-bold disabled:opacity-30 ${tab === key ? "text-leaf-700" : "text-ink-500"}`}>
               <Icon size={20} strokeWidth={tab === key ? 2.2 : 1.7} />{label}
             </button>
@@ -175,24 +223,39 @@ function Console({ mustChangePassword, demo, capabilities, onSignedOut, onPasswo
   );
 }
 
-/** /merchant: password-locked console for the owner. Not linked from the site, not indexed. */
+function NotAllowed({ user, onSignOut }) {
+  return (
+    <div className="flex min-h-svh items-center justify-center bg-sage-300 px-4">
+      <div className="w-full max-w-sm rounded-3xl bg-cream-50 p-7 text-center shadow-card">
+        <img src={assetUrl(SITE.logoPath)} alt="" className="mx-auto h-16 w-16 rounded-full border border-cream-300 object-cover" />
+        <h1 className="mt-3 font-display text-lg font-extrabold text-leaf-800">Hi {String(user.name).split(" ")[0]}</h1>
+        <p className="mt-1 text-sm text-ink-600">The Kitchen Console is for Jay&apos;s Bistro team members. Your account is a client account.</p>
+        <div className="mt-5 flex flex-col gap-2">
+          <a href="/" className={btnPrimary}>Back to the menu</a>
+          <button type="button" onClick={onSignOut} className={btnGhost}>Sign out</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** /merchant: role-aware console for the team. Not linked from the site, not indexed. */
 export default function MerchantPage() {
-  const [auth, setAuth] = useState({ status: "checking" });
+  const { status, user, can, refresh, signOut } = useAuth();
   const { capabilities: menuCaps } = useMenu();
   usePageHead({ title: `Kitchen Console · ${SITE.name}`, robots: "noindex, nofollow", themeColor: "#B7D0BE" });
-
-  useEffect(() => {
-    api.merchant.session().then((s) => setAuth(s.authenticated ? { status: "in", mustChange: s.mustChangePassword } : { status: "out" })).catch(() => setAuth({ status: "out" }));
-  }, []);
 
   const demo = runtime.isDemo();
   const capabilities = menuCaps ?? runtime.capabilities;
 
   return (
     <>
-      {auth.status === "checking" && <div className="flex min-h-svh items-center justify-center bg-sage-300" role="status" aria-label="Loading"><Loader2 className="animate-spin text-leaf-800" /></div>}
-      {auth.status === "out" && <MerchantLogin demo={demo} onUnlocked={(s) => setAuth({ status: "in", mustChange: s.mustChangePassword })} />}
-      {auth.status === "in" && <Console key="console" mustChangePassword={auth.mustChange} demo={demo} capabilities={capabilities} onSignedOut={() => setAuth({ status: "out" })} onPasswordChanged={() => setAuth({ status: "in", mustChange: false })} />}
+      {status === "loading" && <div className="flex min-h-svh items-center justify-center bg-sage-300" role="status" aria-label="Loading"><Loader2 className="animate-spin text-leaf-800" /></div>}
+      {status === "ready" && !user && <LoginPanel redirect="/merchant" onSignedIn={() => refresh()} />}
+      {status === "ready" && user && user.role === "client" && <NotAllowed user={user} onSignOut={signOut} />}
+      {status === "ready" && user && user.role !== "client" && (
+        <Console key={user.id || user.role} user={user} can={can} mustChangePassword={Boolean(user.mustChangePassword)} demo={demo} capabilities={capabilities} onSignedOut={signOut} onPasswordChanged={() => refresh()} />
+      )}
     </>
   );
 }

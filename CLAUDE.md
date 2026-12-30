@@ -4,10 +4,10 @@ Read [INTENT.md](INTENT.md), [PLAN.md](PLAN.md) and [TASK.md](TASK.md) (the open
 
 ## Project snapshot
 Mobile-first food-ordering storefront for Jay's Bistro (Makurdi, NG) at `jays-bistro.vercel.app`.
-Customers pay with Paystack or send the order on WhatsApp (as an expiring invoice that becomes a receipt). The owner runs the menu from a password-locked console at `/merchant`. Data lives in an S3 bucket via Vercel Functions in `/api`. No customer accounts, no auth provider.
+Customers pay with Paystack or send the order on WhatsApp (as an expiring invoice that becomes a receipt). The team runs the console at `/merchant` with roles (client, staff, accountant, manager, Jay) via Supabase Auth (Google + email OTP; owner password kept as Jay break-glass). Menu and orders live in an S3 bucket via Vercel Functions in `/api`; team accounts, shopping list, notifications and draft expenses live in Supabase Postgres (`api/_lib/db.js`). See docs/AUTH_RBAC.md.
 
 ## Stack
-React 19 · Vite (`rolldown-vite` alias) · Tailwind CSS 3 · react-router-dom 7 · lucide-react · Vitest · Vercel Functions (`/api`, Node, ESM) · `@aws-sdk/client-s3`. Dev-only tooling includes `sharp` for `npm run images:optimize`.
+React 19 · Vite (`rolldown-vite` alias) · Tailwind CSS 3 · react-router-dom 7 · lucide-react · Vitest · Vercel Functions (`/api`, Node, ESM) · `@aws-sdk/client-s3` · `@supabase/supabase-js` (lazy auth client only). Server-side adapters: Supabase PostgREST (`api/_lib/db.js`) and Brevo (`api/_lib/email.js`). Dev-only tooling includes `sharp` for `npm run images:optimize`.
 No TypeScript yet (JSX/JS, ESLint 9 flat config). Do not add a dependency without a reason recorded in the PR.
 
 ## Commands (Windows CMD or any shell)
@@ -28,14 +28,14 @@ npm run images:optimize # rebuild 800w + 400w JPEG variants in public/menu (shar
 3. **Cart lines store `{ id, quantity }` only** (persisted in localStorage). Name/price/image are resolved from the menu at read time.
 3a. **The server decides money.** Prices, availability, delivery fee, minimum order come from the live menu in `api/checkout.js`; the browser sends ids and quantities only. `lib/pricing.js` and `lib/menuDoc.js` are shared by both sides.
 3b. **Paystack is the only authority on payment.** Settle only via `verifyTransaction` with status success, NGN and the exact kobo of that attempt (`invoices.settle`). Never trust the redirect or webhook payload.
-3c. **Every protected handler starts with `requireMerchant`**, and state-changing portal calls require `X-Requested-With: jb-portal`. No client-only gates.
+3c. **Every protected handler starts with `requireRole(req, res, "<permission>")`** (`api/_lib/rbac.js`, permissions in `src/lib/rbac.js`); state-changing portal calls require `X-Requested-With: jb-portal`. Never trust the browser for roles; redact sensitive fields server-side (`redactMenuForRole`, `redactOrderForRole`). The owner password cookie is Jay-only break-glass.
 3d. **Storage only through `getStorage()`** (S3/fs/memory). Nothing else touches AWS.
 4. **Reducers are immutable.** Never mutate state objects (StrictMode double-invokes updaters).
 5. **Never trust model output.** Chatbot actions go through `sanitizeActions` before touching the cart.
 6. **Prices are integer naira.** Format with `formatPrice` only at the edge (UI, WhatsApp message).
 7. **Brand tokens, not hex codes.** Use `leaf-*` (logo green), `sun-*` (logo orange), `cream-*` (logo background) and `ink-*` (text). Orange never carries white text. WhatsApp green `#25D366` only on WhatsApp buttons.
 7a. **Brand-aware soft pastel.** Surfaces (cards, tiles, banners, chips, no-photo tiles) use pastel tints of the brand hues with a soft "cloud" gradient; actions (buttons, active pill, tray, stepper, prices) keep saturated `leaf-700`/`sun-500`; text on pastel is `leaf-900`/`ink-*` (≥ 4.5:1). See docs/DESIGN_SYSTEM.md and TASK.md §0.
-7b. **Demo parity.** Every integration (storage, payments, email, order status) has a real and a demo implementation chosen by `capabilities` (`services/runtime.js`). Business rules live in shared `lib/` code used by both; never fork a rule into `src/demo/`. Components must not branch on "demo" except to show honest labels. A new feature ships with its demo behaviour and a test in `demo.test.js`.
+7b. **Demo parity.** Every integration (storage, payments, email, order status, auth roles, shopping list, books) has a real and a demo implementation chosen by `capabilities`/`runtime.js`. Business rules live in shared `lib/` code used by both (`rbac.js`, `shopping.js`, `books.js`); never fork a rule into `src/demo/`. Components must not branch on "demo" except to show honest labels. A new feature ships with its demo behaviour and a test in `demo.test.js`.
 7c. **No wrong photos.** A dish without an accurate photo uses `menu/placeholder.svg` (renders the category icon tile). `menu.test.js` fails if two different dishes share a photo outside its allow-list.
 8. **Analytics via `track()` only.** Do not call third-party trackers.
 9. **Images:** every dish photo is presented full-bleed with `object-cover`; dish cards, modal and console preview tiles use 4:3. Use `FoodImage`; never a bare `<img>` for food. Legacy `imageStyle` values stay in stored docs but no longer change presentation.
@@ -82,4 +82,5 @@ npm run images:optimize # rebuild 800w + 400w JPEG variants in public/menu (shar
 - Production without S3 variables: storefront works from the bundled menu; `/merchant`, invoices and orders do not.
 - Mock payments only run when there is no Paystack key AND the deployment is not production.
 - The Gemini key is still browser-exposed (ADR-0003, go-live backlog T3.16).
+- Accounts/roles: Supabase env vars are optional — with none set the app runs demo roles (or owner password in live storage dev). New Postgres-backed endpoints (`/api/merchant/shopping`, `/notifications`) return 503 `db_not_configured` until Supabase is set up (`docs/AUTH_RBAC.md`). Notifications poll every 30 s; Brevo email is best-effort and recorded as `emailStatus`.
 - On a Vercel **Preview** deployment `storageConfigured()` is true (only *production* without storage is demo): set `DEMO_MODE=1` there to demo.

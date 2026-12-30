@@ -1,10 +1,13 @@
 import { runtime } from "./runtime.js";
+import { getAccessToken } from "./supabaseAuth.js";
 
 /** Thin fetch wrapper for our own /api. Errors carry `status` and the server's JSON in `data`. */
 async function request(path, { method = "GET", body, portal = false, signal } = {}) {
   const headers = {};
   if (body !== undefined) headers["Content-Type"] = "application/json";
   if (portal) headers["X-Requested-With"] = "jb-portal"; // CSRF defence for merchant calls
+  const token = await getAccessToken();
+  if (token) headers.Authorization = `Bearer ${token}`;
   let res;
   try {
     res = await fetch(path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body), credentials: "same-origin", signal });
@@ -66,6 +69,45 @@ export const api = {
     return request(`/api/invoice/${encodeURIComponent(id)}`, { method: "POST", body: { action: "pay", ...body } });
   },
 
+  auth: {
+    /** Who is signed in, and which auth/data backends are connected. */
+    async me() {
+      await runtime.whenReady();
+      if (runtime.isDemo()) return (await loadDemo()).auth.me();
+      try {
+        return await request("/api/me");
+      } catch (e) {
+        if (e.status === 404) {
+          runtime.setDemo(true);
+          return (await loadDemo()).auth.me();
+        }
+        throw e;
+      }
+    },
+    /** Demo-only role switch (also works before any provider is connected). */
+    async demoSignIn(role) {
+      return (await loadDemo()).auth.demoSignIn(role);
+    },
+    async demoSignOut() {
+      return (await loadDemo()).auth.signOut();
+    },
+  },
+
+  shopping: {
+    async list() {
+      const d = await demo();
+      return d ? d.shopping.list() : request("/api/merchant/shopping", { portal: true });
+    },
+    async create(input) {
+      const d = await demo();
+      return d ? d.shopping.create(input) : request("/api/merchant/shopping", { method: "POST", body: input, portal: true });
+    },
+    async update(body) {
+      const d = await demo();
+      return d ? d.shopping.update(body) : request("/api/merchant/shopping", { method: "PATCH", body, portal: true });
+    },
+  },
+
   merchant: {
     async session() {
       try {
@@ -105,6 +147,20 @@ export const api = {
     async uploadImage(dataUrl) {
       const d = await demo();
       return d ? d.merchant.uploadImage(dataUrl) : request("/api/merchant/image", { method: "POST", body: { dataUrl }, portal: true });
+    },
+    async setSoldOut(id, isAvailable) {
+      const d = await demo();
+      return d ? d.merchant.setSoldOut(id, isAvailable) : request("/api/merchant/menu", { method: "PATCH", body: { id, isAvailable }, portal: true });
+    },
+    notifications: {
+      async list() {
+        const d = await demo();
+        return d ? d.notifications.list() : request("/api/merchant/notifications", { portal: true });
+      },
+      async markRead(id) {
+        const d = await demo();
+        return d ? d.notifications.markRead(id) : request("/api/merchant/notifications", { method: "PATCH", body: id ? { id } : { all: true }, portal: true });
+      },
     },
     async orders(days, includeTest = false) {
       const d = await demo();

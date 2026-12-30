@@ -13,6 +13,13 @@ import SettingsPanel from "../components/merchant/SettingsPanel.jsx";
 import OverviewPanel from "../components/merchant/OverviewPanel.jsx";
 import OrdersPanel, { HourBars, Kpi, OrderRow } from "../components/merchant/OrdersPanel.jsx";
 import MerchantLogin from "../components/merchant/MerchantLogin.jsx";
+import ShoppingPanel from "../components/merchant/ShoppingPanel.jsx";
+import BooksPanel from "../components/merchant/BooksPanel.jsx";
+import StaffMenuPanel from "../components/merchant/StaffMenuPanel.jsx";
+import LoginPanel from "../components/auth/LoginPanel.jsx";
+import { AuthContext } from "../context/AuthContext.js";
+import { can } from "../lib/rbac.js";
+import { runtime } from "../services/runtime.js";
 import MockPaymentPage from "../pages/MockPaymentPage.jsx";
 import { integrationStatus } from "../lib/integrations.js";
 import { DEMO_ZONES } from "../demo/demoStore.js";
@@ -212,5 +219,38 @@ describe("overview, login and demo payment page", () => {
     const out = html(<MemoryRouter initialEntries={["/pay/demo/demo-1"]}><MockPaymentPage /></MemoryRouter>);
     expect(out).toContain("Demo · no real money");
     expect(out).toContain("Secure checkout");
+  });
+});
+
+describe("auth and team roles UI", () => {
+  it("demo login lists all five roles with their access summaries", () => {
+    runtime.setDemo(true);
+    const authValue = { auth: { demo: true }, displayName: "x", refresh: noop, demoSignIn: noop, signOut: noop, can: () => false, supabaseReady: false };
+    const out = html(<AuthContext.Provider value={authValue}><LoginPanel redirect="/merchant" /></AuthContext.Provider>);
+    ["Client", "Staff", "Accountant", "Manager", "Jay (Superadmin)"].forEach((role) => expect(out).toContain(role));
+    expect(out).toContain("Demo mode");
+    runtime.reset();
+  });
+
+  it("staff menu shows sold-out switches without prices; accountant sees prices read-only", () => {
+    const draft = defaultMenuDoc();
+    draft.items[0].isAvailable = false;
+    const staff = html(<StaffMenuPanel draft={draft} canToggle showPrices={false} onToggle={noop} busyId={null} />);
+    expect(staff).toContain(draft.items[0].name);
+    expect(staff).toContain("Sold out");
+    expect(staff).toContain('role="switch"');
+    expect(staff).not.toContain("₦");
+
+    const accountant = html(<StaffMenuPanel draft={draft} canToggle={false} showPrices onToggle={noop} busyId={null} />);
+    expect(accountant).toContain("₦");
+    expect(accountant).not.toContain('role="switch"');
+  });
+
+  it("shopping and books panels start with their loading state and forms", () => {
+    const user = { id: "u-staff", role: "staff", name: "Bala" };
+    const shopping = html(<ShoppingPanel user={user} can={(p) => can("staff", p)} />);
+    ["Request an item", "Send request", 'aria-label="Loading shopping list"'].forEach((t) => expect(shopping).toContain(t));
+    const books = html(<BooksPanel can={(p) => can("accountant", p)} />);
+    expect(books).toContain('aria-label="Loading books"');
   });
 });

@@ -159,3 +159,21 @@ Bucket `menu-images`: public read, write owner only. Path `items/{id}-{hash}.web
 
 ## Migration from Sprint 1 data
 `src/data/menu.js` → seed script; ids preserved; local images uploaded to Storage; `data/layout.js` → `layout_slots`.
+
+
+## Supabase Postgres (accounts, shopping, books) — added 2026-12-30
+ADR-0009. The live source is [`supabase/schema.sql`](../supabase/schema.sql). Menu, orders and invoices remain in S3
+(`data/menu.json`, `receipts/YYYY/MM/*.json`, `invoices/…`) behind `getStorage()`; the tables below hold the new
+team features. All tables have RLS enabled with no browser policies (service-role `/api` only), except `profiles`
+where a user may read their own row.
+
+| Table | Purpose | Key fields |
+|---|---|---|
+| `profiles` | One row per auth user; created as `client` by trigger | `id` (= `auth.users.id`), `email`, `full_name`, `role` (`client·staff·accountant·manager·jay`), `active`, `can_purchase` |
+| `shopping_items` | Team stock requests and their lifecycle | `status` (`requested→approved→ordered→purchased·cancelled`), `priority`, `requestedBy`, `approvedBy/At`, `orderedBy/At`, `purchasedBy/At`, `unitPrice`, `totalPrice`, `expenseAccount`, `expenseEntryId` |
+| `notifications` | In-app notifications per user, with email outcome | `userId`, `type` (`shopping.requested·status·missing_price`), `title`, `body`, `link`, `read`, `emailStatus` (`sent·skipped·failed·none`), `createdAt` |
+| `book_entries` | Append-only journal rows (`books/YYYY-MM` in the S3 design) | `month`, `kind` (`sale·expense·transfer·funding`), `date`, `description`, `qty`, `unitAmount`, `amount`, `account`, `toAccount`, `source` (`shopping·scan·manual`), `sourceId`, `status` (`draft·posted`), `createdBy` |
+| `audit_log` | Planned audit trail (phase 6) | `actor`, `action`, `entity`, `entityId`, `before`, `after`, `createdAt` |
+
+Column names are quoted camelCase so PostgREST JSON matches the application rows. Access goes through
+`api/_lib/db.js` (Supabase REST driver in production, memory driver in tests).

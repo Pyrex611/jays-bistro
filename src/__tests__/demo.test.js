@@ -252,3 +252,66 @@ describe("capability switching", () => {
     expect(demoStorage.get("jb:demo:x")).toBeNull();
   });
 });
+
+describe("demo roles, shopping list and books", () => {
+  it("switches roles and enforces least privilege in the demo backend", async () => {
+    await demoApi.auth.demoSignIn("staff");
+    expect(await demoApi.auth.me()).toMatchObject({ authenticated: true, user: { role: "staff" } });
+    const menu = await demoApi.merchant.getMenu();
+    expect(menu.items[0].price).toBeNull();
+    expect(menu.settings).toBeNull();
+    await expect(demoApi.merchant.saveMenu(menu, 0)).rejects.toMatchObject({ status: 403 });
+
+    const staffOrders = await demoApi.merchant.orders(7);
+    expect(staffOrders.kpis.revenue).toBeNull();
+    expect(staffOrders.orders.every((o) => o.total === null && o.customer.phone === "")).toBe(true);
+
+    // staff may toggle sold-out without editing the menu
+    const id = menu.items[0].id;
+    await expect(demoApi.merchant.setSoldOut(id, false)).resolves.toMatchObject({ id, isAvailable: false });
+
+    // accountant: money and read-only orders
+    await demoApi.auth.demoSignIn("accountant");
+    expect((await demoApi.merchant.orders(7)).kpis.orders).toBeGreaterThan(0);
+    await expect(demoApi.merchant.setOrderStatus(staffOrders.orders[0].id, "preparing")).rejects.toMatchObject({ status: 403 });
+    await expect(demoApi.merchant.setSoldOut(id, true)).rejects.toMatchObject({ status: 403 });
+
+    // client has no console access
+    await demoApi.auth.demoSignIn("client");
+    await expect(demoApi.merchant.getMenu()).rejects.toMatchObject({ status: 403 });
+  });
+
+  it("runs request → notify → approve → purchase → draft expense → books", async () => {
+    await demoApi.auth.demoSignIn("staff");
+    const { item } = await demoApi.shopping.create({ name: "Napkins", quantity: 10, unit: "pack", priority: "urgent" });
+    expect(item.status).toBe("requested");
+    await expect(demoApi.shopping.update({ id: item.id, action: "approve" })).rejects.toMatchObject({ status: 403 });
+
+    await demoApi.auth.demoSignIn("manager");
+    const notes = await demoApi.notifications.list();
+    expect(notes.unread).toBeGreaterThan(0);
+    expect(notes.notifications.some((n) => n.title.includes("Napkins"))).toBe(true);
+    expect((await demoApi.shopping.update({ id: item.id, action: "approve" })).item.status).toBe("approved");
+    expect((await demoApi.shopping.update({ id: item.id, action: "order" })).item.status).toBe("ordered");
+    const bought = await demoApi.shopping.update({ id: item.id, action: "purchase", amount: 5000, account: "cash" });
+    expect(bought.item).toMatchObject({ status: "purchased", totalPrice: 5000 });
+    expect(bought.expense).toMatchObject({ kind: "expense", amount: 5000, source: "shopping", status: "draft" });
+
+    await demoApi.auth.demoSignIn("accountant");
+    expect((await demoApi.shopping.list()).entries.some((e) => e.amount === 5000 && e.source === "shopping")).toBe(true);
+  });
+
+  it("flags a purchase without price for the accountant and lets them add it later", async () => {
+    await demoApi.auth.demoSignIn("manager");
+    const created = (await demoApi.shopping.create({ name: "Pepper", quantity: 2, unit: "kg" })).item;
+    await demoApi.shopping.update({ id: created.id, action: "approve" });
+    await demoApi.shopping.update({ id: created.id, action: "purchase", amount: "" });
+
+    await demoApi.auth.demoSignIn("accountant");
+    const notes = await demoApi.notifications.list();
+    expect(notes.notifications.some((n) => n.type === "shopping.missing_price" && n.title.includes("Pepper"))).toBe(true);
+    const priced = await demoApi.shopping.update({ id: created.id, action: "price", amount: 1800, account: "cash" });
+    expect(priced.item.totalPrice).toBe(1800);
+    expect(priced.expense.amount).toBe(1800);
+  });
+});

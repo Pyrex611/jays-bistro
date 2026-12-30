@@ -70,7 +70,7 @@ export function OrderRow({ order, canTrack, onAdvance, busy }) {
           <span className="text-xs text-ink-500">{when.date} · {when.time} · {delivery ? order.zone?.name ?? "Delivery" : "Pickup"}</span>
         </span>
         <span className="flex flex-col items-end gap-1">
-          <span className="text-sm font-extrabold tabular-nums text-leaf-700">{formatPrice(order.total)}</span>
+          {order.total != null && <span className="text-sm font-extrabold tabular-nums text-leaf-700">{formatPrice(order.total)}</span>}
           {canTrack && <Badge tone={STATUS_TONE[status]}>{STATUS_LABEL[status]}</Badge>}
         </span>
         <ChevronDown size={16} className={`text-ink-400 transition ${open ? "rotate-180" : ""}`} />
@@ -78,17 +78,21 @@ export function OrderRow({ order, canTrack, onAdvance, busy }) {
 
       {open && (
         <div className="space-y-2 border-t border-dashed border-cream-400 p-3 text-xs">
-          <ul className="space-y-1">{order.items.map((it) => <li key={it.id} className="flex justify-between"><span>{it.quantity}× {it.name}</span><span className="tabular-nums">{formatPrice(it.lineTotal)}</span></li>)}</ul>
+          <ul className="space-y-1">{order.items.map((it) => <li key={it.id} className="flex justify-between gap-2"><span>{it.quantity}× {it.name}</span>{it.lineTotal != null && <span className="tabular-nums">{formatPrice(it.lineTotal)}</span>}</li>)}</ul>
           {order.deliveryFee > 0 && <p className="flex justify-between text-ink-600"><span>Delivery</span><span>{formatPrice(order.deliveryFee)}</span></p>}
           {order.serviceFee > 0 && <p className="flex justify-between text-ink-600"><span>Online payment fee</span><span>{formatPrice(order.serviceFee)}</span></p>}
           {delivery && <p><span className="font-bold">Address:</span> {order.customer.address}</p>}
           {order.customer.note && <p><span className="font-bold">Note:</span> {order.customer.note}</p>}
-          <p className="text-ink-500">Paid via {channelLabel(order.payment.channel)} · {order.payment.reference}{isTestMode(order.payment.mode) ? ` (${order.payment.mode})` : ""}</p>
+          <p className="text-ink-500">Paid via {channelLabel(order.payment.channel)}{order.payment.reference ? ` · ${order.payment.reference}` : ""}{isTestMode(order.payment.mode) ? ` (${order.payment.mode})` : ""}</p>
           {order.alert && <p className="text-ink-500">Kitchen alert: <b>{order.alert.status}</b> ({order.alert.channel})</p>}
           <div className="flex flex-wrap gap-2 pt-1">
             {action && <button type="button" disabled={busy} onClick={() => onAdvance(order.id, action.to)} className="rounded-full bg-leaf-700 px-4 py-2 font-bold text-white disabled:opacity-50">{action.label}</button>}
-            <a href={`tel:+${order.customer.phone}`} className="rounded-full bg-cream-200 px-3 py-2 font-bold">Call +{order.customer.phone}</a>
-            <a href={`https://wa.me/${order.customer.phone}?text=${encodeURIComponent(`Hi ${order.customer.name.split(" ")[0]}, this is Jay's Bistro about your order ${order.code}.`)}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded-full bg-[#25D366] px-3 py-2 font-bold text-white"><WhatsAppIcon size={14} /> WhatsApp</a>
+            {order.customer.phone && (
+              <>
+                <a href={`tel:+${order.customer.phone}`} className="rounded-full bg-cream-200 px-3 py-2 font-bold">Call +{order.customer.phone}</a>
+                <a href={`https://wa.me/${order.customer.phone}?text=${encodeURIComponent(`Hi ${order.customer.name.split(" ")[0]}, this is Jay's Bistro about your order ${order.code}.`)}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded-full bg-[#25D366] px-3 py-2 font-bold text-white"><WhatsAppIcon size={14} /> WhatsApp</a>
+              </>
+            )}
           </div>
         </div>
       )}
@@ -96,8 +100,8 @@ export function OrderRow({ order, canTrack, onAdvance, busy }) {
   );
 }
 
-/** Orders + sales analytics. `canTrack` shows the kitchen workflow (demo now; real endpoint arrives with the integration). */
-export default function OrdersPanel({ canTrack, initialDays = 7 }) {
+/** Orders + sales analytics. Staff see the queue only; accountants read-only with money; managers run the workflow. */
+export default function OrdersPanel({ canTrack, showMoney = true, initialDays = 7 }) {
   const [days, setDays] = useState(initialDays);
   const [includeTest, setIncludeTest] = useState(false);
   const [filter, setFilter] = useState("all");
@@ -115,7 +119,7 @@ export default function OrdersPanel({ canTrack, initialDays = 7 }) {
   const stats = useMemo(() => breakdowns(orders), [orders]);
   const counts = useMemo(() => Object.fromEntries(STATUSES.map((s) => [s, orders.filter((o) => (o.fulfilmentStatus ?? "new") === s).length])), [orders]);
   const shown = filter === "all" ? orders : orders.filter((o) => (o.fulfilmentStatus ?? "new") === filter);
-  const maxRevenue = Math.max(1, ...(data?.daily.map((d) => d.revenue) ?? [1]));
+  const maxRevenue = Math.max(1, ...(data?.daily?.map((d) => d.revenue) ?? [1]));
 
   const advance = async (id, status) => {
     setBusyId(id);
@@ -128,6 +132,26 @@ export default function OrdersPanel({ canTrack, initialDays = 7 }) {
       setBusyId(null);
     }
   };
+
+  const queue = (
+    <div>
+      <div className="mb-2 flex items-center justify-between">
+        <h2 className="text-xs font-bold uppercase tracking-widest text-ink-500">{showMoney ? "Orders" : "Kitchen queue"}</h2>
+        {!canTrack && showMoney && <Badge tone="soon">Kitchen tracking: coming with integration</Badge>}
+      </div>
+      {canTrack && (
+        <div className="scrollbar-hide -mx-4 mb-3 flex gap-2 overflow-x-auto px-4">
+          {["all", ...STATUSES].map((s) => (
+            <button key={s} type="button" aria-pressed={filter === s} onClick={() => setFilter(s)} className={`flex-shrink-0 rounded-full px-3.5 py-2 text-xs font-bold ring-1 ${filter === s ? "bg-leaf-700 text-white ring-leaf-700" : "bg-cream-50 text-ink-700 ring-cream-300"}`}>
+              {s === "all" ? "All" : STATUS_LABEL[s]}<span className="ml-1 opacity-60">{s === "all" ? orders.length : counts[s]}</span>
+            </button>
+          ))}
+        </div>
+      )}
+      <ul className="space-y-2">{shown.map((o) => <OrderRow key={o.id} order={o} canTrack={canTrack} onAdvance={advance} busy={busyId === o.id} />)}</ul>
+      {shown.length === 0 && <p className="py-6 text-center text-sm text-ink-500">Nothing in this view.</p>}
+    </div>
+  );
 
   return (
     <div className="space-y-4 pb-28">
@@ -142,81 +166,73 @@ export default function OrdersPanel({ canTrack, initialDays = 7 }) {
 
       {data && (
         <>
-          <div className="grid grid-cols-3 gap-2">
-            <Kpi label="Sales" value={formatPrice(data.kpis.revenue)} />
-            <Kpi label="Orders" value={data.kpis.orders} />
-            <Kpi label="Avg order" value={formatPrice(data.kpis.averageOrder)} />
-          </div>
-
-          {data.testOrders > 0 && (
-            <label className="flex items-center justify-between gap-3 rounded-xl bg-apricot-200 px-3 py-2 text-xs font-semibold text-sun-900">
-              <span>{data.testOrders} test payment{data.testOrders === 1 ? "" : "s"} hidden from sales</span>
-              <input type="checkbox" checked={includeTest} onChange={(e) => { setState({ loading: true }); setIncludeTest(e.target.checked); }} className="h-4 w-4 accent-leaf-700" aria-label="Include test payments" />
-            </label>
+          {!showMoney && (
+            <Card>{queue}</Card>
           )}
 
-          {data.kpis.orders === 0 ? (
-            <Card className="py-10 text-center"><p className="font-bold">No paid orders yet</p><p className="mt-1 text-xs text-ink-500">Paid orders appear here the moment payment is confirmed.</p></Card>
-          ) : (
+          {showMoney && (
             <>
-              {days > 1 && (
-                <Card>
-                  <h2 className="mb-3 text-xs font-bold uppercase tracking-widest text-ink-500">Sales per day</h2>
-                  <div className="flex h-28 items-end gap-1" role="img" aria-label="Bar chart of daily sales">
-                    {data.daily.map((d) => (
-                      <div key={d.date} className="flex flex-1 flex-col items-center justify-end" title={`${d.date}: ${formatPrice(d.revenue)}`}>
-                        <div className="w-full rounded-t bg-sun-500" style={{ height: `${Math.max(d.revenue ? 6 : 2, (d.revenue / maxRevenue) * 100)}%`, opacity: d.revenue ? 1 : 0.25 }} />
-                      </div>
-                    ))}
-                  </div>
-                </Card>
+              <div className="grid grid-cols-3 gap-2">
+                <Kpi label="Sales" value={formatPrice(data.kpis.revenue)} />
+                <Kpi label="Orders" value={data.kpis.orders} />
+                <Kpi label="Avg order" value={formatPrice(data.kpis.averageOrder)} />
+              </div>
+
+              {data.testOrders > 0 && (
+                <label className="flex items-center justify-between gap-3 rounded-xl bg-apricot-200 px-3 py-2 text-xs font-semibold text-sun-900">
+                  <span>{data.testOrders} test payment{data.testOrders === 1 ? "" : "s"} hidden from sales</span>
+                  <input type="checkbox" checked={includeTest} onChange={(e) => { setState({ loading: true }); setIncludeTest(e.target.checked); }} className="h-4 w-4 accent-leaf-700" aria-label="Include test payments" />
+                </label>
               )}
 
-              <Card>
-                <h2 className="mb-3 text-xs font-bold uppercase tracking-widest text-ink-500">Busiest hours</h2>
-                <HourBars hours={stats.hours} />
-              </Card>
+              {data.kpis.orders === 0 ? (
+                <Card className="py-10 text-center"><p className="font-bold">No paid orders yet</p><p className="mt-1 text-xs text-ink-500">Paid orders appear here the moment payment is confirmed.</p></Card>
+              ) : (
+                <>
+                  {days > 1 && (
+                    <Card>
+                      <h2 className="mb-3 text-xs font-bold uppercase tracking-widest text-ink-500">Sales per day</h2>
+                      <div className="flex h-28 items-end gap-1" role="img" aria-label="Bar chart of daily sales">
+                        {data.daily.map((d) => (
+                          <div key={d.date} className="flex flex-1 flex-col items-center justify-end" title={`${d.date}: ${formatPrice(d.revenue)}`}>
+                            <div className="w-full rounded-t bg-sun-500" style={{ height: `${Math.max(d.revenue ? 6 : 2, (d.revenue / maxRevenue) * 100)}%`, opacity: d.revenue ? 1 : 0.25 }} />
+                          </div>
+                        ))}
+                      </div>
+                    </Card>
+                  )}
 
-              <Card className="space-y-4">
-                <div>
-                  <h2 className="mb-2 text-xs font-bold uppercase tracking-widest text-ink-500">Pickup vs delivery</h2>
-                  <SplitBar parts={[{ label: "Pickup", value: stats.split.pickup, color: "bg-sage-500" }, { label: "Delivery", value: stats.split.delivery, color: "bg-apricot-500" }]} />
-                </div>
-                <div>
-                  <h2 className="mb-2 text-xs font-bold uppercase tracking-widest text-ink-500">How people pay</h2>
-                  <SplitBar parts={Object.entries(stats.channels).map(([ch, value], i) => ({ label: channelLabel(ch), value, color: ["bg-leaf-600", "bg-sun-400", "bg-sage-400", "bg-apricot-400"][i % 4] }))} />
-                </div>
-              </Card>
+                  <Card>
+                    <h2 className="mb-3 text-xs font-bold uppercase tracking-widest text-ink-500">Busiest hours</h2>
+                    <HourBars hours={stats.hours} />
+                  </Card>
 
-              <Card>
-                <h2 className="mb-3 text-xs font-bold uppercase tracking-widest text-ink-500">Top sellers</h2>
-                <ol className="space-y-2.5">
-                  {data.topItems.map((t, i) => (
-                    <li key={t.id}>
-                      <div className="flex items-baseline justify-between text-sm"><span className="font-bold"><span className="mr-2 text-ink-400">{i + 1}</span>{t.name}</span><span className="text-xs text-ink-500">{t.units} sold · {formatPrice(t.revenue)}</span></div>
-                      <div className="mt-1 h-1.5 rounded-full bg-cream-200"><div className="h-full rounded-full bg-leaf-600" style={{ width: `${(t.units / data.topItems[0].units) * 100}%` }} /></div>
-                    </li>
-                  ))}
-                </ol>
-              </Card>
+                  <Card className="space-y-4">
+                    <div>
+                      <h2 className="mb-2 text-xs font-bold uppercase tracking-widest text-ink-500">Pickup vs delivery</h2>
+                      <SplitBar parts={[{ label: "Pickup", value: stats.split.pickup, color: "bg-sage-500" }, { label: "Delivery", value: stats.split.delivery, color: "bg-apricot-500" }]} />
+                    </div>
+                    <div>
+                      <h2 className="mb-2 text-xs font-bold uppercase tracking-widest text-ink-500">How people pay</h2>
+                      <SplitBar parts={Object.entries(stats.channels).map(([ch, value], i) => ({ label: channelLabel(ch), value, color: ["bg-leaf-600", "bg-sun-400", "bg-sage-400", "bg-apricot-400"][i % 4] }))} />
+                    </div>
+                  </Card>
 
-              <div>
-                <div className="mb-2 flex items-center justify-between">
-                  <h2 className="text-xs font-bold uppercase tracking-widest text-ink-500">Orders</h2>
-                  {!canTrack && <Badge tone="soon">Kitchen tracking: coming with integration</Badge>}
-                </div>
-                {canTrack && (
-                  <div className="scrollbar-hide -mx-4 mb-3 flex gap-2 overflow-x-auto px-4">
-                    {["all", ...STATUSES].map((s) => (
-                      <button key={s} type="button" aria-pressed={filter === s} onClick={() => setFilter(s)} className={`flex-shrink-0 rounded-full px-3.5 py-2 text-xs font-bold ring-1 ${filter === s ? "bg-leaf-700 text-white ring-leaf-700" : "bg-cream-50 text-ink-700 ring-cream-300"}`}>
-                        {s === "all" ? "All" : STATUS_LABEL[s]}<span className="ml-1 opacity-60">{s === "all" ? orders.length : counts[s]}</span>
-                      </button>
-                    ))}
-                  </div>
-                )}
-                <ul className="space-y-2">{shown.map((o) => <OrderRow key={o.id} order={o} canTrack={canTrack} onAdvance={advance} busy={busyId === o.id} />)}</ul>
-                {shown.length === 0 && <p className="py-6 text-center text-sm text-ink-500">Nothing in this view.</p>}
-              </div>
+                  <Card>
+                    <h2 className="mb-3 text-xs font-bold uppercase tracking-widest text-ink-500">Top sellers</h2>
+                    <ol className="space-y-2.5">
+                      {data.topItems.map((t, i) => (
+                        <li key={t.id}>
+                          <div className="flex items-baseline justify-between text-sm"><span className="font-bold"><span className="mr-2 text-ink-400">{i + 1}</span>{t.name}</span><span className="text-xs text-ink-500">{t.units} sold · {formatPrice(t.revenue)}</span></div>
+                          <div className="mt-1 h-1.5 rounded-full bg-cream-200"><div className="h-full rounded-full bg-leaf-600" style={{ width: `${(t.units / data.topItems[0].units) * 100}%` }} /></div>
+                        </li>
+                      ))}
+                    </ol>
+                  </Card>
+
+                  {queue}
+                </>
+              )}
             </>
           )}
         </>

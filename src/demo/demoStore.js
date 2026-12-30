@@ -6,7 +6,12 @@ import { normalizeSettings } from "../lib/settings.js";
 /** Everything the demo backend persists, in the browser. Keys are namespaced `jb:demo:*`. */
 export const DEMO_PASSWORD = "jays-setup";
 
-const KEY = { menu: "jb:demo:menu", orders: "jb:demo:orders", invoices: "jb:demo:invoices", notify: "jb:demo:notify", alerts: "jb:demo:alerts", pw: "jb:demo:pw" };
+const KEY = { menu: "jb:demo:menu", orders: "jb:demo:orders", invoices: "jb:demo:invoices", notify: "jb:demo:notify", alerts: "jb:demo:alerts", pw: "jb:demo:pw", shopping: "jb:demo:shopping", notifications: "jb:demo:notifications", books: "jb:demo:books" };
+
+export const DEMO_SHOPPING_SEED = [
+  { id: "shop_demo_1", name: "Cooking gas refill", quantity: 1, unit: "bottle", note: "Kitchen 15kg cylinder", priority: "urgent", status: "requested", requestedBy: "demo-staff", requestedByName: "Bala Musa", createdAt: "2026-12-29T07:10:00.000Z", updatedAt: "2026-12-29T07:10:00.000Z", unitPrice: null, totalPrice: null, expenseEntryId: null },
+  { id: "shop_demo_2", name: "Fresh tomatoes", quantity: 5, unit: "kg", note: "Ripe, for stew", priority: "normal", status: "approved", requestedBy: "demo-accountant", requestedByName: "Chidi Eze", approvedBy: "demo-manager", approvedByName: "Ngozi Adamu", approvedAt: "2026-12-29T07:30:00.000Z", createdAt: "2026-12-28T18:00:00.000Z", updatedAt: "2026-12-29T07:30:00.000Z", unitPrice: null, totalPrice: null, expenseEntryId: null },
+];
 
 /** Sample delivery areas so the demo console isn't empty. The merchant edits or deletes them. */
 export const DEMO_ZONES = [
@@ -48,6 +53,60 @@ export const demoStore = {
       return doc;
     },
     exists: () => Boolean(demoStorage.get(KEY.menu)),
+    /** Staff sold-out switch: changes one item without a version conflict. */
+    setAvailability(id, isAvailable) {
+      const current = demoStore.menu.get();
+      if (!current.items.some((item) => item.id === id)) throw Object.assign(new Error("That dish no longer exists."), { status: 404, data: { error: "That dish no longer exists." } });
+      const items = current.items.map((item) => (item.id === id ? { ...item, isAvailable: Boolean(isAvailable) } : item));
+      const v = validateMenuDoc({ ...current, items });
+      if (!v.ok) throw Object.assign(new Error("That dish no longer exists."), { status: 404, data: { error: "That dish no longer exists." } });
+      const doc = { ...v.doc, version: current.version + 1, updatedAt: new Date().toISOString(), source: "demo" };
+      demoStorage.set(KEY.menu, doc);
+      emit("jb:menu-published");
+      return doc;
+    },
+  },
+
+  shopping: {
+    list() {
+      let items = demoStorage.get(KEY.shopping);
+      if (!items) {
+        items = structuredClone(DEMO_SHOPPING_SEED);
+        demoStorage.set(KEY.shopping, items);
+      }
+      return items;
+    },
+    add(item) {
+      demoStorage.set(KEY.shopping, [item, ...demoStore.shopping.list()]);
+      return item;
+    },
+    update(id, patch) {
+      const items = demoStore.shopping.list().map((i) => (i.id === id ? { ...i, ...patch } : i));
+      demoStorage.set(KEY.shopping, items);
+      return items.find((i) => i.id === id) ?? null;
+    },
+    find: (id) => demoStore.shopping.list().find((i) => i.id === id) ?? null,
+  },
+
+  notifications: {
+    list: () => demoStorage.get(KEY.notifications, []),
+    addMany(rows) {
+      demoStorage.set(KEY.notifications, [...rows, ...demoStore.notifications.list()].slice(0, 100));
+      return rows;
+    },
+    markRead(where) {
+      const items = demoStore.notifications.list().map((n) => (where(n) ? { ...n, read: true } : n));
+      demoStorage.set(KEY.notifications, items);
+      return items;
+    },
+  },
+
+  bookEntries: {
+    list: () => demoStorage.get(KEY.books, []),
+    add(entry) {
+      demoStorage.set(KEY.books, [...demoStore.bookEntries.list(), entry]);
+      return entry;
+    },
   },
 
   orders: {

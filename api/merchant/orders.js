@@ -1,16 +1,18 @@
 import { allow, fail, ok } from "../_lib/http.js";
 import { requireStorage } from "../_lib/guard.js";
-import { requireMerchant } from "../_lib/auth.js";
+import { requireRole } from "../_lib/rbac.js";
 import { getStorage } from "../_lib/storage.js";
 import { summarize } from "../../src/lib/orderStats.js";
+import { shapeOrdersResponse } from "../../src/lib/rbac.js";
 
 export { summarize };
 
-/** GET /api/merchant/orders?days=30 → paid orders + KPIs (password-protected) */
+/** GET /api/merchant/orders?days=30 → paid orders + KPIs (role-aware: staff see the queue only). */
 export default async function handler(req, res) {
   if (!allow(req, res, ["GET"])) return;
   if (!requireStorage(res)) return;
-  if (!(await requireMerchant(req, res))) return;
+  const actor = await requireRole(req, res, "orders.view");
+  if (!actor) return;
 
   const days = Math.min(90, Math.max(1, Math.trunc(Number(req.query?.days ?? new URL(req.url, "http://x").searchParams.get("days") ?? 30)) || 30));
   const now = new Date();
@@ -34,7 +36,8 @@ export default async function handler(req, res) {
     const includeTest = (req.query?.includeTest ?? new URL(req.url, "http://x").searchParams.get("includeTest")) === "1";
     const isReal = (r) => r.payment.mode === "live";
     const counted = includeTest ? receipts : receipts.filter(isReal);
-    return ok(res, { days, includeTest, testOrders: receipts.filter((r) => !isReal(r)).length, ...summarize(counted, days, now), orders: counted.slice(0, 100) });
+    const data = { days, includeTest, testOrders: receipts.filter((r) => !isReal(r)).length, ...summarize(counted, days, now), orders: counted.slice(0, 100) };
+    return ok(res, shapeOrdersResponse(data, actor.role));
   } catch {
     return fail(res, 500, "Couldn't load orders right now.");
   }

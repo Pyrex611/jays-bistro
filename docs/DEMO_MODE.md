@@ -33,14 +33,16 @@ flips to demo: a real outage must look like an outage.
 | Storefront | Everything: browse, search, scroll-aware pills, add/stepper, tray, checkout, WhatsApp invoice | Real UI; data from the bundled menu or the owner's browser-local edits |
 | Pay online | Full journey ending in a receipt stamped **DEMO** | `/pay/demo/:id` stands in for Paystack (card / transfer / USSD, success or failure) |
 | Invoices | 24-hour expiry, pay later, re-pricing pickup↔delivery, receipts | Stored in the browser, same state machine and shared pricing code |
-| Console | All five tabs: Overview, Menu, Home, Orders, Settings | `demoApi.merchant.*` mirrors the real API incl. validation and 409 conflicts |
+| Console | Role-aware tabs per demo account (Overview, Menu, Home, Orders, Shopping, Books, Settings) | `demoApi.merchant.*` mirrors the real API incl. validation, redaction and 409 conflicts |
+| Accounts & roles | Sign in at `/login` or `/merchant` as Client, Staff, Accountant, Manager or Jay to try each permission level | `demoApi.auth`, `src/lib/rbac.js` (shared with the server) |
+| Shopping list & Books | Request → notify managers → approve → purchase with optional price → draft expense / missing-price queue | `demoApi.shopping` + `demoStore` (`jb:demo:shopping`, notifications, books) |
 | Orders | 30 days of seeded orders; **New → Preparing → Ready → Completed** | Deterministic seed; five newest orders are always still in the kitchen pipeline |
 | Analytics | KPIs, daily sales, busiest hours, pickup/delivery split, payment methods, top sellers | Same `summarize()` / `breakdowns()` as production |
 | Settings | Ordering, delivery areas, service fee calculator, hours + closures, business details, announcement, password change | Edits go to the draft; **Publish** makes them live (to this browser) |
 | Alerts | Recipients, events, test alert, alert log, exact email preview | Rendered by the real template (`lib/alertTemplate.js`); logged as **simulated**, nothing is sent |
 | Go-live | Status of each integration, what's needed, step-by-step checklist | `lib/integrations.js` from `capabilities` |
 
-**Setup password:** `jays-setup`. Change it in Settings → Security; the new password is kept in this browser only.
+**Setup password:** `jays-setup` (signs in as Jay). Change it in Settings → Security; the new password is kept in this browser only. The five role cards on `/login` need no password.
 **Reset:** Settings → Go live → *Reset demo data* clears every `jb:demo:*` key.
 
 ## Limits you must know about

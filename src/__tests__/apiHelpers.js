@@ -1,17 +1,26 @@
 import { vi } from "vitest";
 import { memoryDriver, setStorageForTests } from "../../api/_lib/storage.js";
 import { resetAuthCacheForTests } from "../../api/_lib/auth.js";
+import { resetDbForTests } from "../../api/_lib/db.js";
+import { resetRbacForTests } from "../../api/_lib/rbac.js";
 
 export const PASSWORD = "bootstrap-pass-123";
 
 export function freshEnv() {
   setStorageForTests(memoryDriver());
   resetAuthCacheForTests();
+  resetDbForTests();
+  resetRbacForTests();
   process.env.MERCHANT_BOOTSTRAP_PASSWORD = PASSWORD;
   process.env.SESSION_SECRET = "test-session-secret-0123456789-abcdefghij";
   delete process.env.PAYSTACK_SECRET_KEY;
   delete process.env.GEMINI_API_KEY;
   delete process.env.DEMO_MODE;
+  delete process.env.SUPABASE_URL;
+  delete process.env.VITE_SUPABASE_URL;
+  delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+  delete process.env.BREVO_API_KEY;
+  delete process.env.BREVO_FROM_EMAIL;
   process.env.PUBLIC_BASE_URL = "https://jays-bistro.vercel.app";
 }
 

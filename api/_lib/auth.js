@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import { promisify } from "node:util";
 import { getStorage } from "./storage.js";
-import { fail, isHttps, isProduction, parseCookies } from "./http.js";
+import { isHttps, isProduction, parseCookies } from "./http.js";
 export { validateNewPassword } from "../../src/lib/password.js";
 
 /**
@@ -109,16 +109,6 @@ export async function getSession(req) {
   if (data.pwv !== fingerprint(rec)) return null;
   if (!rec && !process.env.MERCHANT_BOOTSTRAP_PASSWORD) return null;
   return data;
-}
-
-/** Use at the top of every protected handler. Sends 401 and returns null when not signed in. */
-export async function requireMerchant(req, res) {
-  const session = await getSession(req);
-  if (!session) {
-    fail(res, 401, "Please sign in.");
-    return null;
-  }
-  return session;
 }
 
 // ── brute-force throttle ─────────────────────────────────────

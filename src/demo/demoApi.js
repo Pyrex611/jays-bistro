@@ -10,6 +10,8 @@ import { validateNewPassword } from "../lib/password.js";
 import { summarize } from "../lib/orderStats.js";
 import { renderOrderPaidAlert } from "../lib/alertTemplate.js";
 import { STATUSES } from "../lib/orderStatus.js";
+import { can, redactMenuForRole, shapeOrdersResponse } from "../lib/rbac.js";
+import { validateShoppingRequest, transitionShoppingItem } from "../lib/shopping.js";
 
 /**
  * The DEMO backend. Mirrors the real API's shapes and error semantics (status + data.code/fields), so the UI has a
@@ -21,25 +23,51 @@ const httpError = (status, message, data = {}) => Object.assign(new Error(messag
 const origin = () => globalThis.location?.origin ?? "https://demo.invalid";
 const SESSION = "jb:demo:session";
 
-let memorySession = false; // fallback when sessionStorage is unavailable (private mode, tests)
+/** The five demo accounts so every role can be tried before Supabase is connected. */
+export const DEMO_USERS = {
+  client: { id: "demo-client", name: "Ada Obi", email: "ada@demo.local", role: "client", canPurchase: false },
+  staff: { id: "demo-staff", name: "Bala Musa", email: "bala@demo.local", role: "staff", canPurchase: false },
+  accountant: { id: "demo-accountant", name: "Chidi Eze", email: "chidi@demo.local", role: "accountant", canPurchase: false },
+  manager: { id: "demo-manager", name: "Ngozi Adamu", email: "ngozi@demo.local", role: "manager", canPurchase: false },
+  jay: { id: "demo-jay", name: "Jay", email: "jay@demo.local", role: "jay", canPurchase: true },
+};
+
+let memorySession = null; // fallback when sessionStorage is unavailable (private mode, tests)
 const session = {
   get: () => {
     try {
-      return typeof sessionStorage !== "undefined" ? sessionStorage.getItem(SESSION) === "1" : memorySession;
+      return typeof sessionStorage !== "undefined" ? sessionStorage.getItem(SESSION) : memorySession;
     } catch {
       return memorySession;
     }
   },
-  set(on) {
-    memorySession = on;
+  set(role) {
+    memorySession = role || null;
     try {
       if (typeof sessionStorage === "undefined") return;
-      if (on) sessionStorage.setItem(SESSION, "1");
+      if (role) sessionStorage.setItem(SESSION, role);
       else sessionStorage.removeItem(SESSION);
     } catch {
       /* ignore */
     }
   },
+};
+
+const actorNow = () => {
+  const role = session.get();
+  return role && DEMO_USERS[role] ? DEMO_USERS[role] : null;
+};
+
+const requireSession = () => {
+  const actor = actorNow();
+  if (!actor) throw httpError(401, "Please sign in.");
+  return actor;
+};
+
+const requirePerm = (permission) => {
+  const actor = requireSession();
+  if (!can(actor.role, permission, actor)) throw httpError(403, "You don't have access to that.");
+  return actor;
 };
 
 async function sha256(text) {
@@ -51,10 +79,6 @@ async function sha256(text) {
 const randomId = () => `demo${Array.from({ length: 12 }, () => "abcdefghijklmnopqrstuvwxyz0123456789"[Math.floor(Math.random() * 36)]).join("")}`;
 const codeOf = (id) => `JB-${id.slice(-5).toUpperCase()}`;
 const settingsOf = () => normalizeSettings(demoStore.menu.get().settings);
-
-const requireSession = () => {
-  if (!session.get()) throw httpError(401, "Please sign in.");
-};
 
 function log(entry) {
   demoStore.alerts.add({ id: `alert-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, at: new Date().toISOString(), ...entry });
@@ -74,22 +98,118 @@ function dispatchOrderAlert(order) {
 }
 
 export const demoApi = {
+  // ───────────── auth / roles ─────────────
+  auth: {
+    async me() {
+      await sleep(latency() / 2);
+      const actor = actorNow();
+      return { authenticated: Boolean(actor), user: actor, auth: { demo: true } };
+    },
+    /** Demo role switch: sign in as one of the five demo accounts. */
+    async demoSignIn(role) {
+      await sleep(latency() / 2);
+      const actor = DEMO_USERS[role];
+      if (!actor) throw httpError(400, "Unknown role.");
+      session.set(role);
+      return { authenticated: true, user: actor };
+    },
+    async signOut() {
+      session.set(null);
+      return { authenticated: false };
+    },
+  },
+
+  // ───────────── shopping list + notifications (in-browser demo) ─────────────
+  shopping: {
+    async list() {
+      const actor = requirePerm("shopping.view");
+      await sleep(latency() / 2);
+      const items = demoStore.shopping.list();
+      if (!can(actor.role, "books.view", actor)) return { items };
+      return { items, entries: [...demoStore.bookEntries.list()].sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))) };
+    },
+    async create(input) {
+      const actor = requirePerm("shopping.request");
+      await sleep(latency() / 2);
+      const v = validateShoppingRequest(input);
+      if (!v.ok) throw httpError(422, "Please check the item.", { fields: v.errors });
+      const now = new Date().toISOString();
+      const item = {
+        id: `shop_demo_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
+        ...v.item, status: "requested", requestedBy: actor.id, requestedByName: actor.name,
+        unitPrice: null, totalPrice: null, expenseEntryId: null, createdAt: now, updatedAt: now,
+      };
+      demoStore.shopping.add(item);
+      const urgent = item.priority === "urgent";
+      const managers = [DEMO_USERS.manager, DEMO_USERS.jay];
+      const summary = `${actor.name} asked for ${item.quantity} ${item.unit} of ${item.name}${item.note ? ` — ${item.note}` : ""}.`;
+      demoStore.notifications.addMany(
+        managers.map((m) => ({
+          id: `ntf_demo_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`,
+          userId: m.id, type: "shopping.requested",
+          title: urgent ? `Urgent request: ${item.name}` : `New shopping request: ${item.name}`,
+          body: summary, link: "/merchant?tab=shopping", read: false, emailStatus: "simulated", createdAt: now,
+        })),
+      );
+      return { item, notified: managers.length };
+    },
+    async update(body) {
+      const actor = requirePerm("shopping.view");
+      await sleep(latency() / 2);
+      const item = demoStore.shopping.find(String(body.id ?? ""));
+      if (!item) throw httpError(404, "That item no longer exists.");
+      const now = new Date().toISOString();
+      const result = transitionShoppingItem(item, String(body.action ?? ""), actor, {
+        amount: body.amount, account: body.account, date: body.date, priority: body.priority, now,
+      });
+      if (!result.ok) throw httpError(result.status, result.error);
+      const patch = { ...result.patch, updatedAt: now };
+      let expense = null;
+      if (result.expense) {
+        expense = { id: `book_demo_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`, month: result.expense.date.slice(0, 7), ...result.expense, createdBy: actor.id, createdAt: now };
+        patch.expenseEntryId = expense.id;
+        demoStore.bookEntries.add(expense);
+      }
+      const updated = demoStore.shopping.update(item.id, patch);
+      const note = (userId, type, title, bodyText, link) =>
+        demoStore.notifications.addMany([{ id: `ntf_demo_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, userId: userId, type, title, body: bodyText, link, read: false, emailStatus: "none", createdAt: now }]);
+      if (item.requestedBy && item.requestedBy !== actor.id) note(item.requestedBy, "shopping.status", `Update: ${updated.name}`, `${updated.name} is now ${updated.status}${updated.purchasedByName ? ` (by ${updated.purchasedByName})` : ""}.`, "/merchant?tab=shopping");
+      if (updated.status === "purchased" && patch.totalPrice == null) note(DEMO_USERS.accountant.id, "shopping.missing_price", `Price needed: ${updated.name}`, `${updated.name} was marked purchased without a price. Add it to the books.`, "/merchant?tab=books");
+      return { item: updated, expense };
+    },
+  },
+
+  notifications: {
+    async list() {      const actor = requirePerm("console.access");
+      await sleep(latency() / 2);
+      const rows = demoStore.notifications.list().filter((n) => n.userId === actor.id).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))).slice(0, 50);
+      return { notifications: rows, unread: rows.filter((n) => !n.read).length };
+    },
+    async markRead(id) {
+      const actor = requirePerm("console.access");
+      await sleep(latency() / 2);
+      demoStore.notifications.markRead((n) => n.userId === actor.id && (!id || n.id === id));
+      return demoApi.notifications.list();
+    },
+  },
+
   // ───────────── merchant ─────────────
   merchant: {
     async session() {
       await sleep(latency());
-      return { authenticated: session.get(), mustChangePassword: false, mode: "demo" };
+      const actor = actorNow();
+      return { authenticated: Boolean(actor), mustChangePassword: false, mode: "demo", role: actor?.role ?? null };
     },
     async login(password) {
       await sleep(latency());
       const stored = demoStore.password.get();
       const ok = stored ? (await sha256(password)) === stored : password === DEMO_PASSWORD;
       if (!ok) throw httpError(401, "That password isn't right.");
-      session.set(true);
-      return { authenticated: true, mustChangePassword: false, mode: "demo" };
+      session.set("jay");
+      return { authenticated: true, mustChangePassword: false, mode: "demo", role: "jay" };
     },
     async logout() {
-      session.set(false);
+      session.set(null);
       return { authenticated: false };
     },
     async changePassword(currentPassword, newPassword) {
@@ -105,18 +225,24 @@ export const demoApi = {
       return { authenticated: true, mustChangePassword: false };
     },
     async getMenu() {
-      requireSession();
+      const actor = requirePerm("menu.view");
       await sleep(latency());
-      return demoStore.menu.get();
+      return redactMenuForRole(demoStore.menu.get(), actor.role);
     },
     async saveMenu(doc, baseVersion) {
-      requireSession();
+      requirePerm("menu.edit");
       await sleep(latency());
       return demoStore.menu.save(doc, baseVersion);
     },
+    async setSoldOut(id, isAvailable) {
+      requirePerm("menu.soldOut");
+      await sleep(latency() / 2);
+      const doc = demoStore.menu.setAvailability(Number(id), isAvailable);
+      return { id: Number(id), isAvailable: Boolean(isAvailable), version: doc.version };
+    },
     /** Keeps the (already compressed) image in this browser and returns a path the menu validator accepts. */
     async uploadImage(dataUrl) {
-      requireSession();
+      requirePerm("menu.edit");
       await sleep(latency());
       const clean = String(dataUrl ?? "").trim();
       if (!/^data:image\/(?:webp|png|jpe?g);base64,/.test(clean)) throw httpError(400, "Upload a WebP, PNG or JPEG image.");
@@ -125,14 +251,15 @@ export const demoApi = {
       return { url: `uploads/${id}` };
     },
     async orders(days = 7) {
-      requireSession();
+      const actor = requirePerm("orders.view");
       await sleep(latency());
       const since = Date.now() - days * 86_400_000;
       const all = demoStore.orders.list().filter((o) => new Date(o.payment.paidAt).getTime() >= since).sort((a, b) => new Date(b.payment.paidAt) - new Date(a.payment.paidAt));
-      return { days, includeTest: true, testOrders: 0, ...summarize(all, days), orders: all.slice(0, 100) };
+      const data = { days, includeTest: true, testOrders: 0, ...summarize(all, days), orders: all.slice(0, 100) };
+      return shapeOrdersResponse(data, actor.role);
     },
     async setOrderStatus(id, status) {
-      requireSession();
+      requirePerm("orders.updateStatus");
       await sleep(latency() / 2);
       if (!STATUSES.includes(status)) throw httpError(400, "Unknown status.");
       const updated = demoStore.orders.update(id, { fulfilmentStatus: status });
@@ -140,12 +267,12 @@ export const demoApi = {
       return updated;
     },
     async getNotifications() {
-      requireSession();
+      requirePerm("settings.edit");
       await sleep(latency() / 2);
       return { config: demoStore.notify.get(), alerts: demoStore.alerts.list() };
     },
     async saveNotifications(config) {
-      requireSession();
+      requirePerm("settings.edit");
       await sleep(latency() / 2);
       const recipients = [...new Set((config.email?.recipients ?? []).map((e) => String(e).trim().toLowerCase()))];
       if (recipients.some((e) => !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e))) throw httpError(400, "One of the email addresses isn't valid.");
@@ -156,7 +283,7 @@ export const demoApi = {
     },
     /** Renders the alert exactly as the email channel will, logs it as simulated, and returns it for preview. */
     async sendTestAlert() {
-      requireSession();
+      requirePerm("settings.edit");
       await sleep(latency());
       const sample = demoStore.orders.list().at(-1);
       const order = { ...sample, code: "JB-TEST1", payment: { ...sample.payment, paidAt: new Date().toISOString() } };
@@ -167,7 +294,7 @@ export const demoApi = {
     },
     reset() {
       demoStore.reset();
-      session.set(true);
+      session.set("jay");
     },
   },
 
