@@ -1,6 +1,7 @@
 import { allow, baseUrl, fail, ok, parseBody } from "./_lib/http.js";
 import { requireStorage } from "./_lib/guard.js";
 import { loadMenuDoc } from "./_lib/menuStore.js";
+import { optionalUserId } from "./_lib/rbac.js";
 import { resolveOrderLines } from "../src/lib/orderLines.js";
 import { addAttempt, buildInvoice, saveInvoice, validateCustomer } from "./_lib/invoices.js";
 import { initializeTransaction, paystackMode } from "./_lib/paystack.js";
@@ -16,8 +17,7 @@ import { getOpenStatus } from "../src/lib/hours.js";
  *
  * Prices, availability, delivery fee and minimum order are all decided HERE from the live menu.
  */
-export default async function handler(req, res) {
-  if (!allow(req, res, ["POST"])) return;
+export default async function handler(req, res) {  if (!allow(req, res, ["POST"])) return;
   if (!requireStorage(res)) return;
   const body = parseBody(req);
 
@@ -49,7 +49,7 @@ export default async function handler(req, res) {
     if (paystackMode() === "off") return fail(res, 503, "Online payment isn't switched on yet. You can still order on WhatsApp.", { code: "payments_off" });
   }
 
-  const record = buildInvoice({ lines: resolved.lines, fulfilment, channel: intent === "pay" ? "web" : "whatsapp", settings, zoneId, customer });
+  const record = buildInvoice({ lines: resolved.lines, fulfilment, channel: intent === "pay" ? "web" : "whatsapp", settings, zoneId, customer, userId: await optionalUserId(req) });
   const invoiceUrl = `${baseUrl(req)}/invoice/${record.id}`;
 
   if (intent === "invoice") {

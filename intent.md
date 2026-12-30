@@ -52,7 +52,7 @@ Jay's Bistro takes food orders over WhatsApp. The current storefront works, but:
 **Non-goals:** customer accounts, order-status tracking, loyalty, multi-branch.
 
 ### Phase 3 — Hardening, SEO and growth (Sprint 3+)
-SEO prerendering decision, AI concierge behind the API, kitchen notifications, order statuses, reorder, popular row, E2E/Lighthouse CI. Accounts/roles (client, staff, accountant, manager, Jay) with Google/email sign-in and the team shopping list are delivered (ADR-0009); client accounts, users UI and the vision scan UI follow. See PLAN.md.
+SEO prerendering decision, AI concierge behind the API, kitchen notifications, order statuses, reorder, popular row, E2E/Lighthouse CI. Accounts/roles (client, staff, accountant, manager, Jay) with Google/email sign-in, the team shopping list and client accounts (profile, synced favourites, order history/receipts, reorder, server loyalty) are delivered (ADR-0009/0010); users UI and the vision scan UI follow. See PLAN.md.
 
 ### (Original Phase 2/3 text, kept for history)
 ### Phase 2 (original) — Menu management backend + dashboard

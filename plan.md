@@ -13,7 +13,7 @@
 | **S3** | **Demo build + look & first screen + business settings** | Pastel theme · scroll-aware menu · stepper · info sheet · delivery zones/fees/hours · console Overview/Orders/Settings · simulated alerts · demo payments · photo tooling | ✅ (pending real-device QA; see §3) |
 | S3b | Go-live integration | Vercel Blob driver · order status + notifications endpoints · email channel · retention cron · domain move | ⬜ (on approval; docs/DEMO_MODE.md) |
 | S3c | SEO + concierge | Prerender or Next.js decision · concierge behind `/api` · per-host canonical/noindex | ⬜ |
-| **S3d** | **Accounts, roles, shopping list** | Supabase Auth (Google + email OTP), 5 roles with server-enforced permissions, shopping list → notifications (in-app + Brevo) → draft expenses in Books, demo role switcher | ✅ code + tests (owner connects Supabase/Google/Brevo; client accounts + users UI next) |
+| **S3d** | **Accounts, roles, shopping list** | Supabase Auth (Google + email OTP), 5 roles with server-enforced permissions, shopping list → notifications (in-app + Brevo) → draft expenses in Books, demo role switcher, client accounts (profile, synced favourites, order history/receipts, reorder, server loyalty) | ✅ code + tests (owner connects Supabase/Google/Brevo; users UI + books vision next) |
 | S4 | Growth | Popular row from data · reorder · item options · promo slides | ⬜ |
 | S5 | Hardening | Playwright E2E · Lighthouse CI · axe a11y · monitoring · owner handbook | ⬜ |
 

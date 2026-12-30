@@ -20,6 +20,24 @@ server in every `/api` handler (`requireRole`). The browser never decides permis
 Purchasing (`order`, `purchase`) is allowed for **manager and above**, plus any internal staff member whose profile
 has `can_purchase = true` (Jay grants it). Client accounts have no console access; guest checkout still works.
 
+## Client accounts
+
+Guest checkout is unchanged. Signing in (Google or email code) unlocks, through `GET/PATCH /api/me`:
+
+- **Profile** — display name, phone, delivery address and synced favourites (`profiles.phone/address/"favoriteIds"`).
+  Checkout prefers these details over device storage; saving on Profile updates both.
+- **Favourites sync** — server list wins on sign-in; a first sign-in with an empty account list uploads the device
+  picks (`favoritesOnSignIn` in `src/lib/favorites.js`). Toggles save locally and push to the account.
+- **Order history + receipts** — paid receipts store `userId` (captured at checkout/pay from the verified Supabase
+  token). `GET /api/me?orders=1` lists only the caller's own receipts (last 24 months) with a safe view (no customer
+  phone/reference); each row links to `/invoice/:id` and can add the same dishes back to the tray.
+- **Loyalty** — spend is summed from the account's paid receipts (live/demo/mock count, Paystack test-key receipts
+  do not), feeding the existing 1–10 tier ladder (`tiers.js`). Orders made before signing in stay device-local and
+  are **not** merged into the account (anti-fraud rule from the brainstorm).
+
+Demo parity: the demo `client` role has the same account flow stored in `jb:demo:profiles`; orders paid while signed
+in carry the demo user id; guests' orders stay unattached.
+
 ## Shopping list → expenditures
 
 1. Any internal role adds a request (`POST /api/merchant/shopping`): name, quantity, unit, note, priority.
@@ -74,9 +92,10 @@ rules). Live data lives in Supabase Postgres; menu/orders stay in the existing S
 
 ## Not built yet (next phases)
 
-- Client accounts: profile, synced favourites, server-side order history/receipts and loyalty (guest checkout stays).
 - Team user management UI (invites, role changes, deactivation, `can_purchase` grants, audit log).
 - Vision scan endpoint + review screen for paper ledgers (`docs/BOOKKEEPING.md`), posting drafts to the journal,
   monthly reconciliation UI.
+- Order-status updates on the customer's order history (currently links to the receipt; tracking comes with the
+  order-status integration).
 - Supabase Realtime for instant notifications (currently 30 s polling + action refresh); email digests for
   non-urgent requests.

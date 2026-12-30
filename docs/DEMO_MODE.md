@@ -36,6 +36,7 @@ flips to demo: a real outage must look like an outage.
 | Console | Role-aware tabs per demo account (Overview, Menu, Home, Orders, Shopping, Books, Settings) | `demoApi.merchant.*` mirrors the real API incl. validation, redaction and 409 conflicts |
 | Accounts & roles | Sign in at `/login` or `/merchant` as Client, Staff, Accountant, Manager or Jay to try each permission level | `demoApi.auth`, `src/lib/rbac.js` (shared with the server) |
 | Shopping list & Books | Request → notify managers → approve → purchase with optional price → draft expense / missing-price queue | `demoApi.shopping` + `demoStore` (`jb:demo:shopping`, notifications, books) |
+| Client account | Sign in as Client at `/login` → Profile saves details/favourites, paid orders appear under Order history with Receipt + Reorder, loyalty spend from those orders | `demoApi.account` + `jb:demo:profiles`; orders keep `userId` when placed signed in |
 | Orders | 30 days of seeded orders; **New → Preparing → Ready → Completed** | Deterministic seed; five newest orders are always still in the kitchen pipeline |
 | Analytics | KPIs, daily sales, busiest hours, pickup/delivery split, payment methods, top sellers | Same `summarize()` / `breakdowns()` as production |
 | Settings | Ordering, delivery areas, service fee calculator, hours + closures, business details, announcement, password change | Edits go to the draft; **Publish** makes them live (to this browser) |

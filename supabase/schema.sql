@@ -6,11 +6,19 @@ create table if not exists public.profiles (
   id uuid primary key references auth.users (id) on delete cascade,
   email text,
   full_name text,
+  phone text not null default '',
+  address text not null default '',
+  "favoriteIds" jsonb not null default '[]'::jsonb,
   role text not null default 'client' check (role in ('client', 'staff', 'accountant', 'manager', 'jay')),
   active boolean not null default true,
   can_purchase boolean not null default false,
   created_at timestamptz not null default now()
 );
+
+-- Existing databases created before client accounts:
+alter table public.profiles add column if not exists phone text not null default '';
+alter table public.profiles add column if not exists address text not null default '';
+alter table public.profiles add column if not exists "favoriteIds" jsonb not null default '[]'::jsonb;
 
 -- New sign-ins start as clients; Jay promotes team members in the table below.
 create or replace function public.handle_new_user()

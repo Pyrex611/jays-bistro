@@ -30,6 +30,7 @@ npm run images:optimize # rebuild 800w + 400w JPEG variants in public/menu (shar
 3b. **Paystack is the only authority on payment.** Settle only via `verifyTransaction` with status success, NGN and the exact kobo of that attempt (`invoices.settle`). Never trust the redirect or webhook payload.
 3c. **Every protected handler starts with `requireRole(req, res, "<permission>")`** (`api/_lib/rbac.js`, permissions in `src/lib/rbac.js`); state-changing portal calls require `X-Requested-With: jb-portal`. Never trust the browser for roles; redact sensitive fields server-side (`redactMenuForRole`, `redactOrderForRole`). The owner password cookie is Jay-only break-glass.
 3d. **Storage only through `getStorage()`** (S3/fs/memory). Nothing else touches AWS.
+3e. **Client accounts are optional; guest checkout must keep working.** Verified Supabase identity is attached by the server (`optionalUserId`) to invoices/receipts as `userId`; `/api/me?orders=1` returns only `userId`-matched receipts. Device-local favourites/loyalty are never auto-merged into an account; on sign-in the server favourites win (or device picks upload once if the account list is empty).
 4. **Reducers are immutable.** Never mutate state objects (StrictMode double-invokes updaters).
 5. **Never trust model output.** Chatbot actions go through `sanitizeActions` before touching the cart.
 6. **Prices are integer naira.** Format with `formatPrice` only at the edge (UI, WhatsApp message).
@@ -69,6 +70,11 @@ npm run images:optimize # rebuild 800w + 400w JPEG variants in public/menu (shar
 - **Auto commit + push (standing instruction):** every code delivery is verified (`npm run lint && npm test && npm run build`), committed with a Conventional Commit message and pushed to the current branch without asking. Stage specific files, review `git diff --cached` first; never stage `.env*` secrets, `dist/`, `.qoder/` or other untracked tooling data. Never force-push or rewrite published history without explicit approval.
 - When behaviour changes: update INTENT (requirement status), PLAN (tick tasks, decision log), and ARCHITECTURE/DATA_MODEL if touched. Significant choices get an ADR in `docs/adr/`.
 - Do not delete user content or assets without being asked. Legacy files are removed only in the dedicated cleanup commit (see `docs/SPRINT-1-RUNBOOK.md` §6).
+
+## Accounts & team features (ADR-0009)
+- Auth: Supabase Auth (Google + email OTP) verified server-side in `requireRole`; owner password cookie is Jay break-glass only. Roles + permissions live in `src/lib/rbac.js` and are shared with `src/demo`; server-level redaction via `redactMenuForRole`/`redactOrderForRole`.
+- Postgres (`api/_lib/db.js`, schema in `supabase/schema.sql`): `profiles`, `shopping_items`, `notifications`, `book_entries`. Menu/orders/invoices stay in S3. New endpoints must fit within 12 Vercel functions (currently full): extend `api/me.js`, `api/merchant/menu.js` (PATCH sold-out) or `api/merchant/shopping.js` (GET includes `entries` for Books roles) instead of adding a file unless upgrading to Pro.
+- Client account: `GET/PATCH /api/me` (profile + favourites + `?orders=1` history/loyalty). Checkout/invoice attach `userId` from the verified token. ProfileView/CheckoutForm/useFavorites consume optional auth (`useAuthOptional`) so storefront tests still render without AuthProvider.
 
 ## Sprint 3 additions to know
 - Storefront menu is one continuous grid: never reintroduce per-category headings; the first card of each group carries `data-group-start` (scroll anchor) and the pill bar follows via `useScrollSpy`.

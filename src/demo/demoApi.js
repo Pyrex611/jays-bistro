@@ -12,6 +12,7 @@ import { renderOrderPaidAlert } from "../lib/alertTemplate.js";
 import { STATUSES } from "../lib/orderStatus.js";
 import { can, redactMenuForRole, shapeOrdersResponse } from "../lib/rbac.js";
 import { validateShoppingRequest, transitionShoppingItem } from "../lib/shopping.js";
+import { validateProfileUpdate, publicProfile, orderHistoryEntry, loyaltySpendFromOrders } from "../lib/account.js";
 
 /**
  * The DEMO backend. Mirrors the real API's shapes and error semantics (status + data.code/fields), so the UI has a
@@ -70,6 +71,19 @@ const requirePerm = (permission) => {
   return actor;
 };
 
+const profileFor = (actor) => {
+  const saved = demoStore.profiles.get(actor.id);
+  return publicProfile({
+    id: actor.id,
+    email: actor.email,
+    full_name: saved.fullName ?? actor.name,
+    phone: saved.phone ?? "",
+    address: saved.address ?? "",
+    favoriteIds: saved.favoriteIds ?? [],
+    role: actor.role,
+  });
+};
+
 async function sha256(text) {
   const bytes = new TextEncoder().encode(text);
   const digest = await globalThis.crypto.subtle.digest("SHA-256", bytes);
@@ -103,7 +117,7 @@ export const demoApi = {
     async me() {
       await sleep(latency() / 2);
       const actor = actorNow();
-      return { authenticated: Boolean(actor), user: actor, auth: { demo: true } };
+      return { authenticated: Boolean(actor), user: actor, profile: actor ? profileFor(actor) : null, auth: { demo: true } };
     },
     /** Demo role switch: sign in as one of the five demo accounts. */
     async demoSignIn(role) {
@@ -111,11 +125,33 @@ export const demoApi = {
       const actor = DEMO_USERS[role];
       if (!actor) throw httpError(400, "Unknown role.");
       session.set(role);
-      return { authenticated: true, user: actor };
+      return { authenticated: true, user: actor, profile: profileFor(actor) };
     },
     async signOut() {
       session.set(null);
       return { authenticated: false };
+    },
+  },
+
+  // ───────────── client account (in-browser demo) ─────────────
+  account: {
+    async update(patch) {
+      const actor = requireSession();
+      await sleep(latency() / 2);
+      const v = validateProfileUpdate(patch);
+      if (!v.ok) throw httpError(422, "Please check your details.", { fields: v.errors });
+      demoStore.profiles.save(actor.id, v.patch);
+      return { authenticated: true, user: actor, profile: profileFor(actor) };
+    },
+    async orders() {
+      const actor = requireSession();
+      await sleep(latency() / 2);
+      const mine = demoStore.orders
+        .list()
+        .filter((o) => o.userId === actor.id)
+        .sort((a, b) => new Date(b.payment.paidAt) - new Date(a.payment.paidAt));
+      const orders = mine.map(orderHistoryEntry);
+      return { authenticated: true, user: actor, profile: profileFor(actor), orders, spend: loyaltySpendFromOrders(orders) };
     },
   },
 
@@ -328,7 +364,7 @@ export const demoApi = {
     }
 
     const id = randomId();
-    const record = buildInvoiceRecord({ id, code: codeOf(id), lines: resolved.lines, fulfilment, channel: intent === "pay" ? "web" : "whatsapp", settings, zoneId, customer });
+    const record = buildInvoiceRecord({ id, code: codeOf(id), lines: resolved.lines, fulfilment, channel: intent === "pay" ? "web" : "whatsapp", settings, zoneId, customer, userId: actorNow()?.id ?? null });
     const invoiceUrl = `${origin()}/invoice/${id}`;
 
     if (intent === "invoice") {
@@ -364,6 +400,7 @@ export const demoApi = {
     if (preview.belowMinimum) throw httpError(400, `The minimum order is ₦${preview.minOrder.toLocaleString("en-NG")}.`, { code: "below_minimum" });
     const v = validateCustomer(customer, f);
     if (!v.ok) throw httpError(422, "Please check your details.", { fields: v.errors });
+    if (!record.userId) record.userId = actorNow()?.id ?? null;
     applyAttempt(record, { reference: `${id}-${record.attempts.length + 1}`, fulfilment: f, zoneId, settings, customer: v.customer });
     demoStore.invoices.save(record);
     return { authorizationUrl: `/pay/demo/${id}` };

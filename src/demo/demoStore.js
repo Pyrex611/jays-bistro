@@ -6,7 +6,7 @@ import { normalizeSettings } from "../lib/settings.js";
 /** Everything the demo backend persists, in the browser. Keys are namespaced `jb:demo:*`. */
 export const DEMO_PASSWORD = "jays-setup";
 
-const KEY = { menu: "jb:demo:menu", orders: "jb:demo:orders", invoices: "jb:demo:invoices", notify: "jb:demo:notify", alerts: "jb:demo:alerts", pw: "jb:demo:pw", shopping: "jb:demo:shopping", notifications: "jb:demo:notifications", books: "jb:demo:books" };
+const KEY = { menu: "jb:demo:menu", orders: "jb:demo:orders", invoices: "jb:demo:invoices", notify: "jb:demo:notify", alerts: "jb:demo:alerts", pw: "jb:demo:pw", shopping: "jb:demo:shopping", notifications: "jb:demo:notifications", books: "jb:demo:books", profiles: "jb:demo:profiles" };
 
 export const DEMO_SHOPPING_SEED = [
   { id: "shop_demo_1", name: "Cooking gas refill", quantity: 1, unit: "bottle", note: "Kitchen 15kg cylinder", priority: "urgent", status: "requested", requestedBy: "demo-staff", requestedByName: "Bala Musa", createdAt: "2026-12-29T07:10:00.000Z", updatedAt: "2026-12-29T07:10:00.000Z", unitPrice: null, totalPrice: null, expenseEntryId: null },
@@ -106,6 +106,19 @@ export const demoStore = {
     add(entry) {
       demoStorage.set(KEY.books, [...demoStore.bookEntries.list(), entry]);
       return entry;
+    },
+  },
+
+  profiles: {
+    get(userId) {
+      const all = demoStorage.get(KEY.profiles, {});
+      return all[userId] ?? {};
+    },
+    save(userId, patch) {
+      const all = demoStorage.get(KEY.profiles, {});
+      const next = { ...all, [userId]: { ...(all[userId] ?? {}), ...patch } };
+      demoStorage.set(KEY.profiles, next);
+      return next[userId];
     },
   },
 

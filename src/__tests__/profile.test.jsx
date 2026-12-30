@@ -4,7 +4,10 @@ import { MemoryRouter } from "react-router-dom";
 import ProfileView from "../components/storefront/ProfileView.jsx";
 import BottomNav from "../components/layout/BottomNav.jsx";
 import ProductCard from "../components/storefront/ProductCard.jsx";
-import { loadFavorites, saveFavorites } from "../lib/favorites.js";
+import { loadFavorites, saveFavorites, favoritesOnSignIn } from "../lib/favorites.js";
+import { AuthContext } from "../context/AuthContext.js";
+import CheckoutForm from "../components/cart/CheckoutForm.jsx";
+import { normalizeSettings } from "../lib/settings.js";
 
 const stubStorage = (initial = {}) => {
   const data = new Map(Object.entries(initial));
@@ -47,6 +50,59 @@ describe("ProfileView", () => {
     expect(html).toContain("Level 3 · Jug Club");
     expect(html).toContain("₦250,000 spent");
     expect(html).toContain("Next: Level 4 · Priority");
+  });
+
+  it("guests see a sign-in call to action linking to /login", () => {
+    stubStorage();
+    const html = renderToStaticMarkup(<ProfileView />);
+    expect(html).toContain("Save your account");
+    expect(html).toContain('href="/login"');
+    expect(html).toContain("Sign in or create an account");
+    expect(html).not.toContain("Order history");
+  });
+
+  it("signed-in customers see their account, synced details and order history section", () => {
+    stubStorage();
+    const authValue = {
+      user: { id: "u1", name: "Ada Obi", email: "ada@example.com", role: "client" },
+      profile: { id: "u1", email: "ada@example.com", fullName: "Ada Obi", phone: "2348061234567", address: "12 High Level", favoriteIds: [1], role: "client" },
+      updateProfile: async () => {}, signOut: async () => {}, refresh: async () => {}, can: () => true,
+    };
+    const html = renderToStaticMarkup(<AuthContext.Provider value={authValue}><ProfileView /></AuthContext.Provider>);
+    ["Signed in", "Ada Obi", "Sign out", "Order history", "Loading your orders…"].forEach((t) => expect(html).toContain(t));
+    expect(html).toContain('value="Ada Obi"');
+    expect(html).toContain('value="2348061234567"');
+    expect(html).toContain("12 High Level");
+    expect(html).not.toContain("Sign in or create an account");
+  });
+});
+
+describe("CheckoutForm account prefill", () => {
+  it("prefers synced account details over device storage when signed in", () => {
+    stubStorage({ "jb:customer:v1": JSON.stringify({ name: "Old Name", phone: "08000000000", email: "old@example.com", address: "Old Address" }) });
+    const authValue = {
+      user: { id: "u1", email: "ada@example.com", role: "client" },
+      profile: { fullName: "Ada Obi", phone: "2348061234567", address: "12 High Level", email: "ada@example.com", favoriteIds: [] },
+    };
+    const settings = normalizeSettings({});
+    const item = { id: 1, name: "Party Jollof Rice", price: 1500 };
+    const html = renderToStaticMarkup(
+      <AuthContext.Provider value={authValue}>
+        <CheckoutForm lines={[{ item, quantity: 1 }]} settings={settings} busy={null} error="" fieldErrors={{}} onBack={() => {}} onSubmit={() => {}} />
+      </AuthContext.Provider>,
+    );
+    expect(html).toContain('value="Ada Obi"');
+    expect(html).toContain('value="2348061234567"');
+    expect(html).toContain('value="ada@example.com"');
+    expect(html).not.toContain("Old Name");
+    expect(html).not.toContain("Old Address");
+  });
+});
+
+describe("favorites sync rule", () => {
+  it("chooses the server list when present and migrates device picks on first sign-in", () => {
+    expect(favoritesOnSignIn([1, 2], [3])).toEqual({ ids: [3], upload: false });
+    expect(favoritesOnSignIn([1, 2], [])).toEqual({ ids: [1, 2], upload: true });
   });
 });
 

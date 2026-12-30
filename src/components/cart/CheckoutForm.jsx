@@ -6,15 +6,28 @@ import { loadCustomer } from "../../lib/cartStorage.js";
 import { activeZones, computeTotals } from "../../lib/pricing.js";
 import { Field } from "../ui/FormField.jsx";
 import { inputClass } from "../ui/formStyles.js";
+import { useAuthOptional } from "../../context/AuthContext.js";
 
 const eta = (range) => (range?.[1] ? `${range[0]}–${range[1]} min` : "");
 
 /**
- * Step 2 of checkout: who + how. Single column, labels above fields, autofill hints, details remembered on this device,
- * the full price (delivery AND the online-payment fee) always visible, and the form is never cleared on error.
+ * Step 2 of checkout: who + how. Single column, labels above fields, autofill hints, details remembered on this device
+ * (synced account details take priority when signed in), the full price (delivery AND the online-payment fee) always
+ * visible, and the form is never cleared on error.
  */
 export default function CheckoutForm({ lines, settings, busy, error, fieldErrors, onBack, onSubmit }) {
-  const [customer, setCustomer] = useState(() => ({ ...loadCustomer(), note: "" }));
+  const auth = useAuthOptional();
+  const [customer, setCustomer] = useState(() => {
+    const saved = loadCustomer();
+    const profile = auth?.profile;
+    return {
+      name: profile?.fullName || saved.name,
+      phone: profile?.phone || saved.phone,
+      email: auth?.user?.email || profile?.email || saved.email,
+      address: profile?.address || saved.address,
+      note: "",
+    };
+  });
   const [fulfilment, setFulfilment] = useState("pickup");
   const [zoneId, setZoneId] = useState("");
   const [showNote, setShowNote] = useState(false);

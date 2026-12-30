@@ -93,6 +93,17 @@ export const api = {
     },
   },
 
+  account: {
+    async update(patch) {
+      const d = await demo();
+      return d ? d.account.update(patch) : request("/api/me", { method: "PATCH", body: patch, portal: true });
+    },
+    async orders() {
+      const d = await demo();
+      return d ? d.account.orders() : request("/api/me?orders=1", { portal: true });
+    },
+  },
+
   shopping: {
     async list() {
       const d = await demo();

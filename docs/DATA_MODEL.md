@@ -169,7 +169,7 @@ where a user may read their own row.
 
 | Table | Purpose | Key fields |
 |---|---|---|
-| `profiles` | One row per auth user; created as `client` by trigger | `id` (= `auth.users.id`), `email`, `full_name`, `role` (`client·staff·accountant·manager·jay`), `active`, `can_purchase` |
+| `profiles` | One row per auth user; created as `client` by trigger | `id` (= `auth.users.id`), `email`, `full_name`, `phone`, `address`, `favoriteIds` (jsonb int array), `role` (`client·staff·accountant·manager·jay`), `active`, `can_purchase` |
 | `shopping_items` | Team stock requests and their lifecycle | `status` (`requested→approved→ordered→purchased·cancelled`), `priority`, `requestedBy`, `approvedBy/At`, `orderedBy/At`, `purchasedBy/At`, `unitPrice`, `totalPrice`, `expenseAccount`, `expenseEntryId` |
 | `notifications` | In-app notifications per user, with email outcome | `userId`, `type` (`shopping.requested·status·missing_price`), `title`, `body`, `link`, `read`, `emailStatus` (`sent·skipped·failed·none`), `createdAt` |
 | `book_entries` | Append-only journal rows (`books/YYYY-MM` in the S3 design) | `month`, `kind` (`sale·expense·transfer·funding`), `date`, `description`, `qty`, `unitAmount`, `amount`, `account`, `toAccount`, `source` (`shopping·scan·manual`), `sourceId`, `status` (`draft·posted`), `createdBy` |
@@ -177,3 +177,7 @@ where a user may read their own row.
 
 Column names are quoted camelCase so PostgREST JSON matches the application rows. Access goes through
 `api/_lib/db.js` (Supabase REST driver in production, memory driver in tests).
+
+**S3 receipts (existing store):** each paid receipt (`receipts/YYYY/MM/<id>.json`) now carries `userId` — the
+verified Supabase account that placed/paid the order (`null` for guests). The client order-history endpoint lists
+receipts for the last 24 months and filters by that id; no receipt is moved out of S3.

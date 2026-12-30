@@ -268,7 +268,24 @@ export default function StorefrontPage({ scrollToMenu = false, view = "home" }) 
               onDecrement={cart.decrement}
             />
           )}
-          {view === "profile" && <ProfileView spend={loyaltySpend} />}
+          {view === "profile" && (
+            <ProfileView
+              spend={loyaltySpend}
+              onReorder={(items) => {
+                const valid = (items ?? [])
+                  .map((i) => ({ id: Number(i.id), quantity: Math.min(20, Math.max(1, Math.trunc(Number(i.quantity) || 1))) }))
+                  .filter((i) => byId[i.id] && byId[i.id].isAvailable !== false);
+                if (!valid.length) {
+                  navigate("/");
+                  return;
+                }
+                cart.applyActions(valid.map((i) => ({ action: "add", id: i.id, quantity: i.quantity })));
+                navigate("/");
+                setCartOpen(true);
+                track("reorder", { items: valid.length });
+              }}
+            />
+          )}
         </main>
 
         {view === "home" && <StorefrontFooter settings={settings} />}

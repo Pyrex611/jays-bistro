@@ -315,3 +315,36 @@ describe("demo roles, shopping list and books", () => {
     expect(priced.expense.amount).toBe(1800);
   });
 });
+
+describe("demo client account", () => {
+  it("syncs profile details and favourites for the signed-in role", async () => {
+    await demoApi.auth.demoSignIn("client");
+    const me = await demoApi.auth.me();
+    expect(me).toMatchObject({ authenticated: true, user: { id: "demo-client", role: "client" }, profile: { fullName: "Ada Obi", favoriteIds: [] } });
+
+    const updated = await demoApi.account.update({ fullName: "Ada O.", phone: "0806 123 4567", address: "12 High Level", favoriteIds: [1, 2, 2] });
+    expect(updated.profile).toMatchObject({ fullName: "Ada O.", phone: "2348061234567", address: "12 High Level", favoriteIds: [1, 2] });
+    await expect(demoApi.account.update({ fullName: "A" })).rejects.toMatchObject({ status: 422, data: { fields: { fullName: expect.any(String) } } });
+
+    await demoApi.auth.signOut();
+    await expect(demoApi.account.orders()).rejects.toMatchObject({ status: 401 });
+  });
+
+  it("links paid orders placed while signed in to history and loyalty, but not guest orders", async () => {
+    await demoApi.auth.demoSignIn("client");
+    const paid = await demoApi.checkout({ items: [{ id: 1, quantity: 1 }], fulfilment: "pickup", intent: "pay", customer: CUSTOMER });
+    await demoApi.mockPayment.complete(paid.invoiceId, "success");
+    const history = await demoApi.account.orders();
+    expect(history.orders).toHaveLength(1);
+    expect(history.orders[0]).toMatchObject({ id: paid.invoiceId, fulfilment: "pickup" });
+    expect(history.spend).toBe(history.orders[0].total);
+    expect(JSON.stringify(history.orders[0])).not.toContain(CUSTOMER.phone);
+
+    // guest order is not attached to any account
+    await demoApi.auth.signOut();
+    const guest = await demoApi.checkout({ items: [{ id: 1, quantity: 1 }], fulfilment: "pickup", intent: "pay", customer: CUSTOMER });
+    await demoApi.mockPayment.complete(guest.invoiceId, "success");
+    await demoApi.auth.demoSignIn("client");
+    expect((await demoApi.account.orders()).orders).toHaveLength(1);
+  });
+});

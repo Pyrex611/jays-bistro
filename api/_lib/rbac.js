@@ -74,3 +74,11 @@ export async function requireRole(req, res, permission) {
   }
   return actor;
 }
+
+/** Optional signed-in customer on public endpoints (checkout/pay): returns the profile id for a verified Supabase token, else null. */
+export async function optionalUserId(req) {
+  const header = String(req.headers?.authorization ?? "");
+  if (!header.startsWith("Bearer ")) return null;
+  const actor = await resolveActor(req).catch(() => null);
+  return actor?.via === "supabase" ? actor.id : null;
+}

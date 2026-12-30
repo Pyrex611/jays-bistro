@@ -3,6 +3,7 @@ import { requireStorage } from "../_lib/guard.js";
 import { loadMenuDoc } from "../_lib/menuStore.js";
 import { addAttempt, isExpired, isValidId, loadInvoice, saveInvoice, settle, validateCustomer } from "../_lib/invoices.js";
 import { initializeTransaction, paystackMode, verifyTransaction } from "../_lib/paystack.js";
+import { optionalUserId } from "../_lib/rbac.js";
 import { computeTotals } from "../../src/lib/pricing.js";
 import { getOpenStatus } from "../../src/lib/hours.js";
 
@@ -71,6 +72,10 @@ export default async function handler(req, res) {
   const v = validateCustomer(body.customer, fulfilment);
   if (!v.ok) return fail(res, 422, "Please check your details.", { fields: v.errors });
 
+  if (!record.userId) {
+    const uid = await optionalUserId(req);
+    if (uid) record.userId = uid;
+  }
   const { reference, amountKobo } = addAttempt(record, { fulfilment, zoneId, settings: doc.settings, customer: v.customer });
   try {
     const init = await initializeTransaction({

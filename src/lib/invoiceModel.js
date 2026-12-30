@@ -10,8 +10,8 @@ export const INVOICE_TTL_MS = 24 * 60 * 60 * 1000;
 export const zoneSnapshot = (zone) => (zone ? { id: zone.id, name: zone.name, fee: zone.fee, etaMins: zone.etaMins } : null);
 export const isExpired = (record, now = Date.now()) => record.status === "pending" && new Date(record.expiresAt).getTime() < now;
 
-/** @param {{ id:string, code:string, lines:Array<{item:object, quantity:number}>, fulfilment:string, channel:string, settings:object, zoneId?:string|null, customer?:object, now?:Date }} input */
-export function buildInvoiceRecord({ id, code, lines, fulfilment, channel, settings, zoneId = null, customer = {}, now = new Date() }) {
+/** @param {{ id:string, code:string, lines:Array<{item:object, quantity:number}>, fulfilment:string, channel:string, settings:object, zoneId?:string|null, customer?:object, userId?:string|null, now?:Date }} input */
+export function buildInvoiceRecord({ id, code, lines, fulfilment, channel, settings, zoneId = null, customer = {}, userId = null, now = new Date() }) {
   const items = lines.map(({ item, quantity }) => ({ id: item.id, name: item.name, unitPrice: item.price, quantity, lineTotal: item.price * quantity }));
   const totals = computeTotals(items, fulfilment, settings, { zoneId });
   return {
@@ -30,6 +30,7 @@ export function buildInvoiceRecord({ id, code, lines, fulfilment, channel, setti
     zone: zoneSnapshot(totals.zone),
     prepMins: settings.prepMins,
     customer,
+    userId: userId ?? null,
     attempts: [],
   };
 }
