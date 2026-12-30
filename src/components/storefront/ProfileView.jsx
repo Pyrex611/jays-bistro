@@ -106,9 +106,9 @@ export default function ProfileView({ spend = 0, onReorder }) {
   return (
     <div className="space-y-5 px-4 pb-[calc(9.5rem+env(safe-area-inset-bottom))] pt-4">
       <section>
-        <p className="text-xs font-bold uppercase tracking-[0.28em] text-sun-700">Your account</p>
-        <h1 className="font-display text-2xl font-extrabold text-leaf-800">Profile</h1>
-        <p className="mt-1 text-xs text-ink-500">
+        <p className="text-xs font-bold uppercase tracking-[0.28em] text-sun-300">Your account</p>
+        <h1 className="font-display text-2xl font-extrabold text-cream-50">Profile</h1>
+        <p className="mt-1 text-xs text-coffee-200">
           {signedIn ? "Your details, favourites, orders and points are synced to your account." : "Your details are remembered on this device and filled in automatically at checkout."}
         </p>
       </section>

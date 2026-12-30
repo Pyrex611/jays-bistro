@@ -45,7 +45,7 @@ export default function StorefrontFooter({ settings }) {
   ];
 
   return (
-    <footer aria-labelledby="footer-heading" className="border-t border-cream-300 bg-cream-200/70 px-4 pb-[calc(10rem+env(safe-area-inset-bottom))] pt-8">
+    <footer aria-labelledby="footer-heading" className="border-t border-coffee-700/70 bg-coffee-950/50 px-4 pb-[calc(10rem+env(safe-area-inset-bottom))] pt-8">
       <div className="surface-sage rounded-3xl p-5 text-leaf-950 shadow-card">
         <div className="flex items-center gap-3">
           <img src={assetUrl(SITE.logoPath)} alt="" width="40" height="40" className="h-10 w-10 rounded-full border border-white/40 bg-cream-50 object-cover" />
@@ -133,9 +133,9 @@ export default function StorefrontFooter({ settings }) {
         </div>
       </section>
 
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-500">
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-2 text-xs text-coffee-200">
         <p>© {new Date().getFullYear()} {SITE.name} · {SITE.address.locality}, {SITE.address.region}</p>
-        <Link to="/menu" className="font-bold text-leaf-700 underline underline-offset-2">Full menu</Link>
+        <Link to="/menu" className="font-bold text-sun-300 underline underline-offset-2">Full menu</Link>
       </div>
     </footer>
   );

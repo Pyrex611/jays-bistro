@@ -25,6 +25,11 @@ export default {
         cream: {
           50: "#FDFCF6", 100: "#FBF8EE", 200: "#F4EEDC", 300: "#E9E2CC", 400: "#D4CBAE",
         },
+        // Menu canvas: rich coffee brown so cream/sage/apricot cards and sun prices pop (see docs/DESIGN_SYSTEM.md).
+        coffee: {
+          50: "#FAF4EC", 100: "#F2E7D8", 200: "#E4D1B8", 300: "#CFB38E", 400: "#B38F63",
+          500: "#94704A", 600: "#755536", 700: "#5A3F28", 800: "#3F2C1C", 900: "#2A1C12", 950: "#1B110A",
+        },
         // Text neutrals with a faint green undertone so they sit well beside the brand green.
         ink: {
           50: "#F6F7F4", 100: "#ECEFEA", 200: "#D6DCD4", 300: "#B1BAB1", 400: "#85928A",

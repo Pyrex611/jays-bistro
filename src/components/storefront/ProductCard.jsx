@@ -48,10 +48,10 @@ export default function ProductCard({ item, icon, quantity, onOpen, onAdd, onDec
       </div>
 
       <div className="mt-2 px-0.5">
-        <h3 className="break-words text-[13px] font-bold leading-tight text-ink-900">
+        <h3 className="break-words text-[13px] font-bold leading-tight text-cream-50">
           <button type="button" onClick={() => onOpen(item.id)} className="text-left">{item.name}</button>
         </h3>
-        <p className="mt-0.5 text-xs font-semibold text-leaf-700">{formatPrice(item.price)}</p>
+        <p className="mt-0.5 text-xs font-semibold text-sun-300">{formatPrice(item.price)}</p>
       </div>
     </div>
   );

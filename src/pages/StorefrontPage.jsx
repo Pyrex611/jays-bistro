@@ -206,10 +206,10 @@ export default function StorefrontPage({ scrollToMenu = false, view = "home" }) 
         : {};
 
   return (
-    <div className="min-h-svh bg-cream-200">
+    <div className="min-h-svh bg-coffee-950">
       <SeoHead isMenu={isMenuPage} settings={settings} item={selectedProduct} items={activeItems} {...viewSeo} />
 
-      <div className="mx-auto min-h-svh max-w-md border-x border-cream-300 bg-cream-100 shadow-frame">
+      <div className="mx-auto min-h-svh max-w-md border-x border-coffee-800 bg-coffee-900 shadow-frame">
         <Header cartCount={cart.count} cartBump={cart.bump} onOpenCart={openCart} onOpenInfo={() => setInfoOpen(true)} />
 
         <main>

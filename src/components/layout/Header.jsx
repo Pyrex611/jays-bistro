@@ -4,7 +4,7 @@ import { SITE, assetUrl } from "../../config/site.js";
 
 export default function Header({ cartCount, cartBump, onOpenCart, onOpenInfo }) {
   return (
-    <header className="sticky top-0 z-40 border-b border-cream-300 bg-cream-50/90 pt-[env(safe-area-inset-top)] backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-coffee-700/70 bg-coffee-900/90 pt-[env(safe-area-inset-top)] backdrop-blur">
       <div className="flex h-14 w-full items-center justify-between gap-2 px-4">
         <div className="flex min-w-0 items-center gap-2.5">
           <img
@@ -12,15 +12,15 @@ export default function Header({ cartCount, cartBump, onOpenCart, onOpenInfo }) 
             alt={`${SITE.name} logo`}
             width="38"
             height="38"
-            className="h-[38px] w-[38px] flex-shrink-0 rounded-full border border-cream-300 bg-cream-100 object-cover"
+            className="h-[38px] w-[38px] flex-shrink-0 rounded-full border border-coffee-600 bg-cream-100 object-cover"
             onError={(e) => {
               e.currentTarget.onerror = null;
               e.currentTarget.src = "https://placehold.co/100x100/286334/FBF8EE?text=JB";
             }}
           />
           <div className="min-w-0 leading-tight">
-            <p className="truncate font-display text-base font-extrabold tracking-tight text-leaf-700">{SITE.name}</p>
-            <p className="truncate text-xs font-medium text-sun-700">Arabian Tea · {SITE.locationLabel}</p>
+            <p className="truncate font-display text-base font-extrabold tracking-tight text-cream-50">{SITE.name}</p>
+            <p className="truncate text-xs font-medium text-sun-300">Arabian Tea · {SITE.locationLabel}</p>
           </div>
         </div>
 

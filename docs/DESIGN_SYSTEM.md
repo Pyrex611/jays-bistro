@@ -21,8 +21,19 @@ Source: the Bonti HTML draft, re-skinned for Jay's. Tokens live in `tailwind.con
 | `cream-200` / `-300` | #F4EEDC / #E9E2CC | Page surround, borders |
 | `ink-900` … `ink-500` | #121C16 … #5C6B61 | Text (green-tinted neutrals). `ink-500` is the lightest allowed for body text (≥ 4.5:1 on cream) |
 | `#25D366` | WhatsApp green | Only the round WhatsApp buttons |
+| `coffee-900` / `coffee-950` | #2A1C12 / #1B110A | **Menu canvas.** Storefront app column / page surround (replaced cream-100/200 on the menu) |
+| `coffee-800` / `coffee-700` | #3F2C1C / #5A3F28 | Sticky header/category bar controls, inactive pills, search field |
+| `coffee-200` / `coffee-300` | #E4D1B8 / #CFB38E | Secondary copy / search placeholder on coffee |
+| `sun-300` | #F6B95E | Menu prices and accents on coffee (dish name uses `cream-50`) |
 
 Orange never carries white text (contrast); it carries `leaf-950`.
+
+### Menu canvas (adopted 2026-12-30)
+The storefront menu sits on a rich coffee-brown canvas (`coffee-900`, page surround `coffee-950`) while the product
+cards stay sage tiles, hero/sub-hero stay sage/apricot, and sheets/tray/modal stay cream. Header, sticky category bar,
+search, dish labels, favourites/profile page headings and footer surround use the coffee tokens with `cream-50` /
+`coffee-200` text and `sun-300` prices. Console, invoice/receipt, login and demo-payment pages keep their cream
+surfaces. Contrast pairs are enforced in `src/__tests__/palette.test.js`.
 
 ## Methodology: brand-aware soft pastel (adopted 2026-10-27; final values chosen 2026-10-31)
 

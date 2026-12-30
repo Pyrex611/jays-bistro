@@ -25,7 +25,7 @@ export default function HeroCarousel({ items, iconByCategory, onOpenProduct, qua
   return (
     <section className="relative pt-2.5" aria-roledescription="carousel" aria-label="Featured dishes">
       <div className="px-4">
-        <h1 className="text-xs font-bold uppercase tracking-[0.3em] text-sun-700">{SITE.greeting}</h1>
+        <h1 className="text-xs font-bold uppercase tracking-[0.3em] text-sun-300">{SITE.greeting}</h1>
       </div>
 
       <div className="px-4 py-1.5" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} onPointerDown={markInteraction}>
