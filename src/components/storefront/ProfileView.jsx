@@ -1,20 +1,20 @@
 import { useEffect, useRef, useState } from "react";
-import { Check, LogOut, ReceiptText, RotateCcw, Sparkles } from "lucide-react";
+import { Check, ChevronRight, LogOut, ReceiptText, Sparkles } from "lucide-react";
 import Button from "../ui/Button.jsx";
+import Sheet from "../ui/Sheet.jsx";
 import { Field } from "../ui/FormField.jsx";
 import { inputClass } from "../ui/formStyles.js";
 import { loadCustomer, saveCustomer } from "../../lib/cartStorage.js";
 import { TIERS, tierProgress } from "../../lib/tiers.js";
 import { formatPrice } from "../../lib/format.js";
-import { formatLagosDateTime } from "../../lib/receipt.js";
 import { useAuthOptional } from "../../context/AuthContext.js";
 import { api } from "../../services/api.js";
 
 /**
- * Profile: account (when signed in) with synced details, favourites, order history + reorder and server-side loyalty;
+ * Profile: account (when signed in) with synced details, transaction-history shortcut, level modal and server-side loyalty;
  * guests keep the device-local details and loyalty they had before. Guest checkout stays unchanged.
  */
-export default function ProfileView({ spend = 0, onReorder }) {
+export default function ProfileView({ spend = 0 }) {
   const auth = useAuthOptional();
   const signedIn = Boolean(auth?.user);
   const [form, setForm] = useState(() => {
@@ -32,6 +32,7 @@ export default function ProfileView({ spend = 0, onReorder }) {
   const [error, setError] = useState("");
   const [orders, setOrders] = useState(null);
   const [serverSpend, setServerSpend] = useState(null);
+  const [levelsOpen, setLevelsOpen] = useState(false);
   const appliedUser = useRef(null);
 
   // Merge synced account details into the form once the profile loads (or after signing in on this page).
@@ -140,15 +141,22 @@ export default function ProfileView({ spend = 0, onReorder }) {
       </section>
 
       <section aria-labelledby="tier-heading" className="surface-oat rounded-3xl p-5 text-leaf-950 shadow-card">
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-leaf-900">Member level</p>
-            <h2 id="tier-heading" className="mt-1 font-display text-2xl font-bold text-leaf-950">
-              Level {tier.level} · {tier.name}
-            </h2>
-          </div>
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-leaf-900">Member level</p>
           <span className="flex-shrink-0 rounded-full bg-oat-50/80 px-3 py-1 text-xs font-black tabular-nums text-leaf-800">{effectiveSpend === 0 ? "New member" : `${formatPrice(effectiveSpend)} spent`}</span>
         </div>
+        <button
+          type="button"
+          onClick={() => setLevelsOpen(true)}
+          aria-label="View all member levels"
+          aria-haspopup="dialog"
+          className="press mt-1 inline-flex min-h-11 w-full items-center justify-between gap-2 rounded-xl text-left"
+        >
+          <h2 id="tier-heading" className="font-display text-2xl font-bold text-leaf-950">
+            Level {tier.level} · {tier.name}
+          </h2>
+          <ChevronRight size={20} className="flex-shrink-0 text-leaf-800" aria-hidden="true" />
+        </button>
 
         {next ? (
           <div className="mt-4">
@@ -177,49 +185,20 @@ export default function ProfileView({ spend = 0, onReorder }) {
         </p>
       </section>
 
-      {signedIn && (
-        <section aria-labelledby="orders-heading" className="rounded-3xl border border-oat-300 bg-oat-50 p-4">
-          <h2 id="orders-heading" className="font-display text-lg font-bold text-leaf-800">Order history</h2>
-          <p className="mt-0.5 text-xs text-ink-500">Orders paid while signed in — open a receipt or add the same dishes to your tray.</p>
-          {orders === null ? (
-            <p role="status" className="mt-3 text-xs text-ink-500">Loading your orders…</p>
-          ) : orders.length === 0 ? (
-            <p className="mt-3 text-xs text-ink-500">No paid orders on this account yet.</p>
-          ) : (
-            <ul className="mt-3 space-y-2">
-              {orders.map((order) => {
-                const when = formatLagosDateTime(order.paidAt);
-                const count = order.items.reduce((n, it) => n + (Number(it.quantity) || 0), 0);
-                return (
-                  <li key={order.id} className="rounded-2xl border border-oat-300 bg-oat-100 p-3">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <p className="text-sm font-bold">
-                          {order.fulfilment === "delivery" ? order.zone?.name || "Delivery" : "Pickup"}{" "}
-                          <span className="font-mono text-xs font-semibold text-ink-500">{order.code}</span>
-                        </p>
-                        <p className="text-xs text-ink-500">{when.date} · {when.time} · {count} item{count === 1 ? "" : "s"}</p>
-                      </div>
-                      <p className="flex-shrink-0 text-sm font-extrabold tabular-nums text-leaf-700">{formatPrice(order.total)}</p>
-                    </div>
-                    <p className="mt-1 truncate text-xs text-ink-600">{order.items.map((it) => `${it.quantity}× ${it.name}`).join(", ")}</p>
-                    <div className="mt-2 flex flex-wrap gap-2">
-                      <a href={`/invoice/${order.id}`} className="inline-flex min-h-11 items-center gap-1 rounded-full bg-oat-50 px-3.5 text-xs font-bold text-leaf-700 ring-1 ring-oat-300">
-                        <ReceiptText size={13} aria-hidden="true" /> Receipt
-                      </a>
-                      {onReorder && (
-                        <button type="button" onClick={() => onReorder(order.items)} className="inline-flex min-h-11 items-center gap-1 rounded-full bg-leaf-700 px-3.5 text-xs font-bold text-white">
-                          <RotateCcw size={13} aria-hidden="true" /> Reorder
-                        </button>
-                      )}
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </section>
-      )}
+      <a href="/transactions" className="flex items-center justify-between gap-3 rounded-3xl border border-oat-300 bg-oat-50 p-4 transition hover:bg-oat-100">
+        <span className="flex min-w-0 items-center gap-3">
+          <span className="surface-ember flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-2xl text-ember-900">
+            <ReceiptText size={18} aria-hidden="true" />
+          </span>
+          <span className="min-w-0">
+            <span className="block font-display text-base font-bold text-leaf-800">Transaction history</span>
+            <span className="block text-xs text-ink-500">
+              {signedIn ? (orders === null ? "Loading receipts…" : orders.length ? `${orders.length} receipt${orders.length === 1 ? "" : "s"} · open one for its receipt` : "No receipts yet") : "Sign in to see your receipts"}
+            </span>
+          </span>
+        </span>
+        <ChevronRight size={18} className="flex-shrink-0 text-leaf-700" aria-hidden="true" />
+      </a>
 
       <form onSubmit={submit} className="space-y-3.5 rounded-3xl border border-oat-300 bg-oat-50 p-4" noValidate>
         <div>
@@ -251,37 +230,46 @@ export default function ProfileView({ spend = 0, onReorder }) {
         </div>
       </form>
 
-      <section aria-labelledby="ladder-heading" className="rounded-3xl border border-oat-300 bg-oat-50 p-4">
-        <h2 id="ladder-heading" className="font-display text-lg font-bold text-leaf-800">Levels &amp; perks</h2>
-        <p className="mt-0.5 text-xs text-ink-500">Levels rise with lifetime spend. {formatPrice(250_000)} spent is Level 3.</p>
-        <ol className="mt-3 space-y-2">
-          {TIERS.map((t) => {
-            const current = t.level === tier.level;
-            const reached = effectiveSpend >= t.threshold;
-            return (
-              <li
-                key={t.level}
-                className={`rounded-2xl border p-3 ${
-                  current ? "border-leaf-700 bg-oat-100" : reached ? "border-oat-300 bg-oat-100" : "border-oat-300/70 bg-oat-50"
-                }`}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <p className="text-sm font-extrabold text-leaf-900">Level {t.level} · {t.name}</p>
-                  <span className="flex-shrink-0 text-xs font-bold tabular-nums text-ink-600">{t.threshold === 0 ? "Free" : formatPrice(t.threshold)}</span>
-                </div>
-                <ul className="mt-1 space-y-0.5 text-xs text-ink-600">
-                  {t.perks.map((perk) => (
-                    <li key={perk} className="flex gap-1.5">
-                      <Sparkles size={12} className="mt-0.5 flex-shrink-0 text-ember-600" aria-hidden="true" />
-                      <span>{perk}</span>
-                    </li>
-                  ))}
-                </ul>
-              </li>
-            );
-          })}
-        </ol>
-      </section>
+      <Sheet open={levelsOpen} title="Levels & perks" onClose={() => setLevelsOpen(false)}>
+        <LevelsLadder spend={effectiveSpend} />
+      </Sheet>
+    </div>
+  );
+}
+
+/** Full 1–10 ladder; shown only in the levels modal from the profile card. */
+export function LevelsLadder({ spend = 0 }) {
+  const { tier } = tierProgress(spend);
+  return (
+    <div>
+      <p className="text-xs text-ink-500">Levels rise with lifetime spend. {formatPrice(250_000)} spent is Level 3.</p>
+      <ol className="mt-3 space-y-2">
+        {TIERS.map((t) => {
+          const current = t.level === tier.level;
+          const reached = spend >= t.threshold;
+          return (
+            <li
+              key={t.level}
+              className={`rounded-2xl border p-3 ${
+                current ? "border-leaf-700 bg-oat-100" : reached ? "border-oat-300 bg-oat-100" : "border-oat-300/70 bg-oat-50"
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-sm font-extrabold text-leaf-900">Level {t.level} · {t.name}</p>
+                <span className="flex-shrink-0 text-xs font-bold tabular-nums text-ink-600">{t.threshold === 0 ? "Free" : formatPrice(t.threshold)}</span>
+              </div>
+              <ul className="mt-1 space-y-0.5 text-xs text-ink-600">
+                {t.perks.map((perk) => (
+                  <li key={perk} className="flex gap-1.5">
+                    <Sparkles size={12} className="mt-0.5 flex-shrink-0 text-ember-600" aria-hidden="true" />
+                    <span>{perk}</span>
+                  </li>
+                ))}
+              </ul>
+            </li>
+          );
+        })}
+      </ol>
     </div>
   );
 }

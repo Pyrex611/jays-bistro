@@ -9,7 +9,7 @@ const TABS = [
 
 const activeKeyFor = (pathname) => {
   if (pathname.startsWith("/favorites")) return "favorites";
-  if (pathname.startsWith("/profile")) return "profile";
+  if (pathname.startsWith("/profile") || pathname.startsWith("/transactions")) return "profile";
   return "home";
 };
 

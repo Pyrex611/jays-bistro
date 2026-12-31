@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
-import ProfileView from "../components/storefront/ProfileView.jsx";
+import ProfileView, { LevelsLadder } from "../components/storefront/ProfileView.jsx";
+import TransactionsView from "../components/storefront/TransactionsView.jsx";
 import BottomNav from "../components/layout/BottomNav.jsx";
 import ProductCard from "../components/storefront/ProductCard.jsx";
 import { loadFavorites, saveFavorites, favoritesOnSignIn } from "../lib/favorites.js";
@@ -36,13 +37,19 @@ describe("ProfileView", () => {
     expect(html).toContain("12 High Level");
   });
 
-  it("shows the level ladder with the personal jug at Level 3", () => {
+  it("shows the current level with a levels button; the full ladder lives in its modal component", () => {
     const html = renderToStaticMarkup(<ProfileView />);
     expect(html).toContain("Level 1 · Regular");
-    expect(html).toContain("Personal jug");
-    expect(html).toContain("Level 10 · Black Card");
+    expect(html).toContain('aria-label="View all member levels"');
     expect(html).toContain("Save details");
     expect(html).toContain("paid orders");
+    expect(html).not.toContain("Level 10 · Black Card");
+    expect(html).not.toContain("Personal jug");
+
+    const ladder = renderToStaticMarkup(<LevelsLadder spend={0} />);
+    expect(ladder).toContain("Level 1 · Regular");
+    expect(ladder).toContain("Personal jug");
+    expect(ladder).toContain("Level 10 · Black Card");
   });
 
   it("reflects paid-order spend in the member level", () => {
@@ -61,7 +68,7 @@ describe("ProfileView", () => {
     expect(html).not.toContain("Order history");
   });
 
-  it("signed-in customers see their account, synced details and order history section", () => {
+  it("signed-in customers see their account, synced details and transaction-history entry", () => {
     stubStorage();
     const authValue = {
       user: { id: "u1", name: "Ada Obi", email: "ada@example.com", role: "client" },
@@ -69,11 +76,32 @@ describe("ProfileView", () => {
       updateProfile: async () => {}, signOut: async () => {}, refresh: async () => {}, can: () => true,
     };
     const html = renderToStaticMarkup(<AuthContext.Provider value={authValue}><ProfileView /></AuthContext.Provider>);
-    ["Signed in", "Ada Obi", "Sign out", "Order history", "Loading your orders…"].forEach((t) => expect(html).toContain(t));
+    ["Signed in", "Ada Obi", "Sign out", "Transaction history", "Loading receipts…"].forEach((t) => expect(html).toContain(t));
+    expect(html).toContain('href="/transactions"');
     expect(html).toContain('value="Ada Obi"');
     expect(html).toContain('value="2348061234567"');
     expect(html).toContain("12 High Level");
     expect(html).not.toContain("Sign in or create an account");
+  });
+
+  it("guests see the transaction-history entry that leads to the sign-in prompt", () => {
+    stubStorage();
+    const html = renderToStaticMarkup(<ProfileView />);
+    expect(html).toContain("Transaction history");
+    expect(html).toContain('href="/transactions"');
+    expect(html).toContain("Sign in to see your receipts");
+  });
+
+  it("transaction history prompts guests to sign in and shows a loading state for accounts", () => {
+    stubStorage();
+    const guest = renderToStaticMarkup(<TransactionsView />);
+    expect(guest).toContain("Sign in to see your receipts");
+    expect(guest).toContain('href="/login"');
+
+    const authValue = { user: { id: "u1", name: "Ada Obi", role: "client" }, profile: null };
+    const account = renderToStaticMarkup(<AuthContext.Provider value={authValue}><TransactionsView /></AuthContext.Provider>);
+    expect(account).toContain("Transaction history");
+    expect(account).toContain('aria-label="Loading transactions"');
   });
 });
 
@@ -129,6 +157,12 @@ describe("BottomNav", () => {
     expect(html).toMatch(/aria-label="Favourites"[^>]*aria-current="page"|aria-current="page"[^>]*aria-label="Favourites"/);
     expect(html).toContain('aria-label="Home"');
     expect(html).toContain('aria-label="Profile"');
+    const tx = renderToStaticMarkup(
+      <MemoryRouter initialEntries={["/transactions"]}>
+        <BottomNav />
+      </MemoryRouter>,
+    );
+    expect(tx).toMatch(/aria-label="Profile"[^>]*aria-current="page"|aria-current="page"[^>]*aria-label="Profile"/);
   });
 });
 

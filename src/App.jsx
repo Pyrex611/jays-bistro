@@ -33,6 +33,7 @@ export default function App() {
               <Route path="/item/:id" element={<StorefrontPage scrollToMenu />} />
               <Route path="/favorites" element={<StorefrontPage view="favorites" />} />
               <Route path="/profile" element={<StorefrontPage view="profile" />} />
+            <Route path="/transactions" element={<StorefrontPage view="transactions" />} />
               <Route path="/login" element={<LoginPage />} />
               <Route path="/auth/callback" element={<OAuthCallbackPage />} />
               <Route path="/invoice/:id" element={<InvoicePage />} />

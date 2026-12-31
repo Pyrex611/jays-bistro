@@ -13,6 +13,7 @@ import StorefrontFooter from "../components/storefront/StorefrontFooter.jsx";
 import ProductModal from "../components/storefront/ProductModal.jsx";
 import FavoritesView from "../components/storefront/FavoritesView.jsx";
 import ProfileView from "../components/storefront/ProfileView.jsx";
+import TransactionsView from "../components/storefront/TransactionsView.jsx";
 import CartBar from "../components/cart/CartBar.jsx";
 import CartDrawer from "../components/cart/CartDrawer.jsx";
 import { SITE } from "../config/site.js";
@@ -203,7 +204,22 @@ export default function StorefrontPage({ scrollToMenu = false, view = "home" }) 
       ? { title: "Favourites · Jay's Bistro", description: "Your saved dishes at Jay's Bistro.", path: "/favorites" }
       : view === "profile"
         ? { title: "Profile · Jay's Bistro", description: "Your details and loyalty level at Jay's Bistro.", path: "/profile" }
-        : {};
+        : view === "transactions"
+          ? { title: "Transaction history · Jay's Bistro", description: "Your paid receipts at Jay's Bistro.", path: "/transactions" }
+          : {};
+  const reorder = (items) => {
+    const valid = (items ?? [])
+      .map((i) => ({ id: Number(i.id), quantity: Math.min(20, Math.max(1, Math.trunc(Number(i.quantity) || 1))) }))
+      .filter((i) => byId[i.id] && byId[i.id].isAvailable !== false);
+    if (!valid.length) {
+      navigate("/");
+      return;
+    }
+    cart.applyActions(valid.map((i) => ({ action: "add", id: i.id, quantity: i.quantity })));
+    navigate("/");
+    setCartOpen(true);
+    track("reorder", { items: valid.length });
+  };
 
   return (
     <div className="min-h-svh bg-espresso-950 bg-[radial-gradient(110%_70%_at_50%_0%,rgba(148,112,74,0.22),transparent_60%)]">
@@ -268,24 +284,8 @@ export default function StorefrontPage({ scrollToMenu = false, view = "home" }) 
               onDecrement={cart.decrement}
             />
           )}
-          {view === "profile" && (
-            <ProfileView
-              spend={loyaltySpend}
-              onReorder={(items) => {
-                const valid = (items ?? [])
-                  .map((i) => ({ id: Number(i.id), quantity: Math.min(20, Math.max(1, Math.trunc(Number(i.quantity) || 1))) }))
-                  .filter((i) => byId[i.id] && byId[i.id].isAvailable !== false);
-                if (!valid.length) {
-                  navigate("/");
-                  return;
-                }
-                cart.applyActions(valid.map((i) => ({ action: "add", id: i.id, quantity: i.quantity })));
-                navigate("/");
-                setCartOpen(true);
-                track("reorder", { items: valid.length });
-              }}
-            />
-          )}
+          {view === "profile" && <ProfileView spend={loyaltySpend} />}
+          {view === "transactions" && <TransactionsView onReorder={reorder} />}
         </main>
 
         {view === "home" && <StorefrontFooter settings={settings} />}

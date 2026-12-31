@@ -105,7 +105,8 @@ describe("StorefrontPage (server render smoke test)", () => {
 
     const profile = render({ view: "profile" });
     expect(profile).toContain("Level 1 · Regular");
-    expect(profile).toContain("Personal jug");
+    expect(profile).toContain('aria-label="View all member levels"');
+    expect(profile).not.toContain("Personal jug");
     expect(profile).toContain("Your details");
     expect(profile).not.toContain('aria-roledescription="carousel"');
   });

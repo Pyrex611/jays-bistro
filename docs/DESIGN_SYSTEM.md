@@ -37,7 +37,7 @@ Every documented pair is tested ≥ 4.5:1 (graphics ≥ 3:1).
 |---|---|---|
 | `.surface-oat` | hero card, right sub-hero, overview hero, loyalty card | `oat-500 → oat-600` + white cloud + 1 px highlight |
 | `.surface-oat-tile` | product tiles, no-photo tiles, thumbnails | `oat-400 → oat-500` + cloud |
-| `.surface-ember` | left sub-hero, avatars, fee calculator | `ember-200 → ember-300` + cloud |
+| `.surface-ember` | both sub-hero cards, avatars, fee calculator, transaction icon | `ember-200 → ember-300` + cloud |
 
 Shadows are warm/espresso-tinted (`rgba(40,29,21,…)`), never green or pure black.
 
