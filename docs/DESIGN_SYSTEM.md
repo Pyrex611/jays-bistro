@@ -42,7 +42,7 @@ Every documented pair is tested ≥ 4.5:1 (graphics ≥ 3:1).
 Shadows are warm/espresso-tinted (`rgba(40,29,21,…)`), never green or pure black.
 
 ## 2. Layout & rhythm
-- **Storefront:** `max-w-md` app column centred on espresso; mobile full-width. Glass header (56 px) → status
+- **Storefront:** `max-w-md` app column centred on espresso; mobile full-width. Floating island header (56 px pill, 8 px top inset) → status
   banners (only when needed) → hero (`15.6svh`, 134–180 px) → sub-hero (`13svh`) → sticky category rail (56 px) →
   continuous 2-column grid → footer. Gutters `px-4`; grid gap 12×16 px.
 - **Console:** responsive shell — `< lg`: full-width content with hamburger; `≥ lg` (1024 px): fixed **256 px left
@@ -67,7 +67,7 @@ Self-hosted latin variable woff2 in `public/fonts/` (preloaded + precached; neve
   examples in placeholders (`e.g. Ada Obi`), short sentences; no repeated state labels (e.g. no “In stock” on every row).
 
 ## 4. Navigation
-- **Storefront:** floating dark island (Home · Favourites · Profile) with sliding active pill + orange chat orb;
+- **Storefront:** floating dark islands top and bottom — header pill (brand · countdown · info · tray) and bottom nav (Home · Favourites · Profile) with sliding active pill + orange chat orb;
   soft bottom scrim (`espresso-950 → transparent`) so menu text never bleeds behind it.
 - **Console:** collapsible left sidebar — hamburger opens slide-in drawer on phones/tablets; fixed dark leaf rail on
   desktop with brand, user card, icon+label nav (cream active pill) and Sign out. Focus trapped, Esc/backdrop closes,
@@ -124,6 +124,7 @@ desktop; no horizontal scroll; inputs 16 px.
 8. Motion 120–300 ms with reduced-motion fallback; no mount animation on repeated controls.
 
 ## 11. Change log
+- **2026-12-31:** Header restyled as a floating dynamic-island pill matching the bottom nav; sub-hero cards gained compact 44 px add-to-tray buttons; New Year pill opens a live central timer, celebration dismisses on any click.
 - **2026-12-31:** Espresso · Oat · Leaf · Ember palette rework (removed sage/apricot/cream/coffee/sun tokens); unified
   warm ink and shadows; 44 px minimum touch targets across storefront and console; lighter display weights and tighter
   eyebrow tracking; copy fixes (Favourites, owner sign-in, placeholders, member empty state, single stock label).

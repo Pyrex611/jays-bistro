@@ -240,7 +240,7 @@ export default function StorefrontPage({ scrollToMenu = false, view = "home" }) 
                 onAdd={addItem}
                 onDecrement={cart.decrement}
               />
-              <SubHero items={subhero} iconByCategory={iconByCategory} onOpenProduct={openProduct} />
+              <SubHero items={subhero} iconByCategory={iconByCategory} onOpenProduct={openProduct} quantities={cart.quantities} onAdd={addItem} />
 
               <section id="menu" aria-label={`${SITE.name} menu`} className="px-4 pb-6 pt-2">
                 <CategoryBar

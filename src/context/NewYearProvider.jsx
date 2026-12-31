@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { NewYearContext } from "./NewYearContext.js";
 import NewYearCelebration from "../components/celebration/NewYearCelebration.jsx";
-import { parseCountdownOverride, countdownState, previewState, FINAL_COUNTDOWN_MS, CELEBRATION_MS } from "../lib/newYear.js";
+import { parseCountdownOverride, countdownState, previewState, CELEBRATION_MS } from "../lib/newYear.js";
 
 const nextTickMs = (state) => {
   if (state.phase === "final") return 100;
+  if (state.phase === "timer") return 250;
   if (state.phase === "celebrate") return 1_000;
   if (state.phase === "done") return null;
   return state.msLeft <= 60_000 ? 250 : 30_000;
@@ -29,10 +30,10 @@ export default function NewYearProvider({ children }) {
 
   const state = useMemo(() => previewState(preview, countdownState({ override, startedAt, now }), now), [override, startedAt, now, preview]);
 
-  const startFinalPreview = useCallback(() => {
+  const openTimer = useCallback(() => {
     const at = Date.now();
     const base = countdownState({ override, startedAt, now: at });
-    setPreview({ kind: "final", year: base.year, startsAt: at, endsAt: at + FINAL_COUNTDOWN_MS });
+    setPreview({ kind: "timer", year: base.year, startedAt: at });
     setDismissedYear(null);
     setNow(at);
   }, [override, startedAt]);
@@ -55,10 +56,10 @@ export default function NewYearProvider({ children }) {
       ...state,
       dismissed: dismissedYear === state.year,
       dismissCelebration,
-      startFinalPreview,
+      openTimer,
       skipToCelebration,
     }),
-    [state, dismissedYear, dismissCelebration, startFinalPreview, skipToCelebration],
+    [state, dismissedYear, dismissCelebration, openTimer, skipToCelebration],
   );
 
   return (

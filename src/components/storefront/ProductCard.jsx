@@ -11,7 +11,7 @@ export default function ProductCard({ item, icon, quantity, onOpen, onAdd, onDec
   const controlQty = isSwallow(item.id) ? 0 : quantity;
   return (
     <div
-      className="flex scroll-mt-[calc(7.25rem+env(safe-area-inset-top))] flex-col"
+      className="flex scroll-mt-[calc(7.75rem+env(safe-area-inset-top))] flex-col"
       {...(groupStart ? { "data-group-start": item.category } : {})}
     >
       {/* Screen readers still get the category structure even though sighted users see a continuous menu. */}

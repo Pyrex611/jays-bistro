@@ -26,7 +26,7 @@ export default function CategoryBar({ groups, active, onSelect, searchOpen, quer
   }, [searchOpen]);
 
   return (
-    <div data-category-bar className="sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-30 -mx-4 bg-espresso-900/95 backdrop-blur">
+    <div data-category-bar className="sticky top-[calc(4rem+env(safe-area-inset-top))] z-30 -mx-4 bg-espresso-900/95 backdrop-blur">
       {/* overflow-hidden clips the off-screen search/pill layers so their translate never widens the page */}
       <div className="relative h-14 overflow-hidden">
         <nav

@@ -1,10 +1,9 @@
 import { useEffect, useRef } from "react";
-import { Sparkles } from "lucide-react";
 import { useNewYear } from "../../context/NewYearContext.js";
 import { SITE, assetUrl } from "../../config/site.js";
 import { useBodyScrollLock } from "../../hooks/useBodyScrollLock.js";
 import { useEscapeKey } from "../../hooks/useEscapeKey.js";
-import { countdownSeconds } from "../../lib/newYear.js";
+import { countdownSeconds, timerParts, formatCountdownLong } from "../../lib/newYear.js";
 
 const COLORS = ["#F1B36A", "#E4830E", "#FBF8EE", "#C3AC8E", "#8CC298", "#F4CFA4"];
 
@@ -81,16 +80,65 @@ function Fireworks() {
   return <canvas ref={ref} aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full" />;
 }
 
-/** Last-10-seconds central countdown → fireworks + Happy New Year message. */
+const GLOW_FINAL = "pointer-events-none absolute inset-0 bg-[radial-gradient(60%_50%_at_50%_45%,rgba(228,131,14,0.2),transparent_70%),radial-gradient(40%_40%_at_15%_85%,rgba(40,99,52,0.35),transparent_70%)]";
+const GLOW_CELEBRATE = "pointer-events-none absolute inset-0 bg-[radial-gradient(70%_60%_at_50%_40%,rgba(228,131,14,0.22),transparent_70%),radial-gradient(45%_45%_at_15%_90%,rgba(40,99,52,0.45),transparent_70%)]";
+
+function Brand({ size = "h-14 w-14" }) {
+  return (
+    <>
+      <img src={assetUrl(SITE.logoPath)} alt="" className={`${size} rounded-full border border-oat-100/20 bg-oat-100 object-cover`} />
+      <p className="mt-3 font-display text-sm font-extrabold uppercase tracking-[0.2em] text-oat-100">Jay&apos;s Bistro</p>
+    </>
+  );
+}
+
+/** Central live timer → last-10-seconds countdown → fireworks + Happy New Year message. */
 export default function NewYearCelebration() {
   const ny = useNewYear();
+  const timer = ny?.phase === "timer";
   const final = ny?.phase === "final";
   const celebrate = ny?.phase === "celebrate" && !ny.dismissed;
-  const visible = Boolean(final || celebrate);
+  const visible = Boolean(timer || final || celebrate);
+  const panelRef = useRef(null);
   useBodyScrollLock(visible);
-  useEscapeKey(celebrate, () => ny?.dismissCelebration?.());
+  useEscapeKey(celebrate || timer, () => ny?.dismissCelebration?.());
+  useEffect(() => {
+    if (celebrate) panelRef.current?.focus();
+  }, [celebrate]);
 
   if (!ny || !visible) return null;
+
+  if (timer) {
+    const { days, hours, minutes, seconds } = timerParts(ny.msLeft);
+    const cells = [[days, "Days"], [hours, "Hours"], [minutes, "Mins"], [seconds, "Secs"]];
+    return (
+      <div
+        className="fixed inset-0 z-[100] flex items-center justify-center overflow-hidden bg-espresso-950/95 px-6 text-center text-oat-50 backdrop-blur-md"
+        role="timer"
+        aria-label={`${formatCountdownLong(ny.msLeft)} to New Year ${ny.year}`}
+        data-newyear-phase="timer"
+      >
+        <div aria-hidden="true" className={GLOW_FINAL} />
+        <div className="relative flex flex-col items-center">
+          <Brand />
+          <p className="mt-1 text-xs font-bold uppercase tracking-[0.2em] text-ember-400">New Year {ny.year}</p>
+          <button
+            type="button"
+            onClick={() => ny.skipToCelebration?.()}
+            aria-label="Show the Happy New Year celebration"
+            className="mt-6 grid grid-cols-4 gap-2 rounded-3xl px-1 focus-visible:outline-offset-8"
+          >
+            {cells.map(([value, label]) => (
+              <span key={label} className="flex flex-col items-center rounded-2xl bg-white/5 px-2.5 py-3 ring-1 ring-white/10 sm:px-4">
+                <span className="font-display text-4xl font-extrabold leading-none tabular-nums text-oat-50 sm:text-6xl">{String(value).padStart(2, "0")}</span>
+                <span className="mt-1.5 text-[11px] font-bold uppercase tracking-widest text-espresso-300">{label}</span>
+              </span>
+            ))}
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   if (final) {
     const seconds = countdownSeconds(ny.msLeft);
@@ -102,15 +150,14 @@ export default function NewYearCelebration() {
         aria-label={`${seconds} seconds to New Year ${ny.year}`}
         data-newyear-phase="final"
       >
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_50%_at_50%_45%,rgba(228,131,14,0.2),transparent_70%),radial-gradient(40%_40%_at_15%_85%,rgba(40,99,52,0.35),transparent_70%)]" />
+        <div aria-hidden="true" className={GLOW_FINAL} />
         <div className="relative flex flex-col items-center">
-          <img src={assetUrl(SITE.logoPath)} alt="" className="h-14 w-14 rounded-full border border-oat-100/20 bg-oat-100 object-cover" />
-          <p className="mt-5 text-sm font-bold uppercase tracking-[0.2em] text-ember-400">New Year {ny.year}</p>
+          <Brand />
+          <p className="mt-1 text-sm font-bold uppercase tracking-[0.2em] text-ember-400">New Year {ny.year}</p>
           <button
             type="button"
             onClick={() => ny.skipToCelebration?.()}
             aria-label="Skip to the Happy New Year celebration"
-            title="Tap to preview the celebration"
             className="mt-1 rounded-3xl px-3 focus-visible:outline-offset-8"
           >
             <span key={seconds} className="block animate-countdown-pop font-display text-[9rem] font-extrabold leading-none tabular-nums text-oat-50 sm:text-[12rem]">
@@ -118,17 +165,30 @@ export default function NewYearCelebration() {
             </span>
           </button>
           <p className="mt-4 max-w-xs text-sm text-espresso-200">Get ready — something fresh is about to begin.</p>
-          {(ny.isPreview || ny.testOverride) && (
-            <p className="mt-2 text-xs text-espresso-300">Tap the number to preview the celebration.</p>
-          )}
         </div>
       </div>
     );
   }
 
+  const dismiss = () => ny.dismissCelebration?.();
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-hidden bg-espresso-950 px-6 text-center text-oat-50" role="dialog" aria-modal="true" aria-label={`Happy New Year ${ny.year}`} data-newyear-phase="celebrate">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_60%_at_50%_40%,rgba(228,131,14,0.22),transparent_70%),radial-gradient(45%_45%_at_15%_90%,rgba(40,99,52,0.45),transparent_70%)]" />
+    <div
+      ref={panelRef}
+      tabIndex={-1}
+      onClick={dismiss}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          dismiss();
+        }
+      }}
+      className="fixed inset-0 z-[100] flex cursor-pointer select-none items-center justify-center overflow-hidden bg-espresso-950 px-6 text-center text-oat-50 focus:outline-none"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Happy New Year ${ny.year}. Click anywhere to continue.`}
+      data-newyear-phase="celebrate"
+    >
+      <div aria-hidden="true" className={GLOW_CELEBRATE} />
       <Fireworks />
       <div className="relative flex animate-celebrate-in flex-col items-center">
         <img src={assetUrl(SITE.logoPath)} alt="" className="h-16 w-16 rounded-full border border-oat-100/25 bg-oat-100 object-cover" />
@@ -137,9 +197,6 @@ export default function NewYearCelebration() {
         <p className="mt-4 max-w-sm text-sm leading-relaxed text-espresso-200">
           Warm tea, fresh food and good company — from everyone at Jay&apos;s Bistro, Makurdi. We open at 8 AM.
         </p>
-        <button type="button" onClick={() => ny.dismissCelebration?.()} autoFocus className="press mt-7 inline-flex min-h-12 items-center gap-2 rounded-full bg-ember-500 px-6 text-sm font-bold text-leaf-950 shadow-fab">
-          <Sparkles size={16} aria-hidden="true" /> Back to the menu
-        </button>
       </div>
     </div>
   );

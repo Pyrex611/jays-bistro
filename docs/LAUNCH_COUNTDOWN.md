@@ -2,21 +2,23 @@
 
 A New Year countdown is built into the storefront (and all routes):
 
-- **Header pill** (before the info/tray icons): `New Year 12d 4h` (compact `NY 12d 4h` on narrow phones). It appears only
-  in the last 45 days before New Year (or whenever a test override is present), ticking in **Africa/Lagos** time
-  (UTC+1, no DST). The accessible label/tooltip says e.g. “New Year 2027 in 12 days 4 hours”.
-- **Final 10 seconds**: the pill hands off to a centred full-screen overlay showing **10 → 1** with a pop animation.
-- **Midnight**: the overlay turns into a **Happy New Year!** celebration with canvas fireworks, the new year, a short
-  brand message and a **Back to the menu** button (Esc also closes it). It auto-clears after 45 seconds; scroll is
-  locked while open. Reduced-motion users get the same message without fireworks.
+- **Header pill** (before the info/tray icons): `NY 12d 4h`. It appears only in the last 45 days before New Year (or
+  whenever a test override is present), ticking in **Africa/Lagos** time (UTC+1, no DST). The accessible label says
+  e.g. “New Year 2027 in 12 days 4 hours. Open the countdown timer.”
+- **Central live timer**: clicking the pill opens a full-screen timer showing the **current** count as
+  days / hours / mins / secs cells, with the logo and “JAY'S BISTRO” beneath it. It keeps ticking live; Esc closes it.
+- **Final 10 seconds**: the countdown hands off to a centred full-screen overlay showing **10 → 1** with a pop
+  animation, the logo and “JAY'S BISTRO”.
+- **Midnight**: the overlay turns into a **Happy New Year!** celebration with canvas fireworks, the new year and a
+  short brand message. **Click anywhere** (or press Esc / Enter / Space) to continue — there is no button or text
+  prompt. It auto-clears after 45 seconds; scroll is locked while open. Reduced-motion users get the same message
+  without fireworks.
 
 ## Interactive preview
 
-- **Click the New Year pill in the header** → opens the central final countdown (10 → 1) immediately, then flows into the
-  fireworks celebration.
-- **Click the big countdown number** in the final view → jumps straight to the celebration (works in the real final 10s
-  and in the preview). A small “Tap the number to preview the celebration” hint shows during previews/test overrides.
-- **Click “Back to the menu”** or press Esc to dismiss the celebration.
+- **Click the New Year pill in the header** → opens the central **live timer** (the current count, not the final 10s).
+- **Click the timer cells** (or the big number in the real final 10s) → jumps straight to the celebration.
+- **Click anywhere on the celebration** or press Esc to dismiss it and return to the menu.
 
 ## Testing the transition and celebration via URL
 

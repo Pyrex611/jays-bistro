@@ -65,7 +65,7 @@ describe("StorefrontPage (server render smoke test)", () => {
   });
 
   it("renders the FULL catalogue as one continuous grid without repeating category headings", () => {
-    expect(html.match(/aria-label="Add [^"]+ to tray"/g)).toHaveLength(65); // 64 grid cards + the hero
+    expect(html.match(/aria-label="Add [^"]+ to tray"/g)).toHaveLength(67); // 64 grid cards + hero + 2 sub-hero cards
     expect(html.match(/data-group-start="/g)).toHaveLength(6);
     expect(html.match(/<h2 class="sr-only">/g)).toHaveLength(6); // structure for screen readers only
     expect(html).not.toMatch(/class="[^"]*font-display[^"]*">\s*(Meals|Protein)/);

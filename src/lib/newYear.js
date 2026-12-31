@@ -65,10 +65,8 @@ export function countdownState({ override = null, startedAt = Date.now(), now = 
  */
 export function previewState(preview, realState, now = Date.now()) {
   if (!preview) return realState;
-  if (preview.kind === "final") {
-    const msLeft = preview.endsAt - now;
-    if (msLeft > 0) return { phase: "final", msLeft, year: preview.year, targetMs: preview.endsAt, active: true, testOverride: true, isPreview: true };
-    if (now < preview.endsAt + CELEBRATION_MS) return { phase: "celebrate", msLeft: 0, year: preview.year, targetMs: preview.endsAt, active: true, testOverride: true, isPreview: true };
+  if (preview.kind === "timer") {
+    if (realState.phase === "countdown") return { ...realState, phase: "timer", active: true, testOverride: true, isPreview: true };
     return { ...realState, isPreview: false };
   }
   if (preview.kind === "celebrate") {
@@ -101,6 +99,9 @@ export function formatCountdownLong(msLeft = 0) {
   if (!days && !hours) out.push(`${seconds} second${seconds === 1 ? "" : "s"}`);
   return out.join(" ");
 }
+
+/** Days/hours/minutes/seconds for the live central timer. */
+export const timerParts = (msLeft = 0) => parts(msLeft);
 
 /** Whole seconds shown on the central overlay (10 → 1). */
 export const countdownSeconds = (msLeft) => Math.max(0, Math.min(10, Math.ceil(msLeft / 1000)));

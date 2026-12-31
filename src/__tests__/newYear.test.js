@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   newYearTargetMs, newYearTimeline, countdownState, parseCountdownOverride, previewState,
-  formatCountdown, formatCountdownLong, countdownSeconds, FINAL_COUNTDOWN_MS, CELEBRATION_MS,
+  formatCountdown, formatCountdownLong, countdownSeconds, timerParts, CELEBRATION_MS,
 } from "../lib/newYear.js";
 
 describe("New Year timeline in Lagos time", () => {
@@ -28,6 +28,7 @@ describe("New Year timeline in Lagos time", () => {
     expect(formatCountdown(9_000)).toBe("00:09");
     expect(formatCountdownLong(3 * 86_400_000 + 4 * 3_600_000 + 20_000)).toBe("3 days 4 hours");
     expect(formatCountdownLong(9_000)).toBe("9 seconds");
+    expect(timerParts(3 * 86_400_000 + 4 * 3_600_000 + 5 * 60_000 + 9_000)).toEqual({ days: 3, hours: 4, minutes: 5, seconds: 9 });
   });
 });
 
@@ -49,17 +50,16 @@ describe("countdown test hooks (?ny=)", () => {
     expect(countdownState({ override, startedAt, now: startedAt + 70_000 })).toMatchObject({ phase: "done", active: false });
   });
 
-  it("manual preview: clicking the pill runs a 10s final countdown, then celebration, then real state", () => {
+  it("manual preview: pill opens the live timer, tapping it celebrates, then real state returns", () => {
     const t0 = Date.parse("2026-12-31T20:00:00Z");
     const real = { phase: "countdown", msLeft: 3 * 3600 * 1000, year: 2027, targetMs: t0 + 3 * 3600 * 1000, active: true };
-    const preview = { kind: "final", year: 2027, startsAt: t0, endsAt: t0 + FINAL_COUNTDOWN_MS };
-    expect(previewState(preview, real, t0 + 1000)).toMatchObject({ phase: "final", msLeft: 9000, year: 2027, isPreview: true });
-    expect(countdownSeconds(previewState(preview, real, t0 + 1000).msLeft)).toBe(9);
-    expect(previewState(preview, real, t0 + FINAL_COUNTDOWN_MS + 500)).toMatchObject({ phase: "celebrate", year: 2027, isPreview: true });
-    const after = previewState(preview, real, t0 + FINAL_COUNTDOWN_MS + CELEBRATION_MS + 1);
-    expect(after).toMatchObject({ phase: "countdown", isPreview: false });
+    const preview = { kind: "timer", year: 2027, startedAt: t0 };
+    expect(previewState(preview, real, t0 + 1000)).toMatchObject({ phase: "timer", msLeft: real.msLeft, year: 2027, isPreview: true });
+    // once the real countdown reaches its final seconds, the timer preview yields to it
+    const realFinal = { ...real, phase: "final", msLeft: 5000 };
+    expect(previewState(preview, realFinal, t0 + 2000)).toMatchObject({ phase: "final", isPreview: false });
 
-    const jumped = { kind: "celebrate", year: 2027, startsAt: t0 + 2000, endsAt: t0 + 2000 + CELEBRATION_MS };
+    const jumped = { kind: "celebrate", year: 2027, startedAt: t0 + 2000, endsAt: t0 + 2000 + CELEBRATION_MS };
     expect(previewState(jumped, real, t0 + 3000)).toMatchObject({ phase: "celebrate", isPreview: true });
     expect(previewState(jumped, real, t0 + 2000 + CELEBRATION_MS + 1)).toMatchObject({ phase: "countdown", isPreview: false });
   });

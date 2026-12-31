@@ -5,9 +5,9 @@ import NewYearCountdown from "./NewYearCountdown.jsx";
 
 export default function Header({ cartCount, cartBump, onOpenCart, onOpenInfo }) {
   return (
-    <header className="sticky top-0 z-40 border-b border-espresso-700/70 bg-espresso-900/90 pt-[env(safe-area-inset-top)] backdrop-blur">
-      <div className="flex h-14 w-full items-center justify-between gap-2 px-4">
-        <div className="flex min-w-0 items-center gap-2.5">
+    <header className="sticky top-0 z-40 bg-gradient-to-b from-espresso-950/95 via-espresso-950/70 to-transparent px-2 pt-[calc(0.5rem+env(safe-area-inset-top))]">
+      <div className="flex h-14 w-full items-center justify-between gap-2 rounded-full bg-espresso-900/95 px-2 shadow-fab ring-1 ring-white/10 backdrop-blur-xl">
+        <div className="flex min-w-0 items-center gap-2">
           <img
             src={assetUrl(SITE.logoPath)}
             alt={`${SITE.name} logo`}
@@ -20,12 +20,12 @@ export default function Header({ cartCount, cartBump, onOpenCart, onOpenInfo }) 
             }}
           />
           <div className="min-w-0 leading-tight">
-            <p className="truncate font-display text-base font-bold tracking-tight text-oat-50">{SITE.name}</p>
+            <p className="truncate font-display text-[15px] font-bold tracking-tight text-oat-50 min-[430px]:text-base">{SITE.name}</p>
             <p className="hidden truncate text-xs font-medium text-ember-400 min-[430px]:block">Arabian Tea · {SITE.locationLabel}</p>
           </div>
         </div>
 
-        <div className="flex flex-shrink-0 items-center gap-2">
+        <div className="flex flex-shrink-0 items-center gap-1.5">
           <NewYearCountdown />
           <span className="hidden min-[360px]:contents">
             <IconButton variant="surface" onClick={onOpenInfo} aria-label="Opening hours, delivery and contact">
