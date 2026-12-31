@@ -1,3 +1,8 @@
+> **Supabase Storage S3 is the recommended default** (same vendor as Auth/Postgres; zero extra accounts).
+> See [SETUP.md §1 Storage](SETUP.md#1-storage--supabase-storage-s3-recommended). This AWS guide remains fully supported
+> — use the same `S3_*` env names, leave `S3_ENDPOINT` empty and set `S3_PUBLIC_BUCKET` only if you split public images
+> into a second bucket (otherwise it defaults to `S3_BUCKET`).
+
 # AWS S3 setup (once, ~15 minutes)
 
 You need: an AWS account. Cost at this scale: well under $1/month.
@@ -53,7 +58,9 @@ Vercel → project → **Settings → Environment Variables** (Production **and*
 
 | Name | Value |
 |---|---|
-| `S3_BUCKET` | `jays-bistro-data` |
+| `S3_BUCKET` | `jays-bistro-data` (private data bucket) |
+| `S3_PUBLIC_BUCKET` | optional; empty = same bucket (public `images/*` policy) |
+| `S3_ENDPOINT` | leave empty for AWS |
 | `S3_REGION` | `eu-west-1` |
 | `S3_ACCESS_KEY_ID` | from step 4 |
 | `S3_SECRET_ACCESS_KEY` | from step 4 |

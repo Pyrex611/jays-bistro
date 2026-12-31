@@ -65,6 +65,16 @@ function Console({ user, can, mustChangePassword, demo, capabilities, onSignedOu
     api.merchant.getMenu().then((doc) => { setSaved(doc); setDraft(doc); }).catch((e) => setLoadError(guard(e).message));
   }, [guard]);
 
+  const reloadMenu = useCallback(async () => {
+    try {
+      const doc = await api.merchant.getMenu();
+      setSaved(doc);
+      setDraft(doc);
+    } catch (e) {
+      guard(e);
+    }
+  }, [guard]);
+
   useEffect(() => {
     if (!notice) return undefined;
     const t = setTimeout(() => setNotice(""), 4000);
@@ -197,7 +207,7 @@ function Console({ user, can, mustChangePassword, demo, capabilities, onSignedOu
           {tab === "orders" && <OrdersPanel canTrack={can("orders.updateStatus") && canTrack} showMoney={can("orders.viewMoney")} />}
           {tab === "shopping" && <ShoppingPanel user={user} can={can} />}
           {tab === "books" && <BooksPanel can={can} />}
-          {tab === "settings" && <SettingsPanel draft={draft} setDraft={setDraft} capabilities={capabilities} demo={demo} section={section} forcePasswordChange={mustChangePassword} onPasswordChanged={onPasswordChanged} onLogout={onSignedOut} can={can} />}
+          {tab === "settings" && <SettingsPanel draft={draft} setDraft={setDraft} capabilities={capabilities} demo={demo} section={section} forcePasswordChange={mustChangePassword} onPasswordChanged={onPasswordChanged} onLogout={onSignedOut} onMenuRestored={reloadMenu} can={can} />}
         </main>
       </div>
 

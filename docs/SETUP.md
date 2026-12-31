@@ -1,141 +1,159 @@
-# Setup guide — Supabase, Google OAuth, Brevo, Paystack (OPay), storage & Vercel
+# Setup guide — Supabase, Google OAuth, storage, Brevo, Paystack (OPay) & Vercel
 
-Everything needed to take Jay's Bistro from demo mode to fully connected. Do the steps in order; each one is
-independent except the Google OAuth step, which needs the Supabase project from step 2.
+Everything needed to take Jay's Bistro from demo mode to fully connected. Do the steps in order; only the Google
+OAuth step depends on the Supabase project.
 
-Environment variables live in `.env.local` locally (copy `.env.example`) and in **Vercel → Project → Settings →
-Environment Variables** for Preview + Production. Never commit `.env*` files.
+Env vars live in `.env.local` locally (copy `.env.example`) and in **Vercel → Project → Settings → Environment
+Variables** (Production + Preview). Never commit `.env*`. `VITE_*` values are public; everything else is server-only.
 
 ---
 
-## 1. Paystack (card, bank transfer, USSD, Pay with OPay)
+## 0. Key map — exact env name, where it comes from, where it lives
 
-1. Create or open your **Paystack** account (Nigeria). Complete business/account activation before taking live money.
-2. **API keys:** Paystack Dashboard → Settings → API Keys & Webhooks.
-   - Local/staging: copy the **Test Secret Key** (`sk_test_…`) into `PAYSTACK_SECRET_KEY`.
-   - Production: copy the **Live Secret Key** (`sk_live_…`) once approved.
-   - Never expose it in a `VITE_` variable; it is read only by `/api`.
-3. **Webhook:** same page → Webhook URL:
-   `https://jays-bistro.vercel.app/api/paystack/webhook`
-   (use your preview/deployment URL while testing). The handler verifies every event with Paystack's Verify API,
-   so a forged payload cannot settle an order. It is what confirms payments if the customer closes the tab.
-4. **Enable Pay with OPay:** Paystack Dashboard → **Settings → Preferences → Bank checkbox → Save**. Paystack's
-   “Pay with OPay” is delivered inside the **Bank** channel of Paystack Checkout — there is no separate OPay API key
-   or channel parameter. With Bank enabled, customers can choose *OPay Digital Services Limited (OPay)* under Bank:
-   Paystack redirects them to the OPay app (or OPay web) with the amount and merchant details prefilled, they
-   authenticate with an OPay verification code, and Paystack returns them to the receipt.
-5. **What the app does:** the round **OPay** button in the tray (between WhatsApp and Checkout) opens the checkout
-   details step labelled *Pay with OPay*; on submit `/api/checkout` initializes a Paystack transaction with
-   `channels: ["bank"]` and `metadata.method: "opay"`. Paystack's checkout shows the Bank/OPay option, then redirects to
-   OPay. Settlement and verification use the existing `verifyTransaction` + webhook flow — the receipt may show the
-   channel as **Bank**.
-6. **Test it:** with `sk_test_…`, run a test payment from the tray (Checkout and OPay) using Paystack test cards/bank
-   details. Receipts are stamped **TEST** and excluded from sales KPIs. In demo mode (no key), the built-in demo
-   payment page stands in for Paystack.
-7. **Optional — bank transfers:** the default checkout already offers card, bank transfer and USSD. If you want to
-   restrict channels later, pass `channels` in `api/_lib/paystack.js` (see Paystack docs).
+| Env name (exact) | Where to get it | Visibility | Used by |
+|---|---|---|---|
+| `S3_ENDPOINT` | Supabase Dashboard → **Storage → S3 Configuration** → Endpoint (`https://<ref>.storage.supabase.co/storage/v1/s3`). Leave empty for AWS S3. | server-only | `api/_lib/storage.js` |
+| `S3_REGION` | Same Supabase S3 Configuration page (project region, e.g. `eu-west-1`). AWS: bucket region. | server-only | storage |
+| `S3_ACCESS_KEY_ID` | Same page → **New access key** → Access Key ID | server-only | storage |
+| `S3_SECRET_ACCESS_KEY` | Shown once when creating that access key | server-only | storage |
+| `S3_BUCKET` | Your **private** bucket name (e.g. `jays-bistro-data`), created in Supabase → Storage → New bucket | server-only | private data (`data/menu.json`, `config/`, `invoices/`, `receipts/`) |
+| `S3_PUBLIC_BUCKET` | Your **public** bucket name (e.g. `jays-bistro-images`), Public bucket toggled ON | server-only | uploaded dish photos (`images/*`) |
+| `S3_PUBLIC_BASE_URL` | Optional custom/CDN base; auto-derived for Supabase and AWS | server-only | image URLs |
+| `S3_FORCE_PATH_STYLE` | Optional; auto-on when `S3_ENDPOINT` is set | server-only | S3 client |
+| `VITE_SUPABASE_URL` | Supabase → **Project Settings → API** → Project URL | public | browser auth + `/api` PostgREST |
+| `VITE_SUPABASE_ANON_KEY` | Same page → **anon public** key (Legacy API keys tab if new keys are shown) | public | browser auth (PKCE) + token verification |
+| `SUPABASE_SERVICE_ROLE_KEY` | Same page → **service_role** secret key | **server-only** | `/api/me`, shopping, notifications, books, RBAC |
+| `PAYSTACK_SECRET_KEY` | Paystack → **Settings → API Keys & Webhooks** → Test/Live Secret Key | **server-only** | checkout, verify, webhook |
+| `BREVO_API_KEY` | Brevo → Transactional → **SMTP & API → API keys** | **server-only** | manager shopping emails |
+| `BREVO_FROM_EMAIL` | Brevo → Senders & Domains → verified sender address | server | email sender |
+| `BREVO_FROM_NAME` | Optional sender display name | server | email sender |
+| `SESSION_SECRET` | Generate locally (32+ random chars) | **server-only** | owner break-glass cookie |
+| `MERCHANT_BOOTSTRAP_PASSWORD` | You choose (optional) | **server-only** | starter password for `/merchant` owner login |
+| `PUBLIC_BASE_URL` | `https://jays-bistro.vercel.app` (your domain, no trailing slash) | server | invoice links, Paystack callback |
+| `GEMINI_API_KEY` | Google AI Studio → API key (optional) | **server-only** | `/api/chat` concierge |
+| `DEMO_MODE` | Set `1` to force browser-only demo (e.g. Preview) | server/build | demo switch |
+| `UNSPLASH_ACCESS_KEY` | Unsplash developer app (local photo tool only) | local only | `npm run photos:curate` |
+| Google Client ID / Secret | Google Cloud Console → Credentials (see §3) | **never env** | pasted into Supabase Google provider, not `.env` |
+| Supabase webhook/redirect URLs | Supabase → Authentication → URL Configuration (see §2) | dashboard | OAuth popup callback |
 
-> Fees: Paystack's local transaction fee applies; the app's optional service-fee line (Settings → Fees) is separate —
-> check it against your Paystack plan.
+Code also accepts `SUPABASE_URL` / `SUPABASE_ANON_KEY` server aliases, but use the `VITE_*` names above so browser
+and server stay in sync.
+
+---
+
+## 1. Storage — Supabase Storage S3 (recommended)
+
+Why Supabase Storage S3: one vendor with Auth + Postgres; S3-compatible API (`@aws-sdk/client-s3` unchanged);
+server-only keys; public bucket URLs work directly for dish photos. Cost at this scale is minimal.
+
+1. **Enable / open S3 configuration:** Supabase Dashboard → project → **Storage → S3 Configuration** (older
+   dashboards: Project Settings → Storage → S3 Access Keys). If an S3 protocol toggle is shown, enable it.
+2. **Copy the Endpoint + Region** from that page:
+   - `S3_ENDPOINT=https://<project-ref>.storage.supabase.co/storage/v1/s3`
+   - `S3_REGION=<your project region>` (e.g. `eu-west-1` or `eu-central-1`)
+3. **Create an access key pair:** S3 Configuration → **New access key** → copy the **Access Key ID**
+   (`S3_ACCESS_KEY_ID`) and **Secret Access Key** (`S3_SECRET_ACCESS_KEY`, shown once). These keys have full access
+   to every bucket and bypass RLS — keep them server-only, never `VITE_*`, rotate if leaked.
+4. **Create two buckets** (Storage → New bucket) because a Supabase bucket is public or private as a whole:
+   | Bucket | Public? | Env name | Holds |
+   |---|---|---|---|
+   | `jays-bistro-data` | **OFF / private** | `S3_BUCKET` | `data/menu.json`, `config/merchant.json`, `config/attempts/*`, `invoices/pending/*`, `receipts/YYYY/MM/*` |
+   | `jays-bistro-images` | **ON / public** | `S3_PUBLIC_BUCKET` | uploaded dish photos under `images/*` |
+   Do **not** make `jays-bistro-data` public — receipts contain customer details. Bundled seed photos stay in the repo
+   under `public/menu/` and are served by Vercel; only console uploads use the images bucket.
+5. **Set env vars** (`.env.local` + Vercel):
+   `S3_ENDPOINT`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_BUCKET=jays-bistro-data`,
+   `S3_PUBLIC_BUCKET=jays-bistro-images`. Leave `S3_PUBLIC_BASE_URL` empty — the app derives
+   `https://<ref>.supabase.co/storage/v1/object/public/jays-bistro-images/images/...` automatically. Path-style
+   requests are enabled automatically for Supabase (`S3_FORCE_PATH_STYLE` override only if needed).
+6. **Verify:** upload a photo from console Settings/Menu → its URL must open publicly; then open
+   `https://<ref>.supabase.co/storage/v1/object/public/jays-bistro-images/...` (works) and confirm a private object
+   such as `data/menu.json` is **not** reachable through `.../object/public/jays-bistro-data/...` (must fail).
+7. **Housekeeping:** Supabase's S3 protocol does not support AWS-style prefix lifecycle expiration; clean
+   `invoices/pending/` and `config/attempts/` manually or with a scheduled job (T3.12). Object versioning is not
+   supported over S3 either — deleted objects are permanent.
+8. **AWS S3 alternative:** still supported with the same `S3_*` names (leave `S3_ENDPOINT` empty,
+   `S3_PUBLIC_BUCKET` optional); see [AWS_SETUP.md](AWS_SETUP.md).
 
 ---
 
 ## 2. Supabase (accounts, roles, shopping list, notifications, books)
 
-1. Create a project at **supabase.com** (choose the region closest to Nigeria, e.g. `eu-west-1` or `eu-central-1`).
-2. **Database schema:** Supabase Dashboard → **SQL Editor** → New query → paste the whole of
-   [`supabase/schema.sql`](../supabase/schema.sql) → **Run**. It is safe to re-run and creates/updates:
-   `profiles` (with `phone`, `address`, `"favoriteIds"`, `role`, `active`, `can_purchase`), `shopping_items`,
-   `notifications`, `book_entries`, `audit_log`, the new-user trigger and RLS policies.
-3. **Keys:** Dashboard → **Project Settings → API**:
-   | Env variable | Where | Value |
-   |---|---|---|
-   | `VITE_SUPABASE_URL` | public (browser) | Project URL, e.g. `https://abcdefgh.supabase.co` |
-   | `VITE_SUPABASE_ANON_KEY` | public (browser) | `anon` public key (auth only; RLS protects tables) |
-   | `SUPABASE_SERVICE_ROLE_KEY` | **server only** | `service_role` secret key — `/api` uses it for profiles, shopping, notifications, books |
-
-   The service-role key bypasses RLS: keep it server-side and rotate it if it ever leaks.
-4. **URL configuration:** Dashboard → **Authentication → URL Configuration**:
+1. Create a project at **supabase.com** (closest region to Nigeria, e.g. `eu-west-1` / `eu-central-1`).
+2. **Database schema:** Dashboard → **SQL Editor** → New query → paste [`supabase/schema.sql`](../supabase/schema.sql)
+   → **Run**. Safe to re-run; creates/updates `profiles` (phone, address, `"favoriteIds"`, role, active,
+   `can_purchase`), `shopping_items`, `notifications`, `book_entries`, `audit_log`, the new-user trigger and RLS.
+3. **API keys:** Dashboard → **Project Settings → API**:
+   - Project URL → `VITE_SUPABASE_URL`
+   - `anon` public key → `VITE_SUPABASE_ANON_KEY` (legacy API keys tab if the dashboard shows Publishable/Secret)
+   - `service_role` key → `SUPABASE_SERVICE_ROLE_KEY` (**server-only**)
+4. **Authentication → URL Configuration:**
    - **Site URL:** `https://jays-bistro.vercel.app` (or your domain).
-   - **Redirect URLs** (add each, wildcards supported):
+   - **Redirect URLs:**
      - `https://jays-bistro.vercel.app/auth/callback`
      - `http://localhost:5173/auth/callback`
-     - `https://*-<your-vercel-team>.vercel.app/auth/callback` for previews (or your preview domain).
-   `auth/callback` is the popup callback: after Google sign-in the popup lands there, exchanges the PKCE code,
-   posts a message to the opening window and closes.
-5. **Email OTP (clients):** Authentication → Providers → Email: enable **Email** (magic link / OTP is enabled by
-   default). Optionally edit the email template to mention Jay's Bistro. No SMTP setup is required for testing;
-   Supabase's built-in email has low rate limits — add custom SMTP (e.g. Brevo) under Authentication → Settings →
-   SMTP if many customers sign in.
-6. **Google provider:** complete step 3 below, then Authentication → Providers → Google → enable and paste the
-   Client ID/Secret, then **Save**.
+     - `https://*-<your-vercel-team>.vercel.app/auth/callback` for previews.
+   `/auth/callback` is the OAuth popup landing page: it exchanges the PKCE code, postMessages the opener and closes.
+5. **Email OTP (clients):** Authentication → Providers → Email: keep enabled. Default Supabase email has low rate
+   limits; add custom SMTP (e.g. Brevo) under Authentication → Settings → SMTP if many customers sign in.
+6. **Google provider:** complete §3 then paste Client ID/Secret under Authentication → Providers → Google → enable.
 
 ---
 
 ## 3. Google Cloud OAuth (for “Continue with Google” popup)
 
-1. Go to **console.cloud.google.com** → create/select a project (e.g. “Jay's Bistro”).
+1. **console.cloud.google.com** → create/select a project (“Jay's Bistro”).
 2. **OAuth consent screen** (APIs & Services → OAuth consent screen):
-   - User type: **External**; app name `Jay's Bistro`; support email; developer contact email.
-   - Scopes: `openid`, `email`, `profile` (non-sensitive).
-   - While in **Testing**, add each team member's Gmail under **Test users** (up to 100), or click
-     **Publish app** for public customer sign-ins. (Publishing with only these scopes does not require verification.)
-3. **Credentials:** APIs & Services → Credentials → **Create credentials → OAuth client ID** → **Web application**.
-   Name it “Jay's Bistro web”.
-   - **Authorized JavaScript origins** (optional for redirect flow, add anyway):
-     - `https://jays-bistro.vercel.app`
-     - `http://localhost:5173`
-   - **Authorized redirect URIs** (required — this is the Supabase callback, NOT the app URL):
-     - `https://<your-project-ref>.supabase.co/auth/v1/callback`
-   - Create, then copy the **Client ID** and **Client secret**.
-4. Paste both into Supabase → **Authentication → Providers → Google** → toggle Enabled → Save.
-5. **How sign-in works in the app:** `/login` or `/merchant` → **Continue with Google** opens a centred popup
-   (`window.open` synchronously inside the click so popup blockers allow it) to Google → Google redirects to
-   Supabase → Supabase redirects to `https://<your-site>/auth/callback?...code=...` → that page exchanges the PKCE
-   code (shared browser localStorage), posts `{type:"jb-oauth", ok:true}` to the opener, and closes; the opener
-   refreshes `/api/me` and routes team members to `/merchant`. If popups are blocked, it falls back to a full-page
-   redirect automatically. No client secret ever reaches the browser.
+   - User type **External**; app name `Jay's Bistro`; support + developer emails.
+   - Scopes: `openid`, `email`, `profile`.
+   - While **Testing**, add team Gmail addresses under **Test users**; or **Publish app** for public customer sign-in
+     (these scopes do not require verification).
+3. **Credentials:** APIs & Services → Credentials → **Create credentials → OAuth client ID → Web application**.
+   - Authorized JavaScript origins (optional for redirect flow, add anyway):
+     `https://jays-bistro.vercel.app`, `http://localhost:5173`
+   - **Authorized redirect URIs** (exact — this is Supabase's callback, not the app URL):
+     `https://<your-project-ref>.supabase.co/auth/v1/callback`
+   - Copy **Client ID** + **Client secret**.
+4. Paste into Supabase → **Authentication → Providers → Google** → enable → Save. (They are not app env vars.)
+5. The app opens a centred popup synchronously on click (popup-blocker safe) → Google → Supabase → `/auth/callback`
+   → exchanges code → messages opener → closes; opener refreshes `/api/me` and routes team members to `/merchant`.
+   Popup blocked → automatic full-page redirect fallback.
 
 ---
 
-## 4. Brevo (manager shopping-list emails)
+## 4. Paystack (card, bank transfer, USSD, Pay with OPay)
 
-1. Create a **Brevo** account (free tier ~300 emails/day, works with a `vercel.app` sender).
-2. **API key:** Brevo → Transactional → **SMTP & API → API keys** → create a key → set `BREVO_API_KEY` (server only).
-3. **Sender:** Senders, Domains & Dedicated IPs → **Senders** → add and verify the from-address you want to send from
-   (e.g. `alerts@yourdomain` or a verified mailbox). Set `BREVO_FROM_EMAIL` to that verified address and optionally
-   `BREVO_FROM_NAME=Jay's Bistro`.
-4. The server sends one email to active **manager** and **Jay** profiles when a shopping request is created
-   (`api/_lib/notify.js` + `api/_lib/email.js`). Failures never block the request; the outcome is stored on each
-   notification as `emailStatus` (`sent` / `skipped` / `failed`).
+1. **API keys:** Paystack Dashboard → **Settings → API Keys & Webhooks** → Test Secret Key (`sk_test_…`) locally /
+   Live Secret Key (`sk_live_…`) after business activation → `PAYSTACK_SECRET_KEY` (**server-only**).
+2. **Webhook:** same page → Webhook URL `https://jays-bistro.vercel.app/api/paystack/webhook` (use preview URL while
+   testing). Every event is re-verified with Paystack's Verify API before settling.
+3. **Enable Pay with OPay:** Settings → **Preferences → Bank checkbox → Save**. Paystack's “Pay with OPay” lives
+   inside the **Bank** channel of Paystack Checkout (no separate OPay key/param). Customers pick
+   *OPay Digital Services Limited (OPay)* or are taken to the OPay app/web with amount prefilled, authenticate with
+   their OPay code, and return to the receipt.
+4. The tray's round **OPay** button (between WhatsApp and Checkout) opens the checkout step labelled *Pay with OPay*
+   and initializes Paystack with `channels: ["bank"]` and `metadata.method: "opay"`; settlement uses the same
+   verify + webhook flow. Receipts may label the channel **Bank**.
+5. **Test:** with `sk_test_…`, run Checkout and OPay test payments; receipts stamped **TEST** and excluded from sales
+   KPIs. With no key locally, the built-in mock/demo payment page stands in.
 
 ---
 
-## 5. Storage, AI concierge, env checklist
+## 5. Brevo (manager shopping-list emails)
 
-| Variable | Required | Notes |
-|---|---|---|
-| `SESSION_SECRET` | yes (live) | 32+ random chars for the Jay break-glass cookie. Generate: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` |
-| `MERCHANT_BOOTSTRAP_PASSWORD` | optional | Starter password for the owner break-glass login |
-| `PUBLIC_BASE_URL` | yes | `https://jays-bistro.vercel.app` (invoice links, Paystack callback, notification links) |
-| `S3_BUCKET`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | live | Menu, invoices, receipts, uploaded images (see `docs/AWS_SETUP.md`). Without these in production the app is demo mode. |
-| `S3_PUBLIC_BASE_URL` | optional | Custom/CloudFront origin for `images/` |
-| `PAYSTACK_SECRET_KEY` | live | Test or live secret key (see step 1) |
-| `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` | live accounts | Public Supabase values (step 2) |
-| `SUPABASE_SERVICE_ROLE_KEY` | live accounts | Server-only (step 2) |
-| `BREVO_API_KEY`, `BREVO_FROM_EMAIL`, `BREVO_FROM_NAME` | team email | Server-only key (step 4) |
-| `GEMINI_API_KEY` | optional | Server-side concierge (`api/chat.js`). Without it the deterministic demo concierge runs. |
-| `DEMO_MODE` | optional | `1` forces browser-only demo (e.g. Vercel Preview); console setup password `jays-setup` |
-
-Storage setup details: [AWS_SETUP.md](AWS_SETUP.md). Paystack/checkout details: [CHECKOUT_AND_RECEIPTS.md](CHECKOUT_AND_RECEIPTS.md).
+1. Create a **Brevo** account (free ~300 emails/day, works with a `vercel.app` sender).
+2. Brevo → Transactional → **SMTP & API → API keys** → create key → `BREVO_API_KEY` (**server-only**).
+3. Senders & Domains → **Senders** → add + verify the from-address → `BREVO_FROM_EMAIL`, optional `BREVO_FROM_NAME`.
+4. One email goes to active **manager** + **Jay** profiles when a shopping request is created. Failures never block
+   the request; outcome stored on each notification as `emailStatus` (`sent`/`skipped`/`failed`).
 
 ---
 
 ## 6. First login, roles and break-glass
 
 1. Deploy (or run locally) with env vars set.
-2. Sign in with Google once at `/login` (or `/merchant`). The trigger created your `profiles` row as `client`.
-3. In Supabase SQL Editor promote yourself and the team:
+2. Sign in with Google once at `/login` or `/merchant`. The trigger creates your `profiles` row as `client`.
+3. Promote roles in Supabase SQL Editor:
    ```sql
    update public.profiles set role = 'jay' where email = 'owner@example.com';
    update public.profiles set role = 'manager' where email = 'manager@example.com';
@@ -144,44 +162,76 @@ Storage setup details: [AWS_SETUP.md](AWS_SETUP.md). Paystack/checkout details: 
    update public.profiles set role = 'staff', can_purchase = true where email = 'storekeeper@example.com';
    update public.profiles set active = false where email = 'former@example.com';
    ```
-   Role changes take effect on the next API request (no re-login needed). `active = false` revokes access immediately.
-4. **Break-glass:** the owner password login at `/merchant` (bottom link) works as Jay while `MERCHANT_BOOTSTRAP_PASSWORD`
-   (or the stored scrypt hash) is configured. Remove/rotate it once Google sign-in is confirmed working.
-5. **Roles & permissions:** see [AUTH_RBAC.md](AUTH_RBAC.md).
+   Role changes apply on the next API request; `active = false` revokes access immediately.
+4. **Break-glass:** owner password login at `/merchant` (bottom link) works as Jay while `MERCHANT_BOOTSTRAP_PASSWORD`
+   or the stored hash exists. Retire/rotate it once Google sign-in is confirmed.
+5. Roles/permissions: [AUTH_RBAC.md](AUTH_RBAC.md).
 
 ---
 
-## 7. Verification checklist
+## 7. Production migration — keeping the menu
 
-- [ ] `GET /api/me` returns `auth.supabase: true` and, after Google sign-in, your role.
-- [ ] Google popup opens centred, returns and closes; `/merchant` shows the sidebar with your role's tabs.
-- [ ] Email OTP sign-in works for a client account; Profile shows order history after a paid order.
-- [ ] Console: staff can only toggle sold-out and request shopping; accountant sees read-only orders + Books; manager
-      can edit menu/settings and approve/purchase; Jay sees everything including Go-live.
-- [ ] Shopping request fires in-app notification(s) and a Brevo email to managers/Jay; purchasing with a price adds a
-      draft expense; purchasing without a price lands in Books → Needs a price; accountant can price it later.
-- [ ] Paystack test checkout (Checkout button) settles and stamps **TEST**.
-- [ ] Paystack OPay button: opens the checkout details step labelled *Pay with OPay*; Paystack checkout shows Bank/OPay
-      (requires Bank enabled in Paystack Preferences); paying settles and returns to `/invoice/:id`.
-- [ ] Receipt → **Save PDF** downloads `Jays-Bistro-receipt-<code>.pdf` matching the on-screen receipt (no print dialog).
+Most data can start fresh when switching to live; the **menu must not reset**. Know where data lives:
+
+| Data | Location | Safe to clear on migration? |
+|---|---|---|
+| Menu (dishes, layout, settings, version) | `data/menu.json` in `S3_BUCKET` (private) — dev: `.local-data/data/menu.json` — demo: browser `jb:demo:menu` | **No — preserve** |
+| Uploaded dish photos | `images/*` in `S3_PUBLIC_BUCKET` (or `S3_BUCKET`) | **No — copy if you uploaded photos** |
+| Owner password hash / attempts | `config/merchant.json`, `config/attempts/*` | Yes |
+| Pending invoices / receipts / orders | `invoices/pending/*`, `receipts/YYYY/MM/*` | Yes (customer history starts fresh) |
+| Profiles, roles, shopping, notifications, books | Supabase Postgres | Keep if same project; if new project re-run schema + reseed roles |
+
+**Recommended menu migration (works even from demo mode on a phone/desktop):**
+1. In the current console (demo or old storage) sign in as Manager/Jay → **Settings → Backup → Download menu
+   backup**. This saves `jays-bistro-menu-YYYY-MM-DD.json` (dishes, photos references, layout, settings).
+2. Switch storage/env to production (Supabase S3 or AWS S3) and deploy.
+3. In the production console → **Settings → Backup → Restore from backup** → choose the file. It validates with the
+   same rules as publish and writes `data/menu.json` to the new storage (version increments; storefront updates).
+4. **Photos:** bundled seed photos in `public/menu/` ship with the deployment automatically. Uploaded photos under
+   `images/` in an old bucket must be copied to the new public bucket with the same keys (AWS CLI:
+   `aws s3 cp --recursive s3://<old-bucket>/images s3://<new-public-bucket>/images`, or upload in Supabase → Storage),
+   otherwise re-upload them in the console.
+5. **Alternative (server-side, same ID):** copy the JSON object directly from old storage to the new private bucket
+   at key `data/menu.json` (and `images/*` to the public bucket). The app reads `data/menu.json` on next request.
+6. Verify: storefront header/search shows the same dishes; console Menu displays the same version/items; place a
+   test order.
+
+> Demo-mode console edits live only in that browser (`jb:demo:menu`). Download the backup before clearing browser data
+> or switching `DEMO_MODE` off.
+
+---
+
+## 8. Full env checklist & verification
+
+- [ ] `GET /api/menu` returns `capabilities.storage: true` and the saved menu (not `source: "default"` after restore).
+- [ ] `GET /api/me` returns `auth.supabase: true`; after Google popup sign-in, your role appears.
+- [ ] Console sidebar shows the role's tabs; staff redacted (no prices), accountant read-only orders + Books, manager
+      menu/settings/shopping approval/purchase, Jay everything.
+- [ ] Shopping request creates notifications + Brevo email; purchase with price creates draft expense; missing price
+      appears in Books → Needs a price and can be priced later.
+- [ ] Paystack test checkout settles; OPay button opens *Pay with OPay* details step and Paystack Bank/OPay flow.
+- [ ] Receipt Save PDF downloads `Jays-Bistro-receipt-<code>.pdf` matching the screen.
+- [ ] Uploaded images open from the public bucket URL; private objects (`data/menu.json`, `config/…`) are not public.
+- [ ] Menu backup download + restore tested before production cut-over.
 - [ ] `npm run lint && npm test && npm run build` pass.
 
 ---
 
-## 8. Troubleshooting
+## 9. Troubleshooting
 
-- **“redirect_uri_mismatch” from Google:** the Authorized redirect URI in Google Cloud must be exactly
-  `https://<your-project-ref>.supabase.co/auth/v1/callback` (not the app URL, no trailing slash).
-- **Google popup closes with an error / `access_blocked`:** publish the OAuth consent screen or add the tester's email
-  under Test users.
-- **Popup blocked:** the code opens a blank popup synchronously on click then navigates it; if a browser still blocks
-  it (or a WebView), it falls back to a normal redirect to the same `/auth/callback` page.
-- **Sign-in lands on “We couldn't find that invoice” or callback error:** add `https://<site>/auth/callback` to
-  Supabase Redirect URLs (and preview domains) and check the Site URL.
-- **`db_not_configured` from shopping/notifications/books:** `SUPABASE_SERVICE_ROLE_KEY` or `VITE_SUPABASE_URL` is
-  missing; the new features use Postgres, not S3 JSON.
-- **OPay not visible on Paystack Checkout:** enable the **Bank** checkbox in Paystack Settings → Preferences.
-- **Brevo email not sent:** check `BREVO_FROM_EMAIL` is a verified sender; `emailStatus` on the notification shows
-  `skipped`/`failed` and the request itself still succeeds.
+- **`redirect_uri_mismatch` (Google):** Authorized redirect URI must be exactly
+  `https://<ref>.supabase.co/auth/v1/callback`.
+- **Popup closes with `access_blocked`:** publish consent screen or add tester email under Test users.
+- **Popup blocked:** code opens a blank popup synchronously then navigates it; otherwise falls back to redirect to
+  `/auth/callback`.
+- **Callback error / “invoice not found” after login:** add `https://<site>/auth/callback` to Supabase Redirect URLs
+  (plus preview domains) and check Site URL.
+- **`db_not_configured`:** missing `VITE_SUPABASE_URL` or `SUPABASE_SERVICE_ROLE_KEY`.
+- **Storage errors / 403 from Supabase S3:** verify `S3_ENDPOINT` uses `.storage.supabase.co`, `S3_REGION` matches the
+  project, `S3_FORCE_PATH_STYLE` is not set to `0`, buckets exist, and the access key was generated on that project.
+- **Images 404 after restore:** uploaded `images/*` not copied to `S3_PUBLIC_BUCKET` (or bucket is private). Public
+  bucket URL is `https://<ref>.supabase.co/storage/v1/object/public/<bucket>/images/...`.
+- **OPay missing on Paystack Checkout:** enable the **Bank** checkbox in Paystack Settings → Preferences.
+- **Brevo not sending:** `BREVO_FROM_EMAIL` must be a verified sender; check `emailStatus` on the notification.
 - **Owner locked out:** password break-glass at `/merchant`; or delete `config/merchant.json` in storage to restore the
-  bootstrap password (`docs/SPRINT-3-RUNBOOK.md`).
+  bootstrap password.

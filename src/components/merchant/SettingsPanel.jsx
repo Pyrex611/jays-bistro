@@ -7,18 +7,19 @@ import BusinessSettings from "./settings/BusinessSettings.jsx";
 import AlertsSettings from "./settings/AlertsSettings.jsx";
 import IntegrationsPanel from "./settings/IntegrationsPanel.jsx";
 import SecuritySettings from "./settings/SecuritySettings.jsx";
+import BackupSettings from "./settings/BackupSettings.jsx";
 import QrPanel from "./QrPanel.jsx";
 
 const SECTIONS = [
   ["ordering", "Ordering"], ["delivery", "Delivery"], ["fees", "Fees"], ["hours", "Hours"],
-  ["business", "Business"], ["qr", "QR"], ["alerts", "Alerts"], ["integrations", "Go live"], ["security", "Security"],
+  ["business", "Business"], ["qr", "QR"], ["alerts", "Alerts"], ["integrations", "Go live"], ["security", "Security"], ["backup", "Backup"],
 ];
 
 /**
  * Settings, split into cards with a section strip. Public settings (ordering, delivery, fees, hours, business) edit the draft
  * and go live with Publish. Alerts and security are private and save on their own.
  */
-export default function SettingsPanel({ draft, setDraft, capabilities, demo, section, forcePasswordChange, onPasswordChanged, onLogout, can = () => true }) {
+export default function SettingsPanel({ draft, setDraft, capabilities, demo, section, forcePasswordChange, onPasswordChanged, onLogout, onMenuRestored, can = () => true }) {
   const settings = draft.settings;
   const set = (patch) => setDraft((d) => ({ ...d, settings: { ...d.settings, ...patch } }));
   const sections = SECTIONS.filter(([key]) => key !== "integrations" || can("settings.integrations"));
@@ -53,6 +54,7 @@ export default function SettingsPanel({ draft, setDraft, capabilities, demo, sec
       <AlertsSettings capabilities={capabilities} />
       {can("settings.integrations") && <IntegrationsPanel capabilities={capabilities} demo={demo} />}
       <SecuritySettings demo={demo} forcePasswordChange={forcePasswordChange} onPasswordChanged={onPasswordChanged} onLogout={onLogout} />
+      <BackupSettings onRestored={onMenuRestored} />
     </div>
   );
 }

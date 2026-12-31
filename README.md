@@ -3,7 +3,7 @@
 Mobile-first ordering for Jay's Bistro (Makurdi, NG) — live at **jays-bistro.vercel.app**.
 Customers browse 64 dishes, search, and pay with **Paystack** (card, bank transfer, USSD, or OPay via Paystack's bank channel) or send the order on **WhatsApp** (as an expiring invoice that becomes a receipt). Team members sign in with Google (popup OAuth via Supabase) and run a role-aware console at `/merchant`.
 
-React 19 · Vite · Tailwind 3 · Vercel Functions · S3 (Vercel Blob proposed) · Paystack · Vitest.
+React 19 · Vite · Tailwind 3 · Vercel Functions · Supabase (Auth + Postgres + Storage S3) · Paystack · Vitest.
 
 ```
 npm install

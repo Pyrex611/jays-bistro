@@ -178,6 +178,8 @@ where a user may read their own row.
 Column names are quoted camelCase so PostgREST JSON matches the application rows. Access goes through
 `api/_lib/db.js` (Supabase REST driver in production, memory driver in tests).
 
+**Storage:** production uses Supabase Storage S3 (recommended; `S3_ENDPOINT` path-style) or AWS S3. The menu lives at `data/menu.json` in the private `S3_BUCKET`; uploaded images live under `images/*` in `S3_PUBLIC_BUCKET` (defaults to `S3_BUCKET`). Console Settings → Backup exports/restores the menu JSON across storage/production migration.
+
 **S3 receipts (existing store):** each paid receipt (`receipts/YYYY/MM/<id>.json`) now carries `userId` — the
 verified Supabase account that placed/paid the order (`null` for guests). The client order-history endpoint lists
 receipts for the last 24 months and filters by that id; no receipt is moved out of S3.

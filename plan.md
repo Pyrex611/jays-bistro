@@ -122,6 +122,7 @@ S5: Playwright golden-path E2E (browse → pay → receipt; console publish) · 
 | 2026-12-30 | Five roles (client, staff, accountant, manager, Jay) via Supabase Auth + Postgres for new features; Brevo email; owner password kept as Jay break-glass; shopping purchases create draft expenses | ADR-0009, docs/AUTH_RBAC.md |
 | 2026-12-30 | OAuth popup sign-in (`/auth/callback`), real PDF receipt download (lazy html2canvas + jsPDF), Paystack OPay = Bank channel (`channels:["bank"]`), full setup guide | docs/SETUP.md |
 | 2026-12-31 | Palette rework: Espresso · Oat · Leaf · Ember (replaced sage/apricot/cream/coffee/sun), warm ink, 44 px touch targets, lighter display type + eyebrow tracking, copy fixes | docs/DESIGN_SYSTEM.md |
+| 2026-12-31 | Storage: Supabase Storage S3 supported (`S3_ENDPOINT` path-style, private data `S3_BUCKET` + public images `S3_PUBLIC_BUCKET`); setup docs key map + menu backup/restore for live migration | docs/SETUP.md |
 
 ## 6. Risks (live)
 | Risk | Mitigation |

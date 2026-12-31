@@ -21,6 +21,13 @@ export function freshEnv() {
   delete process.env.SUPABASE_SERVICE_ROLE_KEY;
   delete process.env.BREVO_API_KEY;
   delete process.env.BREVO_FROM_EMAIL;
+  delete process.env.S3_BUCKET;
+  delete process.env.S3_ENDPOINT;
+  delete process.env.S3_PUBLIC_BUCKET;
+  delete process.env.S3_REGION;
+  delete process.env.S3_ACCESS_KEY_ID;
+  delete process.env.S3_SECRET_ACCESS_KEY;
+  delete process.env.S3_PUBLIC_BASE_URL;
   process.env.PUBLIC_BASE_URL = "https://jays-bistro.vercel.app";
 }
 

@@ -3,7 +3,9 @@ import path from "node:path";
 
 /**
  * Storage abstraction. One tiny interface, three drivers:
- *   s3     — production (private bucket; only images/* is public)
+ *   s3     — production: Supabase Storage S3 (recommended) or AWS S3
+ *            · data bucket is PRIVATE (menu, invoices, receipts, config)
+ *            · S3_PUBLIC_BUCKET (optional) holds uploaded dish photos; defaults to S3_BUCKET for AWS single-bucket policies
  *   fs     — local development (.local-data/, git-ignored)
  *   memory — unit tests
  *
@@ -12,17 +14,58 @@ import path from "node:path";
 
 const env = (k) => process.env[k]?.trim();
 
+/** Resolved S3 configuration (exported for tests). Works for Supabase Storage S3 and AWS S3. */
+export function s3Settings(source = process.env) {
+  const val = (k) => source[k]?.trim();
+  const bucket = val("S3_BUCKET") ?? "";
+  const publicBucket = val("S3_PUBLIC_BUCKET") || bucket;
+  const region = val("S3_REGION") || "eu-west-1";
+  const endpoint = val("S3_ENDPOINT") || undefined;
+  const forceFlag = val("S3_FORCE_PATH_STYLE");
+  const forcePathStyle = endpoint ? forceFlag !== "0" : /^(1|true)$/i.test(forceFlag ?? "");
+  return {
+    bucket,
+    publicBucket,
+    region,
+    endpoint,
+    forcePathStyle,
+    accessKeyId: val("S3_ACCESS_KEY_ID") ?? "",
+    secretAccessKey: val("S3_SECRET_ACCESS_KEY") ?? "",
+  };
+}
+
+/** Public URL for an uploaded image key: custom base, Supabase public bucket URL, generic endpoint, or AWS virtual-host URL. */
+export function s3PublicUrl(key, source = process.env) {
+  const custom = source.S3_PUBLIC_BASE_URL?.trim();
+  if (custom) return `${custom.replace(/\/$/, "")}/${key}`;
+  const { publicBucket, region, endpoint } = s3Settings(source);
+  if (endpoint) {
+    try {
+      const host = new URL(endpoint).hostname;
+      const match = /^([a-z0-9-]+)\.storage\.supabase\.co$/i.exec(host) || /^([a-z0-9-]+)\.supabase\.co$/i.exec(host);
+      if (match) return `https://${match[1]}.supabase.co/storage/v1/object/public/${publicBucket}/${key}`;
+    } catch {
+      /* not a URL: fall through */
+    }
+    return `${endpoint.replace(/\/$/, "")}/${publicBucket}/${key}`;
+  }
+  return `https://${publicBucket}.s3.${region}.amazonaws.com/${key}`;
+}
+
 function s3Driver() {
-  const bucket = env("S3_BUCKET");
-  const region = env("S3_REGION") ?? "eu-west-1";
+  const config = s3Settings();
+  const bucket = config.bucket;
+  const publicBucket = config.publicBucket;
   let clientPromise;
   const sdk = () => import("@aws-sdk/client-s3");
   const client = () =>
     (clientPromise ??= sdk().then(
       ({ S3Client }) =>
         new S3Client({
-          region,
-          credentials: { accessKeyId: env("S3_ACCESS_KEY_ID") ?? "", secretAccessKey: env("S3_SECRET_ACCESS_KEY") ?? "" },
+          region: config.region,
+          ...(config.endpoint ? { endpoint: config.endpoint } : {}),
+          ...(config.forcePathStyle ? { forcePathStyle: true } : {}),
+          credentials: { accessKeyId: config.accessKeyId, secretAccessKey: config.secretAccessKey },
         }),
     ));
 
@@ -62,12 +105,11 @@ function s3Driver() {
     async putBinary(key, buffer, contentType) {
       const { PutObjectCommand } = await sdk();
       await (await client()).send(
-        new PutObjectCommand({ Bucket: bucket, Key: key, Body: buffer, ContentType: contentType, CacheControl: "public, max-age=31536000, immutable" }),
+        new PutObjectCommand({ Bucket: publicBucket, Key: key, Body: buffer, ContentType: contentType, CacheControl: "public, max-age=31536000, immutable" }),
       );
     },
     publicUrl(key) {
-      const base = env("S3_PUBLIC_BASE_URL");
-      return base ? `${base.replace(/\/$/, "")}/${key}` : `https://${bucket}.s3.${region}.amazonaws.com/${key}`;
+      return s3PublicUrl(key);
     },
   };
 }
@@ -160,7 +202,7 @@ export function getStorage() {
   else if (wanted === "fs") current = fsDriver();
   else if (env("S3_BUCKET")) current = s3Driver();
   else if (!production) current = fsDriver();
-  else throw new Error("Storage is not configured: set S3_BUCKET, S3_REGION, S3_ACCESS_KEY_ID and S3_SECRET_ACCESS_KEY.");
+  else throw new Error("Storage is not configured: set S3_BUCKET, S3_REGION, S3_ACCESS_KEY_ID and S3_SECRET_ACCESS_KEY (plus S3_ENDPOINT for Supabase Storage).");
   return current;
 }
 

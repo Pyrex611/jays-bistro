@@ -18,6 +18,7 @@ import BooksPanel from "../components/merchant/BooksPanel.jsx";
 import StaffMenuPanel from "../components/merchant/StaffMenuPanel.jsx";
 import LoginPanel from "../components/auth/LoginPanel.jsx";
 import ConsoleSidebar from "../components/merchant/ConsoleSidebar.jsx";
+import BackupSettings from "../components/merchant/settings/BackupSettings.jsx";
 import { AuthContext } from "../context/AuthContext.js";
 import { can } from "../lib/rbac.js";
 import { runtime } from "../services/runtime.js";
@@ -260,6 +261,11 @@ describe("auth and team roles UI", () => {
     ["Console navigation", "Kitchen Console", "Ngozi Adamu", "Manager", "Overview", "Orders", "Shopping", "Books", "Settings", "Sign out"].forEach((t) => expect(out).toContain(t));
     expect(out).toMatch(/aria-current="page"[^>]*>[\s\S]*?Orders/);
     expect(out).toContain("Close navigation");
+  });
+
+  it("menu backup section offers download and restore with an accessible file input", () => {
+    const out = html(<BackupSettings />);
+    ["Menu backup", "Download menu backup", "Restore from backup", "Restore menu from backup file"].forEach((t) => expect(out).toContain(t));
   });
 
   it("shopping and books panels start with their loading state and forms", () => {
