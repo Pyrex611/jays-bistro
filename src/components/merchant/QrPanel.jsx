@@ -145,7 +145,7 @@ export default function QrPanel() {
 
         <div className="rounded-2xl border border-oat-300 bg-oat-100 px-3.5 py-3">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-ember-700">Destination</p>
-          <a href={MENU_URL} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex items-center gap-1 break-all font-mono text-xs text-leaf-700 underline underline-offset-2">
+          <a href={MENU_URL} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex min-h-11 items-center gap-1 break-all font-mono text-xs text-leaf-700 underline underline-offset-2">
             {MENU_URL} <ExternalLink size={12} className="flex-shrink-0" />
           </a>
         </div>

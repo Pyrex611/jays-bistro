@@ -29,7 +29,7 @@ export function HourBars({ hours }) {
     <div>
       <div className="flex h-24 items-end gap-0.5" role="img" aria-label={`Orders by hour of day. Busiest hour: ${peak.orders ? `${peak.hour}:00` : "none yet"}`}>
         {hours.map((h) => (
-          <div key={h.hour} className="flex flex-1 flex-col justify-end" title={`${String(h.hour).padStart(2, "0")}:00 · ${h.orders} orders`}>
+          <div key={h.hour} className="flex h-full flex-1 flex-col justify-end" title={`${String(h.hour).padStart(2, "0")}:00 · ${h.orders} orders`}>
             <div className={`w-full rounded-t ${h.hour === peak.hour && h.orders ? "bg-ember-500" : "bg-oat-500"}`} style={{ height: `${h.orders ? Math.max(8, (h.orders / max) * 100) : 3}%`, opacity: h.orders ? 1 : 0.35 }} />
           </div>
         ))}
@@ -194,7 +194,7 @@ export default function OrdersPanel({ canTrack, showMoney = true, initialDays = 
                       <h2 className="mb-3 text-xs font-bold uppercase tracking-widest text-ink-500">Sales per day</h2>
                       <div className="flex h-28 items-end gap-1" role="img" aria-label="Bar chart of daily sales">
                         {data.daily.map((d) => (
-                          <div key={d.date} className="flex flex-1 flex-col items-center justify-end" title={`${d.date}: ${formatPrice(d.revenue)}`}>
+                          <div key={d.date} className="flex h-full flex-1 flex-col items-center justify-end" title={`${d.date}: ${formatPrice(d.revenue)}`}>
                             <div className="w-full rounded-t bg-ember-500" style={{ height: `${Math.max(d.revenue ? 6 : 2, (d.revenue / maxRevenue) * 100)}%`, opacity: d.revenue ? 1 : 0.25 }} />
                           </div>
                         ))}

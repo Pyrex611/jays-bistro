@@ -57,7 +57,7 @@ export default function IntegrationsPanel({ capabilities, demo }) {
 
       <details className="mt-4 rounded-2xl border border-oat-300 bg-oat-50 p-3">
         <summary className="cursor-pointer text-sm font-bold text-leaf-800">Go-live checklist</summary>
-        <ol className="mt-3 list-decimal space-y-2 pl-5 text-xs text-ink-700">{STEPS.map((s) => <li key={s}>{s}</li>)}</ol>
+        <ol className="mt-3 list-decimal space-y-2 break-words pl-5 text-xs text-ink-700">{STEPS.map((s) => <li key={s}>{s}</li>)}</ol>
       </details>
 
       {demo && (

@@ -4,7 +4,7 @@ import { Badge, Section, SwitchRow } from "../fields.jsx";
 import { Switch, btnGhost } from "../ui.jsx";
 import { getOpenStatus } from "../../../lib/hours.js";
 
-const timeClass = "h-10 rounded-lg border border-oat-300 bg-oat-50 px-2 text-sm outline-none focus:border-leaf-500 focus:ring-2 focus:ring-leaf-200 disabled:opacity-40";
+const timeClass = "h-11 w-[5.5rem] rounded-lg border border-oat-300 bg-oat-50 px-1.5 text-sm outline-none focus:border-leaf-500 focus:ring-2 focus:ring-leaf-200 disabled:opacity-40";
 
 /** Opening hours per day + one-off closures. Drives the info sheet, SEO data and (optionally) auto-pause. */
 export default function HoursSettings({ settings, set }) {
@@ -19,8 +19,8 @@ export default function HoursSettings({ settings, set }) {
     <Section id="hours" icon={Clock} title="Opening hours" subtitle="Lagos time. Shown to customers; can pause orders automatically." badge={<Badge tone={status.open ? "good" : "neutral"}>{status.open ? "Open now" : "Closed now"}</Badge>}>
       <ul className="divide-y divide-oat-300">
         {settings.hours.map((h) => (
-          <li key={h.day} className="flex items-center gap-2 py-2.5">
-            <span className="w-[4.6rem] flex-shrink-0 text-sm font-bold">{h.day.slice(0, 3)}<span className="hidden sm:inline">{h.day.slice(3)}</span></span>
+          <li key={h.day} className="flex flex-wrap items-center gap-x-2 gap-y-1.5 py-2.5">
+            <span className="w-[2.4rem] flex-shrink-0 text-sm font-bold sm:w-[4.6rem]">{h.day.slice(0, 3)}<span className="hidden sm:inline">{h.day.slice(3)}</span></span>
             <Switch checked={!h.closed} onChange={(open) => setDay(h.day, { closed: !open })} label={`${h.day} open`} />
             <div className="ml-auto flex items-center gap-1.5">
               <input type="time" aria-label={`${h.day} opens`} className={`${timeClass} ${invalid(h) ? "border-red-400" : ""}`} value={h.open} disabled={h.closed} onChange={(e) => setDay(h.day, { open: e.target.value })} />
@@ -31,7 +31,7 @@ export default function HoursSettings({ settings, set }) {
         ))}
       </ul>
       {settings.hours.some(invalid) && <p role="alert" className="mt-1 text-xs font-semibold text-red-600">Closing time must be after opening time (the day is treated as closed until fixed).</p>}
-      <button type="button" className={`${btnGhost} mt-3 w-full !py-2.5 text-xs`} onClick={() => set({ hours: settings.hours.map((h) => ({ ...h, open: monday.open, close: monday.close, closed: monday.closed })) })}>Copy Monday to every day</button>
+      <button type="button" className={`${btnGhost} mt-3 w-full !min-h-11 !py-2.5 text-xs`} onClick={() => set({ hours: settings.hours.map((h) => ({ ...h, open: monday.open, close: monday.close, closed: monday.closed })) })}>Copy Monday to every day</button>
 
       <div className="mt-4">
         <h3 className="mb-2 text-xs font-bold uppercase tracking-widest text-ink-500">Special closures</h3>

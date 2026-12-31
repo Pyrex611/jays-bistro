@@ -157,7 +157,7 @@ function Console({ user, can, mustChangePassword, demo, capabilities, onSignedOu
       <ConsoleSidebar open={navOpen} onClose={() => setNavOpen(false)} tabs={tabs} tab={tab} onSelect={go} user={user} onSignOut={onSignedOut} />
 
       <div className="mx-auto max-w-2xl">
-        <header className="sticky top-0 z-30 bg-gradient-to-b from-oat-100/95 via-oat-100/70 to-transparent px-2 pt-[calc(0.5rem+env(safe-area-inset-top))]">
+        <header className="sticky top-0 z-30 bg-[linear-gradient(to_bottom,theme(colors.oat.100)_calc(100%-0.75rem),transparent)] px-2 pb-3 pt-[calc(0.5rem+env(safe-area-inset-top))]">
           {/* No backdrop-blur on the pill: backdrop-filter would trap the notifications sheet's fixed overlay inside the header. */}
           <div className="flex h-14 items-center justify-between gap-2 rounded-full bg-espresso-900/95 px-2 shadow-fab ring-1 ring-white/10">
             <div className="flex min-w-0 items-center gap-2">

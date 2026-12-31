@@ -135,7 +135,7 @@ export default function AlertsSettings({ capabilities }) {
               {cfg.email.recipients.length === 0 && <li className="text-xs text-ink-500">No recipients yet.</li>}
             </ul>
             <div className="mt-2 flex gap-2">
-              <input type="email" inputMode="email" aria-label="Add a recipient email" value={draftEmail} onChange={(e) => { setDraftEmail(e.target.value); setEmailError(""); }} onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addRecipient())} placeholder="kitchen@example.com" className="h-11 flex-1 rounded-xl border border-oat-300 bg-oat-50 px-3 text-base outline-none focus:border-leaf-500 focus:ring-2 focus:ring-leaf-200" />
+              <input type="email" inputMode="email" aria-label="Add a recipient email" value={draftEmail} onChange={(e) => { setDraftEmail(e.target.value); setEmailError(""); }} onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addRecipient())} placeholder="kitchen@example.com" className="h-11 min-w-0 flex-1 rounded-xl border border-oat-300 bg-oat-50 px-3 text-base outline-none focus:border-leaf-500 focus:ring-2 focus:ring-leaf-200" />
               <button type="button" onClick={addRecipient} className={`${btnPrimary} !px-4`}>Add</button>
             </div>
             {emailError && <p role="alert" className="mt-1 text-xs font-medium text-red-600">{emailError}</p>}

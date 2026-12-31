@@ -81,7 +81,7 @@ export default function DeliverySettings({ settings, set }) {
         <ul className="space-y-2">
           {zones.map((z, i) => (
             <li key={z.id} className={`flex items-center gap-2 rounded-2xl border p-2.5 ${z.enabled ? "border-oat-300 bg-oat-100" : "border-dashed border-oat-400 bg-oat-50 opacity-70"}`}>
-              <button type="button" onClick={() => setEditing(z)} className="min-w-0 flex-1 text-left" aria-label={`Edit ${z.name}`}>
+              <button type="button" onClick={() => setEditing(z)} className="min-h-11 min-w-0 flex-1 text-left" aria-label={`Edit ${z.name}`}>
                 <p className="truncate text-sm font-bold">{z.name} {!z.enabled && <span className="text-xs font-semibold text-ink-500">(off)</span>}</p>
                 <p className="text-xs text-ink-500"><span className="font-semibold text-leaf-700">{formatPrice(z.fee)}</span> · {eta(z.etaMins)}{z.minOrder > 0 ? ` · min ${formatPrice(z.minOrder)}` : ""}</p>
               </button>
