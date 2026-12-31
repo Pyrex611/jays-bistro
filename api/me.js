@@ -135,7 +135,7 @@ async function handleTeamPost(req, res, actor) {
       if (profile) patch.profileId = profile.id;
     }
     const [updated] = await db.update("staff_members", { id: staffId }, patch);
-    if (linkedProfileId && patch.role) await db.update("profiles", { id: linkedProfileId }, { role: patch.role });
+    if (linkedProfileId) await db.update("profiles", { id: linkedProfileId }, { role: patch.role ?? current.role });
     return ok(res, { staff: updated ?? { ...current, ...patch } });
   }
 
@@ -147,7 +147,7 @@ async function handleTeamPost(req, res, actor) {
 
   if (action === "reopen") {
     const [updated] = await db.update("staff_members", { id: staffId }, { active: true, closedAt: null });
-    if (linkedProfileId) await db.update("profiles", { id: linkedProfileId }, { active: true });
+    if (linkedProfileId) await db.update("profiles", { id: linkedProfileId }, { active: true, role: current.role });
     return ok(res, { staff: updated ?? { ...current, active: true, closedAt: null } });
   }
 
