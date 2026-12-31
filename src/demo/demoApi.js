@@ -13,6 +13,7 @@ import { STATUSES } from "../lib/orderStatus.js";
 import { can, redactMenuForRole, shapeOrdersResponse } from "../lib/rbac.js";
 import { validateShoppingRequest, transitionShoppingItem } from "../lib/shopping.js";
 import { validateProfileUpdate, publicProfile, orderHistoryEntry, loyaltySpendFromOrders } from "../lib/account.js";
+import { OUTSTATIONS, validateStaffCreate, validateStaffPatch, validateFine, validateFeedback, publicStaff, staffForActor } from "../lib/staff.js";
 
 /**
  * The DEMO backend. Mirrors the real API's shapes and error semantics (status + data.code/fields), so the UI has a
@@ -24,10 +25,11 @@ const httpError = (status, message, data = {}) => Object.assign(new Error(messag
 const origin = () => globalThis.location?.origin ?? "https://demo.invalid";
 const SESSION = "jb:demo:session";
 
-/** The five demo accounts so every role can be tried before Supabase is connected. */
+/** The demo accounts so every role can be tried before Supabase is connected. */
 export const DEMO_USERS = {
   client: { id: "demo-client", name: "Ada Obi", email: "ada@demo.local", role: "client", canPurchase: false },
   staff: { id: "demo-staff", name: "Bala Musa", email: "bala@demo.local", role: "staff", canPurchase: false },
+  supervisor: { id: "demo-supervisor", name: "Grace Onoja", email: "grace@demo.local", role: "supervisor", canPurchase: false },
   accountant: { id: "demo-accountant", name: "Chidi Eze", email: "chidi@demo.local", role: "accountant", canPurchase: false },
   manager: { id: "demo-manager", name: "Ngozi Adamu", email: "ngozi@demo.local", role: "manager", canPurchase: false },
   jay: { id: "demo-jay", name: "Jay", email: "jay@demo.local", role: "jay", canPurchase: true },
@@ -98,6 +100,16 @@ function log(entry) {
   demoStore.alerts.add({ id: `alert-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, at: new Date().toISOString(), ...entry });
 }
 
+const demoUserForStaff = (row) => {
+  if (!row) return null;
+  return Object.values(DEMO_USERS).find((u) => u && (u.id === row.profileId || (row.email && u.email === String(row.email).toLowerCase()))) ?? null;
+};
+
+const noteUser = (userId, type, title, bodyText, link, now) => {
+  if (!userId) return;
+  demoStore.notifications.addMany([{ id: `ntf_demo_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, userId, type, title, body: bodyText, link, read: false, emailStatus: "simulated", createdAt: now }]);
+};
+
 /** What the (not yet connected) alert channels would do for this order. Returns the summary stored on the order. */
 function dispatchOrderAlert(order) {
   const cfg = demoStore.notify.get();
@@ -119,7 +131,7 @@ export const demoApi = {
       const actor = actorNow();
       return { authenticated: Boolean(actor), user: actor, profile: actor ? profileFor(actor) : null, auth: { demo: true } };
     },
-    /** Demo role switch: sign in as one of the five demo accounts. */
+    /** Demo role switch: sign in as one of the demo accounts. */
     async demoSignIn(role) {
       await sleep(latency() / 2);
       const actor = DEMO_USERS[role];
@@ -229,6 +241,117 @@ export const demoApi = {
     },
   },
 
+  // ───────────── staff roster, fines + customer feedback (in-browser demo) ─────────────
+  staff: {
+    async publicProfile(id) {
+      await sleep(latency() / 2);
+      const row = demoStore.staff.find(String(id ?? ""));
+      if (!row || row.active === false) throw httpError(404, "That staff profile is no longer available.");
+      return { staff: publicStaff(row) };
+    },
+    async myProfile() {
+      const actor = requirePerm("profile.self");
+      await sleep(latency() / 2);
+      const rows = demoStore.staff.list();
+      const mine = staffForActor(rows, actor);
+      const fines = mine ? demoStore.fines.list().filter((f) => f.staffId === mine.id) : [];
+      return { staff: mine, fines, outstations: OUTSTATIONS };
+    },
+    async team() {
+      requirePerm("users.manageStaff");
+      await sleep(latency() / 2);
+      return {
+        staff: demoStore.staff.list(),
+        fines: [...demoStore.fines.list()].sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))),
+        feedback: [...demoStore.feedback.list()].sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))),
+        outstations: OUTSTATIONS,
+      };
+    },
+    async create(input) {
+      requirePerm("users.manageStaff");
+      await sleep(latency() / 2);
+      const v = validateStaffCreate(input);
+      if (!v.ok) throw httpError(422, "Please check the staff details.", { fields: v.errors });
+      if (demoStore.staff.list().some((s) => s.active && String(s.email).toLowerCase() === v.value.email)) {
+        throw httpError(409, "Someone already uses that email.", { fields: { email: "Already on the team." } });
+      }
+      const row = { id: `staff_demo_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, profileId: null, ...v.value, active: true, createdAt: new Date().toISOString(), closedAt: null };
+      demoStore.staff.add(row);
+      return { staff: row };
+    },
+    async update(body) {
+      requirePerm("users.manageStaff");
+      await sleep(latency() / 2);
+      const row = demoStore.staff.find(String(body.staffId ?? ""));
+      if (!row) throw httpError(404, "That staff member no longer exists.");
+      const v = validateStaffPatch(body);
+      if (!v.ok) throw httpError(422, "Please check the staff details.", { fields: v.errors });
+      return { staff: demoStore.staff.update(row.id, v.patch) };
+    },
+    async close(id) {
+      requirePerm("users.manageStaff");
+      await sleep(latency() / 2);
+      const row = demoStore.staff.find(String(id ?? ""));
+      if (!row) throw httpError(404, "That staff member no longer exists.");
+      return { staff: demoStore.staff.update(row.id, { active: false, closedAt: new Date().toISOString() }) };
+    },
+    async reopen(id) {
+      requirePerm("users.manageStaff");
+      await sleep(latency() / 2);
+      const row = demoStore.staff.find(String(id ?? ""));
+      if (!row) throw httpError(404, "That staff member no longer exists.");
+      return { staff: demoStore.staff.update(row.id, { active: true, closedAt: null }) };
+    },
+    async fine(body) {
+      const actor = requirePerm("users.manageStaff");
+      await sleep(latency() / 2);
+      const row = demoStore.staff.find(String(body.staffId ?? ""));
+      if (!row) throw httpError(404, "That staff member no longer exists.");
+      const v = validateFine(body);
+      if (!v.ok) throw httpError(422, "Please check the fine.", { fields: v.errors });
+      const now = new Date().toISOString();
+      const fine = { id: `fine_demo_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, staffId: row.id, amount: v.value.amount, reason: v.value.reason, date: v.value.date || now.slice(0, 10), createdBy: actor.id, createdAt: now };
+      demoStore.fines.add(fine);
+      const target = demoUserForStaff(row);
+      if (target) noteUser(target.id, "staff.fine", `Fine recorded: ₦${fine.amount.toLocaleString("en-NG")}`, `${fine.reason} — deducted from your salary.`, "/merchant?tab=profile", now);
+      return { fine };
+    },
+    async review(id) {
+      const actor = requirePerm("users.manageStaff");
+      await sleep(latency() / 2);
+      const row = demoStore.feedback.find(String(id ?? ""));
+      if (!row) throw httpError(404, "That feedback no longer exists.");
+      return { feedback: demoStore.feedback.update(row.id, { status: "reviewed", reviewedBy: actor.id, reviewedAt: new Date().toISOString() }) };
+    },
+    async setSelfPhoto(photo) {
+      requirePerm("profile.self");
+      await sleep(latency() / 2);
+      const clean = String(photo ?? "").trim();
+      if (clean && !/^(https?:\/\/|\/|uploads\/|images\/)/.test(clean)) throw httpError(422, "That picture link isn't valid.");
+      const mine = staffForActor(demoStore.staff.list(), actorNow());
+      if (!mine) throw httpError(404, "Your supervisor hasn't created your staff profile yet.");
+      return { staff: demoStore.staff.update(mine.id, { photo: clean }) };
+    },
+  },
+
+  feedback: {
+    async submit(body) {
+      await sleep(latency() / 2);
+      const v = validateFeedback(body);
+      if (!v.ok) throw httpError(422, "Please check your feedback.", { fields: v.errors });
+      const staff = demoStore.staff.find(v.value.staffId);
+      if (!staff || staff.active === false) throw httpError(404, "That staff profile is no longer available.");
+      const now = new Date().toISOString();
+      const fb = { id: `fb_demo_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, ...v.value, status: "new", reviewedBy: null, reviewedAt: null, createdAt: now };
+      demoStore.feedback.add(fb);
+      const supRow = staff.supervisorId ? demoStore.staff.find(staff.supervisorId) : null;
+      const target = demoUserForStaff(supRow) ?? DEMO_USERS.supervisor;
+      const title = fb.kind === "complaint" ? `New complaint about ${staff.name}` : `New ${fb.rating}-star rating for ${staff.name}`;
+      noteUser(target.id, "staff.feedback", title, fb.message || `${fb.rating}-star rating received from a customer.`, "/merchant?tab=team", now);
+      return { feedback: { id: fb.id, status: fb.status, createdAt: fb.createdAt } };
+    },
+  },
+
   // ───────────── merchant ─────────────
   merchant: {
     async session() {
@@ -278,7 +401,8 @@ export const demoApi = {
     },
     /** Keeps the (already compressed) image in this browser and returns a path the menu validator accepts. */
     async uploadImage(dataUrl) {
-      requirePerm("menu.edit");
+      const actor = requireSession();
+      if (!can(actor.role, "menu.edit", actor) && !can(actor.role, "staff.photo", actor)) throw httpError(403, "You don't have access to that.");
       await sleep(latency());
       const clean = String(dataUrl ?? "").trim();
       if (!/^data:image\/(?:webp|png|jpe?g);base64,/.test(clean)) throw httpError(400, "Upload a WebP, PNG or JPEG image.");

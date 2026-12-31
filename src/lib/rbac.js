@@ -2,12 +2,13 @@
  * Roles and permissions shared by /api, the browser console and the demo backend.
  * Pure functions only, so the same rules decide access in every environment.
  */
-export const ROLES = Object.freeze(["client", "staff", "accountant", "manager", "jay"]);
-export const INTERNAL_ROLES = Object.freeze(["staff", "accountant", "manager", "jay"]);
+export const ROLES = Object.freeze(["client", "staff", "supervisor", "accountant", "manager", "jay"]);
+export const INTERNAL_ROLES = Object.freeze(["staff", "supervisor", "accountant", "manager", "jay"]);
 
 export const ROLE_LABELS = Object.freeze({
   client: "Client",
   staff: "Staff",
+  supervisor: "Supervisor",
   accountant: "Accountant",
   manager: "Manager",
   jay: "Jay (Superadmin)",
@@ -15,7 +16,8 @@ export const ROLE_LABELS = Object.freeze({
 
 export const ROLE_SUMMARIES = Object.freeze({
   client: "Order, track receipts and earn loyalty points.",
-  staff: "Kitchen queue, status changes, sold-out toggles and shopping requests.",
+  staff: "Kitchen queue, status changes, sold-out toggles, shopping requests and their own profile QR.",
+  supervisor: "Staff accounts, salaries, duties, deployments, fines, customer feedback and the kitchen queue.",
   accountant: "Read-only orders, full Books and expenditure posting.",
   manager: "Menu, settings, orders, shopping approvals and purchases.",
   jay: "Everything, including users, integrations and system alerts.",
@@ -25,7 +27,12 @@ const GRANTS = {
   client: ["profile.self"],
   staff: [
     "console.access", "orders.view", "orders.updateStatus",
-    "menu.view", "menu.soldOut", "shopping.view", "shopping.request", "profile.self",
+    "menu.view", "menu.soldOut", "shopping.view", "shopping.request", "profile.self", "staff.photo",
+  ],
+  supervisor: [
+    "console.access", "orders.view", "orders.updateStatus",
+    "menu.view", "menu.soldOut", "shopping.view", "shopping.request", "profile.self", "staff.photo",
+    "users.manageStaff", "feedback.view",
   ],
   accountant: [
     "console.access", "orders.view", "orders.viewMoney",
@@ -36,14 +43,14 @@ const GRANTS = {
     "console.access", "overview.view", "orders.view", "orders.viewMoney", "orders.updateStatus",
     "menu.view", "menu.viewPrices", "menu.edit", "menu.soldOut",
     "shopping.view", "shopping.request", "shopping.moderate", "shopping.purchase",
-    "books.view", "books.viewDrafts", "settings.view", "settings.edit", "users.manageStaff", "profile.self",
+    "books.view", "books.viewDrafts", "settings.view", "settings.edit", "users.manageStaff", "feedback.view", "staff.photo", "profile.self",
   ],
   jay: [
     "console.access", "overview.view", "orders.view", "orders.viewMoney", "orders.updateStatus",
     "menu.view", "menu.viewPrices", "menu.edit", "menu.soldOut",
     "shopping.view", "shopping.request", "shopping.moderate", "shopping.purchase",
     "books.view", "books.viewDrafts", "books.post", "settings.view", "settings.edit",
-    "settings.integrations", "users.manageStaff", "users.manageAll", "audit.view", "profile.self",
+    "settings.integrations", "users.manageStaff", "users.manageAll", "feedback.view", "staff.photo", "audit.view", "profile.self",
   ],
 };
 
@@ -73,6 +80,8 @@ export const CONSOLE_TABS = Object.freeze([
   { key: "orders", label: "Orders", permission: "orders.view" },
   { key: "shopping", label: "Shopping", permission: "shopping.view" },
   { key: "books", label: "Books", permission: "books.view" },
+  { key: "team", label: "Team", permission: "users.manageStaff" },
+  { key: "profile", label: "Profile", permission: "console.access" },
   { key: "settings", label: "Settings", permission: "settings.view" },
 ]);
 

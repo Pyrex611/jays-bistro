@@ -6,7 +6,7 @@ import { normalizeSettings } from "../lib/settings.js";
 /** Everything the demo backend persists, in the browser. Keys are namespaced `jb:demo:*`. */
 export const DEMO_PASSWORD = "jays-setup";
 
-const KEY = { menu: "jb:demo:menu", orders: "jb:demo:orders", invoices: "jb:demo:invoices", notify: "jb:demo:notify", alerts: "jb:demo:alerts", pw: "jb:demo:pw", shopping: "jb:demo:shopping", notifications: "jb:demo:notifications", books: "jb:demo:books", profiles: "jb:demo:profiles" };
+const KEY = { menu: "jb:demo:menu", orders: "jb:demo:orders", invoices: "jb:demo:invoices", notify: "jb:demo:notify", alerts: "jb:demo:alerts", pw: "jb:demo:pw", shopping: "jb:demo:shopping", notifications: "jb:demo:notifications", books: "jb:demo:books", profiles: "jb:demo:profiles", staff: "jb:demo:staff", fines: "jb:demo:fines", feedback: "jb:demo:feedback" };
 
 export const DEMO_SHOPPING_SEED = [
   { id: "shop_demo_1", name: "Cooking gas refill", quantity: 1, unit: "bottle", note: "Kitchen 15kg cylinder", priority: "urgent", status: "requested", requestedBy: "demo-staff", requestedByName: "Bala Musa", createdAt: "2026-12-29T07:10:00.000Z", updatedAt: "2026-12-29T07:10:00.000Z", unitPrice: null, totalPrice: null, expenseEntryId: null },
@@ -14,6 +14,21 @@ export const DEMO_SHOPPING_SEED = [
 ];
 
 /** Sample delivery areas so the demo console isn't empty. The merchant edits or deletes them. */
+export const DEMO_STAFF_SEED = [
+  { id: "staff_demo_sup", profileId: "demo-supervisor", name: "Grace Onoja", email: "grace@demo.local", phone: "0806 111 2222", photo: "", role: "supervisor", salary: 180000, duties: "Floor supervision, staff accounts, customer care", outstation: "OLD SCHOOL", supervisorId: null, active: true, createdAt: "2026-11-02T08:00:00.000Z", closedAt: null },
+  { id: "staff_demo_staff", profileId: "demo-staff", name: "Bala Musa", email: "bala@demo.local", phone: "0806 333 4444", photo: "", role: "staff", salary: 90000, duties: "Kitchen prep, grill, packaging", outstation: "TIGER BAR", supervisorId: "staff_demo_sup", active: true, createdAt: "2026-11-10T08:00:00.000Z", closedAt: null },
+  { id: "staff_demo_staff2", profileId: null, name: "Amina Danjuma", email: "amina@demo.local", phone: "0806 555 6666", photo: "", role: "staff", salary: 75000, duties: "Service counter, tea bar", outstation: "OLD SCHOOL", supervisorId: "staff_demo_sup", active: true, createdAt: "2026-12-01T08:00:00.000Z", closedAt: null },
+];
+
+export const DEMO_FINES_SEED = [
+  { id: "fine_demo_1", staffId: "staff_demo_staff", amount: 2000, reason: "Late resumption", date: "2026-12-28", createdBy: "demo-supervisor", createdAt: "2026-12-28T09:00:00.000Z" },
+];
+
+export const DEMO_FEEDBACK_SEED = [
+  { id: "fb_demo_1", staffId: "staff_demo_staff", kind: "rating", rating: 5, message: "Bala was polite and the food came out hot and fast.", customerName: "Ada Obi", customerContact: "", status: "new", reviewedBy: null, reviewedAt: null, createdAt: "2026-12-30T13:20:00.000Z" },
+  { id: "fb_demo_2", staffId: "staff_demo_staff2", kind: "complaint", rating: 2, message: "Waited 25 minutes at the counter before anyone attended to me.", customerName: "Emeka O.", customerContact: "0803 000 1111", status: "reviewed", reviewedBy: "demo-supervisor", reviewedAt: "2026-12-30T18:00:00.000Z", createdAt: "2026-12-30T11:05:00.000Z" },
+];
+
 export const DEMO_ZONES = [
   { id: "high-level", name: "High Level", fee: 500, minOrder: 0, etaMins: [20, 35], enabled: true },
   { id: "north-bank", name: "North Bank", fee: 700, minOrder: 3000, etaMins: [25, 40], enabled: true },
@@ -120,6 +135,49 @@ export const demoStore = {
       demoStorage.set(KEY.profiles, next);
       return next[userId];
     },
+  },
+
+  staff: {
+    list() {
+      let rows = demoStorage.get(KEY.staff);
+      if (!rows) {
+        rows = structuredClone(DEMO_STAFF_SEED);
+        demoStorage.set(KEY.staff, rows);
+      }
+      return rows;
+    },
+    add(row) {
+      demoStorage.set(KEY.staff, [...demoStore.staff.list(), row]);
+      return row;
+    },
+    update(id, patch) {
+      const rows = demoStore.staff.list().map((s) => (s.id === id ? { ...s, ...patch } : s));
+      demoStorage.set(KEY.staff, rows);
+      return rows.find((s) => s.id === id) ?? null;
+    },
+    find: (id) => demoStore.staff.list().find((s) => s.id === id) ?? null,
+  },
+
+  fines: {
+    list: () => demoStorage.get(KEY.fines, DEMO_FINES_SEED),
+    add(row) {
+      demoStorage.set(KEY.fines, [row, ...demoStore.fines.list()]);
+      return row;
+    },
+  },
+
+  feedback: {
+    list: () => demoStorage.get(KEY.feedback, DEMO_FEEDBACK_SEED),
+    add(row) {
+      demoStorage.set(KEY.feedback, [row, ...demoStore.feedback.list()]);
+      return row;
+    },
+    update(id, patch) {
+      const rows = demoStore.feedback.list().map((f) => (f.id === id ? { ...f, ...patch } : f));
+      demoStorage.set(KEY.feedback, rows);
+      return rows.find((f) => f.id === id) ?? null;
+    },
+    find: (id) => demoStore.feedback.list().find((f) => f.id === id) ?? null,
   },
 
   orders: {

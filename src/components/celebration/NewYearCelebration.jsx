@@ -101,7 +101,8 @@ export default function NewYearCelebration() {
   const visible = Boolean(timer || final || celebrate);
   const panelRef = useRef(null);
   useBodyScrollLock(visible);
-  useEscapeKey(celebrate || timer, () => ny?.dismissCelebration?.());
+  useEscapeKey(celebrate, () => ny?.dismissCelebration?.());
+  useEscapeKey(timer, () => ny?.closeTimer?.());
   useEffect(() => {
     if (celebrate) panelRef.current?.focus();
   }, [celebrate]);
@@ -113,9 +114,10 @@ export default function NewYearCelebration() {
     const cells = [[days, "Days"], [hours, "Hours"], [minutes, "Mins"], [seconds, "Secs"]];
     return (
       <div
-        className="fixed inset-0 z-[100] flex items-center justify-center overflow-hidden bg-espresso-950/95 px-6 text-center text-oat-50 backdrop-blur-md"
+        onClick={() => ny.closeTimer?.()}
+        className="fixed inset-0 z-[100] flex cursor-pointer items-center justify-center overflow-hidden bg-espresso-950/95 px-6 text-center text-oat-50 backdrop-blur-md"
         role="timer"
-        aria-label={`${formatCountdownLong(ny.msLeft)} to New Year ${ny.year}`}
+        aria-label={`${formatCountdownLong(ny.msLeft)} to New Year ${ny.year}. Tap anywhere to close.`}
         data-newyear-phase="timer"
       >
         <div aria-hidden="true" className={GLOW_FINAL} />

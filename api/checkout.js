@@ -1,7 +1,11 @@
+import crypto from "node:crypto";
 import { allow, baseUrl, fail, ok, parseBody } from "./_lib/http.js";
 import { requireStorage } from "./_lib/guard.js";
 import { loadMenuDoc } from "./_lib/menuStore.js";
 import { optionalUserId } from "./_lib/rbac.js";
+import { getDb, dbReady } from "./_lib/db.js";
+import { notifyActors } from "./_lib/notify.js";
+import { validateFeedback } from "../src/lib/staff.js";
 import { resolveOrderLines } from "../src/lib/orderLines.js";
 import { addAttempt, buildInvoice, saveInvoice, validateCustomer } from "./_lib/invoices.js";
 import { initializeTransaction, paystackMode } from "./_lib/paystack.js";
@@ -17,10 +21,51 @@ import { getOpenStatus } from "../src/lib/hours.js";
  *
  * Prices, availability, delivery fee and minimum order are all decided HERE from the live menu.
  */
+async function submitStaffFeedback(req, res, body) {
+  if (!dbReady()) return fail(res, 503, "Feedback isn't connected yet.", { code: "db_not_configured" });
+  const v = validateFeedback(body);
+  if (!v.ok) return fail(res, 422, "Please check your feedback.", { fields: v.errors });
+  const db = getDb();
+  const [staff] = await db.list("staff_members", { where: { id: v.value.staffId }, limit: 1 });
+  if (!staff || staff.active === false) return fail(res, 404, "That staff profile is no longer available.");
+  const now = new Date().toISOString();
+  const row = { id: `fb_${crypto.randomUUID()}`, ...v.value, status: "new", reviewedBy: null, reviewedAt: null, createdAt: now };
+  await db.insert("staff_feedback", row);
+
+  let targets = { userIds: [] };
+  if (staff.supervisorId) {
+    const rows = await db.list("staff_members", {});
+    const supervisor = rows.find((r) => r.id === staff.supervisorId);
+    if (supervisor) {
+      if (supervisor.profileId) targets = { userIds: [supervisor.profileId] };
+      else if (supervisor.email) {
+        const found = await db.list("profiles", { where: { email: supervisor.email.toLowerCase() }, limit: 1 }).catch(() => []);
+        if (found[0]) targets = { userIds: [found[0].id] };
+      }
+    }
+  }
+  if (!targets.userIds.length) {
+    const supervisors = await db.list("profiles", { where: { role: "supervisor" } }).catch(() => []);
+    targets = supervisors.some((p) => p && p.active !== false) ? { roles: ["supervisor"] } : { roles: ["manager", "jay"] };
+  }
+  const title = row.kind === "complaint" ? `New complaint about ${staff.name}` : `New ${row.rating}-star rating for ${staff.name}`;
+  const message = row.message || `${row.rating}-star rating received from a customer.`;
+  await notifyActors({
+    ...targets,
+    type: "staff.feedback",
+    title,
+    body: message,
+    link: "/merchant?tab=team",
+    email: { subject: title, text: `${message}\n\nOpen the console: ${baseUrl(req)}/merchant?tab=team` },
+  }).catch(() => {});
+  return ok(res, { feedback: { id: row.id, status: row.status, createdAt: row.createdAt } });
+}
+
 export default async function handler(req, res) {
   if (!allow(req, res, ["POST"])) return;
-  if (!requireStorage(res)) return;
   const body = parseBody(req);
+  if (body.action === "staff_feedback") return submitStaffFeedback(req, res, body);
+  if (!requireStorage(res)) return;
 
   const doc = await loadMenuDoc();
   const settings = doc.settings;

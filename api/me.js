@@ -1,14 +1,25 @@
+import crypto from "node:crypto";
 import { allow, fail, ok, parseBody, requireAjax } from "./_lib/http.js";
 import { resolveActor } from "./_lib/rbac.js";
 import { getDb, dbReady, dbConfigured } from "./_lib/db.js";
+import { notifyActors } from "./_lib/notify.js";
 import { getStorage, storageConfigured } from "./_lib/storage.js";
+import { can } from "../src/lib/rbac.js";
 import { validateProfileUpdate, publicProfile, orderHistoryEntry, loyaltySpendFromOrders } from "../src/lib/account.js";
+import {
+  OUTSTATIONS, validateStaffCreate, validateStaffPatch, validateFine, publicStaff, staffForActor,
+} from "../src/lib/staff.js";
 
 /**
- * /api/me — the signed-in user's account (roles from the server, never the browser).
- *   GET           → { authenticated, user, profile, auth }   (profile = name, phone, address, synced favourites)
- *   GET ?orders=1 → { authenticated, user, profile, orders, spend }  (paid receipts owned by this user + loyalty spend)
- *   PATCH         → update fullName · phone · address · favoriteIds (Supabase accounts only)
+ * /api/me — the signed-in user's account + internal staff/team management (kept on this function to stay within the
+ * Vercel 12-function cap).
+ *   GET                      → { authenticated, user, profile, auth }
+ *   GET ?orders=1            → paid receipts owned by this user + loyalty spend
+ *   GET ?staff=1             → the caller's own staff roster row + fines (for the Profile tab QR)
+ *   GET ?team=1              → full roster, fines and customer feedback (supervisor+)
+ *   GET ?staff_public=<id>   → public staff card shown on the customer feedback page (name/photo/outstation)
+ *   PATCH                    → update fullName · phone · address · favoriteIds (Supabase accounts only)
+ *   POST (ajax)              → team actions: create · update · close · reopen · fine · review · self_photo
  */
 
 const authInfo = () => ({ supabase: dbConfigured(), password: true });
@@ -42,13 +53,171 @@ async function ownOrders(actor) {
   return { orders, spend: loyaltySpendFromOrders(orders) };
 }
 
+async function profileByEmail(email) {
+  if (!email) return null;
+  const rows = await getDb().list("profiles", { where: { email: email.toLowerCase() }, limit: 1 }).catch(() => []);
+  return rows[0] ?? null;
+}
+
+async function teamData() {
+  const db = getDb();
+  const [staff, fines, feedback] = await Promise.all([
+    db.list("staff_members", { order: "createdAt.asc" }),
+    db.list("staff_fines", { order: "createdAt.desc", limit: 500 }),
+    db.list("staff_feedback", { order: "createdAt.desc", limit: 200 }),
+  ]);
+  return { staff, fines, feedback, outstations: OUTSTATIONS };
+}
+
+/** Public feedback submission lives in /api/checkout; this handles the supervisor-side actions. */
+async function handleTeamPost(req, res, actor) {
+  if (!requireAjax(req, res)) return;
+  if (!actor) return fail(res, 401, "Please sign in.");
+  const body = parseBody(req);
+  const action = String(body.action ?? "");
+
+  if (action === "self_photo") {
+    if (!can(actor.role, "profile.self", actor)) return fail(res, 403, "You don't have access to that.");
+    if (!dbReady()) return fail(res, 503, "Connect Supabase to update your picture.", { code: "db_not_configured" });
+    const db = getDb();
+    const rows = await db.list("staff_members", {});
+    const mine = staffForActor(rows, actor);
+    if (!mine) return fail(res, 404, "Your supervisor hasn't created your staff profile yet.");
+    const photo = String(body.photo ?? "").trim();
+    if (photo && !/^(https?:\/\/|\/|uploads\/|images\/)/.test(photo)) return fail(res, 422, "That picture link isn't valid.");
+    if (photo.length > 600) return fail(res, 422, "That picture link is too long.");
+    const [updated] = await db.update("staff_members", { id: mine.id }, { photo });
+    return ok(res, { staff: updated ?? { ...mine, photo } });
+  }
+
+  if (!can(actor.role, "users.manageStaff", actor)) return fail(res, 403, "You don't have access to that.");
+  if (!dbReady()) return fail(res, 503, "Connect Supabase to manage staff.", { code: "db_not_configured" });
+  const db = getDb();
+  const now = new Date().toISOString();
+  const staffId = String(body.staffId ?? "");
+
+  if (action === "create") {
+    const v = validateStaffCreate(body);
+    if (!v.ok) return fail(res, 422, "Please check the staff details.", { fields: v.errors });
+    const profile = await profileByEmail(v.value.email);
+    const row = {
+      id: `staff_${crypto.randomUUID()}`,
+      profileId: profile?.id ?? null,
+      ...v.value,
+      active: true,
+      createdAt: now,
+      closedAt: null,
+    };
+    await db.insert("staff_members", row);
+    if (profile) await db.update("profiles", { id: profile.id }, { role: row.role, active: true });
+    return ok(res, { staff: row });
+  }
+
+  if (action === "review") {
+    const feedbackId = String(body.id ?? "");
+    if (!feedbackId) return fail(res, 400, "Missing feedback id.");
+    const [updated] = await db.update("staff_feedback", { id: feedbackId }, { status: "reviewed", reviewedBy: actor.id, reviewedAt: now });
+    if (!updated) return fail(res, 404, "That feedback no longer exists.");
+    return ok(res, { feedback: updated });
+  }
+
+  if (!staffId) return fail(res, 400, "Missing staff member.");
+  const [current] = await db.list("staff_members", { where: { id: staffId }, limit: 1 });
+  if (!current) return fail(res, 404, "That staff member no longer exists.");
+  const linkedProfileId = current.profileId || (await profileByEmail(current.email))?.id || null;
+
+  if (action === "update") {
+    const v = validateStaffPatch(body);
+    if (!v.ok) return fail(res, 422, "Please check the staff details.", { fields: v.errors });
+    const patch = { ...v.patch };
+    if (patch.email && patch.email !== current.email) {
+      const profile = await profileByEmail(patch.email);
+      if (profile) patch.profileId = profile.id;
+    }
+    const [updated] = await db.update("staff_members", { id: staffId }, patch);
+    if (linkedProfileId && patch.role) await db.update("profiles", { id: linkedProfileId }, { role: patch.role });
+    return ok(res, { staff: updated ?? { ...current, ...patch } });
+  }
+
+  if (action === "close") {
+    const [updated] = await db.update("staff_members", { id: staffId }, { active: false, closedAt: now });
+    if (linkedProfileId) await db.update("profiles", { id: linkedProfileId }, { active: false });
+    return ok(res, { staff: updated ?? { ...current, active: false, closedAt: now } });
+  }
+
+  if (action === "reopen") {
+    const [updated] = await db.update("staff_members", { id: staffId }, { active: true, closedAt: null });
+    if (linkedProfileId) await db.update("profiles", { id: linkedProfileId }, { active: true });
+    return ok(res, { staff: updated ?? { ...current, active: true, closedAt: null } });
+  }
+
+  if (action === "fine") {
+    const v = validateFine(body);
+    if (!v.ok) return fail(res, 422, "Please check the fine.", { fields: v.errors });
+    const fine = {
+      id: `fine_${crypto.randomUUID()}`,
+      staffId,
+      amount: v.value.amount,
+      reason: v.value.reason,
+      date: v.value.date || now.slice(0, 10),
+      createdBy: actor.id,
+      createdAt: now,
+    };
+    await db.insert("staff_fines", fine);
+    if (linkedProfileId) {
+      await notifyActors({
+        userIds: [linkedProfileId],
+        type: "staff.fine",
+        title: `Fine recorded: ₦${fine.amount.toLocaleString("en-NG")}`,
+        body: `${fine.reason} — deducted from your salary.`,
+        link: "/merchant?tab=profile",
+        now,
+      }).catch(() => {});
+    }
+    return ok(res, { fine });
+  }
+
+  return fail(res, 400, "Unknown action.");
+}
+
 export default async function handler(req, res) {
-  if (!allow(req, res, ["GET", "PATCH"])) return;
+  if (!allow(req, res, ["GET", "PATCH", "POST"])) return;
+  const body = parseBody(req);
+
   const actor = await resolveActor(req);
 
   if (req.method === "GET") {
     const url = new URL(req.url, "http://x");
-    const wantsOrders = (req.query?.orders ?? url.searchParams.get("orders")) === "1";
+    const flag = (key) => (req.query?.[key] ?? url.searchParams.get(key)) === "1";
+    const wantsOrders = flag("orders");
+    const wantsTeam = flag("team");
+    const wantsStaff = flag("staff");
+    const publicId = req.query?.staff_public ?? url.searchParams.get("staff_public");
+
+    if (publicId) {
+      if (!dbReady()) return fail(res, 503, "Feedback isn't connected yet.", { code: "db_not_configured" });
+      const [row] = await getDb().list("staff_members", { where: { id: String(publicId) }, limit: 1 });
+      if (!row || row.active === false) return fail(res, 404, "That staff profile is no longer available.");
+      return ok(res, { staff: publicStaff(row) });
+    }
+
+    if (wantsTeam) {
+      if (!actor) return fail(res, 401, "Please sign in.");
+      if (!can(actor.role, "users.manageStaff", actor)) return fail(res, 403, "You don't have access to that.");
+      if (!dbReady()) return fail(res, 503, "Connect Supabase to manage staff.", { code: "db_not_configured" });
+      return ok(res, await teamData());
+    }
+
+    if (wantsStaff) {
+      if (!actor) return fail(res, 401, "Please sign in.");
+      if (!dbReady()) return ok(res, { staff: null, fines: [], outstations: OUTSTATIONS });
+      const db = getDb();
+      const rows = await db.list("staff_members", {});
+      const mine = staffForActor(rows, actor);
+      const fines = mine ? await db.list("staff_fines", { where: { staffId: mine.id }, order: "createdAt.desc", limit: 100 }) : [];
+      return ok(res, { staff: mine, fines, outstations: OUTSTATIONS });
+    }
+
     if (!actor) return ok(res, { authenticated: false, user: null, profile: null, auth: authInfo() });
     const profile = await loadProfile(actor);
     if (wantsOrders) {
@@ -59,12 +228,14 @@ export default async function handler(req, res) {
     return ok(res, { authenticated: true, user: actor, profile, auth: authInfo() });
   }
 
+  if (req.method === "POST") return handleTeamPost(req, res, actor);
+
   if (!requireAjax(req, res)) return;
   if (!actor) return fail(res, 401, "Please sign in.");
   if (actor.via !== "supabase") return fail(res, 403, "Sign in with Google or an email code to save your profile.");
   if (!dbReady()) return fail(res, 503, "Connect Supabase to save your profile.", { code: "db_not_configured" });
 
-  const v = validateProfileUpdate(parseBody(req));
+  const v = validateProfileUpdate(body);
   if (!v.ok) return fail(res, 422, "Please check your details.", { fields: v.errors });
 
   const dbPatch = {};

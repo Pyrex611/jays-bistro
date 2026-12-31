@@ -4,7 +4,7 @@ import { NewYearContext } from "../context/NewYearContext.js";
 import NewYearCountdown from "../components/layout/NewYearCountdown.jsx";
 import NewYearCelebration from "../components/celebration/NewYearCelebration.jsx";
 
-const base = { year: 2027, targetMs: 0, dismissed: false, dismissCelebration: () => {}, openTimer: () => {}, active: true, testOverride: false, isPreview: false };
+const base = { year: 2027, targetMs: 0, dismissed: false, closeTimer: () => {}, dismissCelebration: () => {}, openTimer: () => {}, active: true, testOverride: false, isPreview: false };
 
 describe("New Year UI", () => {
   it("header pill shows compact countdown and opens the live timer", () => {
@@ -30,6 +30,7 @@ describe("New Year UI", () => {
       </NewYearContext.Provider>,
     );
     expect(html).toContain('data-newyear-phase="timer"');
+    expect(html).toContain("Tap anywhere to close.");
     expect(html).toContain("Bistro");
     expect(html).toContain("New Year 2027");
     expect(html).toContain(">03<");

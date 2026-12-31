@@ -6,10 +6,22 @@ import {
 import { defaultMenuDoc } from "../lib/menuDoc.js";
 
 describe("roles and permissions", () => {
-  it("defines the five account types with labels", () => {
-    expect(ROLES).toEqual(["client", "staff", "accountant", "manager", "jay"]);
+  it("defines the six account types with labels", () => {
+    expect(ROLES).toEqual(["client", "staff", "supervisor", "accountant", "manager", "jay"]);
     expect(ROLE_LABELS.jay).toContain("Superadmin");
-    expect(ROLES.filter(isInternalRole)).toEqual(["staff", "accountant", "manager", "jay"]);
+    expect(ROLES.filter(isInternalRole)).toEqual(["staff", "supervisor", "accountant", "manager", "jay"]);
+  });
+
+  it("lets supervisor+ manage staff and read feedback, but not integrations or all users", () => {
+    for (const role of ["supervisor", "manager", "jay"]) {
+      expect(can(role, "users.manageStaff")).toBe(true);
+      expect(can(role, "feedback.view")).toBe(true);
+    }
+    expect(can("staff", "users.manageStaff")).toBe(false);
+    expect(can("accountant", "users.manageStaff")).toBe(false);
+    expect(can("supervisor", "settings.integrations")).toBe(false);
+    expect(can("supervisor", "users.manageAll")).toBe(false);
+    expect(can("supervisor", "menu.edit")).toBe(false);
   });
 
   it("keeps least privilege: staff have no money, pricing, settings or books access", () => {
@@ -49,9 +61,10 @@ describe("console tabs by role", () => {
   const keys = (role) => tabsForRole(role).map((t) => t.key);
 
   it("gives each role only the tabs it may use", () => {
-    expect(keys("staff")).toEqual(["menu", "orders", "shopping"]);
-    expect(keys("accountant")).toEqual(["menu", "orders", "shopping", "books"]);
-    expect(keys("manager")).toEqual(["overview", "menu", "home", "orders", "shopping", "books", "settings"]);
+    expect(keys("staff")).toEqual(["menu", "orders", "shopping", "profile"]);
+    expect(keys("supervisor")).toEqual(["menu", "orders", "shopping", "team", "profile"]);
+    expect(keys("accountant")).toEqual(["menu", "orders", "shopping", "books", "profile"]);
+    expect(keys("manager")).toEqual(["overview", "menu", "home", "orders", "shopping", "books", "team", "profile", "settings"]);
     expect(keys("jay")).toContain("settings");
     expect(keys("client")).toEqual([]);
   });

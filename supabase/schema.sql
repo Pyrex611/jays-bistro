@@ -9,7 +9,7 @@ create table if not exists public.profiles (
   phone text not null default '',
   address text not null default '',
   "favoriteIds" jsonb not null default '[]'::jsonb,
-  role text not null default 'client' check (role in ('client', 'staff', 'accountant', 'manager', 'jay')),
+  role text not null default 'client' check (role in ('client', 'staff', 'supervisor', 'accountant', 'manager', 'jay')),
   active boolean not null default true,
   can_purchase boolean not null default false,
   created_at timestamptz not null default now()
@@ -19,6 +19,10 @@ create table if not exists public.profiles (
 alter table public.profiles add column if not exists phone text not null default '';
 alter table public.profiles add column if not exists address text not null default '';
 alter table public.profiles add column if not exists "favoriteIds" jsonb not null default '[]'::jsonb;
+
+-- Supervisor role (staff management, deployments, fines and customer feedback).
+alter table public.profiles drop constraint if exists profiles_role_check;
+alter table public.profiles add constraint profiles_role_check check (role in ('client', 'staff', 'supervisor', 'accountant', 'manager', 'jay'));
 
 -- New sign-ins start as clients; Jay promotes team members in the table below.
 create or replace function public.handle_new_user()
@@ -104,6 +108,53 @@ create table if not exists public.book_entries (
 );
 create index if not exists book_entries_month on public.book_entries (month, "createdAt" desc);
 
+-- Staff roster managed by supervisors+: identity, picture, salary, duties, outstation deployment and supervisor link.
+create table if not exists public.staff_members (
+  id text primary key,
+  "profileId" uuid,
+  name text not null,
+  email text not null default '',
+  phone text not null default '',
+  photo text not null default '',
+  role text not null default 'staff' check (role in ('staff', 'supervisor')),
+  salary integer not null default 0 check (salary >= 0),
+  duties text not null default '',
+  outstation text not null default 'OLD SCHOOL',
+  "supervisorId" text,
+  active boolean not null default true,
+  "createdAt" timestamptz not null default now(),
+  "closedAt" timestamptz
+);
+create index if not exists staff_members_email on public.staff_members (lower(email));
+
+-- Fines deducted from a staff member's salary.
+create table if not exists public.staff_fines (
+  id text primary key,
+  "staffId" text not null references public.staff_members (id) on delete cascade,
+  amount integer not null check (amount > 0),
+  reason text not null,
+  date text not null,
+  "createdBy" text,
+  "createdAt" timestamptz not null default now()
+);
+create index if not exists staff_fines_staff on public.staff_fines ("staffId", "createdAt" desc);
+
+-- Customer ratings/complaints from a staff QR, routed to that staff member's supervisor.
+create table if not exists public.staff_feedback (
+  id text primary key,
+  "staffId" text not null references public.staff_members (id) on delete cascade,
+  kind text not null default 'rating' check (kind in ('rating', 'complaint')),
+  rating smallint not null default 0 check (rating >= 0 and rating <= 5),
+  message text not null default '',
+  "customerName" text not null default '',
+  "customerContact" text not null default '',
+  status text not null default 'new' check (status in ('new', 'reviewed')),
+  "reviewedBy" text,
+  "reviewedAt" timestamptz,
+  "createdAt" timestamptz not null default now()
+);
+create index if not exists staff_feedback_staff on public.staff_feedback ("staffId", "createdAt" desc);
+
 create table if not exists public.audit_log (
   id bigserial primary key,
   actor uuid,
@@ -122,6 +173,9 @@ alter table public.shopping_items enable row level security;
 alter table public.notifications enable row level security;
 alter table public.book_entries enable row level security;
 alter table public.audit_log enable row level security;
+alter table public.staff_members enable row level security;
+alter table public.staff_fines enable row level security;
+alter table public.staff_feedback enable row level security;
 
 drop policy if exists "profiles read own" on public.profiles;
 create policy "profiles read own" on public.profiles for select using (id = auth.uid());
@@ -130,4 +184,5 @@ create policy "profiles read own" on public.profiles for select using (id = auth
 --   update public.profiles set role = 'jay' where email = 'you@example.com';
 --   update public.profiles set role = 'manager' where email = 'manager@example.com';
 --   update public.profiles set role = 'staff', can_purchase = true where email = 'storekeeper@example.com';
+--   update public.profiles set role = 'supervisor' where email = 'supervisor@example.com';
 --   update public.profiles set active = false where email = 'former-staff@example.com';

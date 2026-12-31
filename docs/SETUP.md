@@ -81,7 +81,8 @@ server-only keys; public bucket URLs work directly for dish photos. Cost at this
 
 1. Create a project at **supabase.com** (closest region to Nigeria, e.g. `eu-west-1` / `eu-central-1`).
 2. **Database schema:** Dashboard → **SQL Editor** → New query → paste [`supabase/schema.sql`](../supabase/schema.sql)
-   → **Run**. Safe to re-run; creates/updates `profiles` (phone, address, `"favoriteIds"`, role, active,
+   → **Run**. Safe to re-run; creates/updates `profiles` (phone, address, `"favoriteIds"`, role incl. supervisor, active,
+   `staff_members`, `staff_fines`, `staff_feedback`;
    `can_purchase`), `shopping_items`, `notifications`, `book_entries`, `audit_log`, the new-user trigger and RLS.
 3. **API keys:** Dashboard → **Project Settings → API**:
    - Project URL → `VITE_SUPABASE_URL`
@@ -160,6 +161,7 @@ server-only keys; public bucket URLs work directly for dish photos. Cost at this
    update public.profiles set role = 'accountant' where email = 'accountant@example.com';
    update public.profiles set role = 'staff' where email = 'staff@example.com';
    update public.profiles set role = 'staff', can_purchase = true where email = 'storekeeper@example.com';
+   update public.profiles set role = 'supervisor' where email = 'supervisor@example.com';
    update public.profiles set active = false where email = 'former@example.com';
    ```
    Role changes apply on the next API request; `active = false` revokes access immediately.

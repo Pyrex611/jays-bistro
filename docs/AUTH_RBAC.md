@@ -6,16 +6,16 @@ server in every `/api` handler (`requireRole`). The browser never decides permis
 
 ## Roles
 
-| Area | Client | Staff | Accountant | Manager | Jay (superadmin) |
-|---|---|---|---|---|---|
-| Sign-in | Google or email code | Google (invite) | Google (invite) | Google (invite) | Google (+ owner password break-glass) |
-| Console tabs | — | Menu (sold-out), Orders, Shopping | Menu (prices, read-only), Orders (read-only), Shopping, Books | Overview, Menu, Home, Orders, Shopping, Books, Settings (no Go-live/Security integrations) | Everything |
-| Orders | — | Kitchen queue; first name, items, no phone/prices/payment ref | Full totals, no status changes | Full + analytics + status workflow | Full |
+| Area | Client | Staff | Supervisor | Accountant | Manager | Jay (superadmin) |
+|---|---|---|---|---|---|---|
+| Sign-in | Google or email code | Google (email linked by supervisor) | Google (email linked by supervisor) | Google (invite) | Google (invite) | Google (+ owner password break-glass) |
+| Console tabs | — | Menu (sold-out), Orders, Shopping, Profile | Menu (sold-out), Orders, Shopping, Team, Profile | Menu (prices, read-only), Orders (read-only), Shopping, Books, Profile | Overview, Menu, Home, Orders, Shopping, Books, Team, Profile, Settings (no Go-live/Security integrations) | Everything |
+| Orders | — | Kitchen queue; first name, items, no phone/prices/payment ref | Kitchen queue (same as staff) | Full totals, no status changes | Full + analytics + status workflow | Full |
 | Menu | — | Sold-out toggle only (`PATCH /api/merchant/menu`) | Read with prices | Edit + publish | Edit + publish |
-| Shopping | — | Request, cancel own, see list | Request, see list, **fill missing prices** | Approve, prioritise, order, purchase, cancel | Same as manager |
+| Shopping | — | Request, cancel own, see list | Request, cancel own, see list | Request, see list, **fill missing prices** | Approve, prioritise, order, purchase, cancel | Same as manager |
 | Books | — | — | View + post expenses | View drafts + priced purchases | View + post |
 | Settings | — | — | — | Everything except Go-live/Security integrations | Everything |
-| Users | — | — | — | Manage staff (next phase) | All roles |
+| Staff / Team | — | Own profile + feedback QR | Create/close staff accounts, salaries, duties, deployment (OLD SCHOOL / TIGER BAR), fines, feedback inbox | — | Same as supervisor | All roles + integrations |
 
 Purchasing (`order`, `purchase`) is allowed for **manager and above**, plus any internal staff member whose profile
 has `can_purchase = true` (Jay grants it). Client accounts have no console access; guest checkout still works.
@@ -37,6 +37,22 @@ Guest checkout is unchanged. Signing in (Google or email code) unlocks, through 
 
 Demo parity: the demo `client` role has the same account flow stored in `jb:demo:profiles`; orders paid while signed
 in carry the demo user id; guests' orders stay unattached.
+
+## Staff accounts, fines, deployments & feedback
+
+- **Roster** (`staff_members`): name, email, phone, picture, role (`staff` / `supervisor`), monthly salary, duties,
+  outstation (`OLD SCHOOL`, `TIGER BAR`) and supervisor link. Creating a staff account with an email that already has a
+  `profiles` row links and promotes it; closing an account sets both the roster row and linked profile inactive.
+  `POST /api/me?team=1` actions: `create`, `update`, `close`, `reopen`, `fine`, `review`, `self_photo`.
+- **Supervisor+** (`supervisor`, `manager`, `jay`) manage the roster and read customer feedback (`users.manageStaff`,
+  `feedback.view`); staff only see their own row (`GET /api/me?staff=1`).
+- **Fines** (`staff_fines`): amount, reason, date; deducted from salary. Net pay = salary − all recorded fines (floored
+  at 0). Staff see their own payroll summary and fines on the **Profile** tab.
+- **Profile QR**: each staff profile renders a QR for `/feedback?staff=<id>`. Customers scan, choose Rating or
+  Complaint, stars/message and optional contact; `POST /api/checkout { action: "staff_feedback" }` saves it
+  (`staff_feedback`) and notifies that staff member's supervisor (in-app + best-effort Brevo email), falling back to
+  all supervisors, then managers + Jay. Public staff lookup exposes only name, photo, role and outstation.
+- **Demo parity**: six demo accounts (supervisor added), seeded roster/fines/feedback in `jb:demo:*`.
 
 ## Shopping list → expenditures
 

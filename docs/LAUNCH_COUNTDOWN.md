@@ -6,7 +6,8 @@ A New Year countdown is built into the storefront (and all routes):
   whenever a test override is present), ticking in **Africa/Lagos** time (UTC+1, no DST). The accessible label says
   e.g. “New Year 2027 in 12 days 4 hours. Open the countdown timer.”
 - **Central live timer**: clicking the pill opens a full-screen timer showing the **current** count as
-  days / hours / mins / secs cells, with the logo and “JAY'S BISTRO” beneath it. It keeps ticking live; Esc closes it.
+  days / hours / mins / secs cells, with the logo and “JAY'S BISTRO” beneath it. It keeps ticking live; **click anywhere**
+  on screen (or press Esc) closes the timer without affecting the real midnight celebration.
 - **Final 10 seconds**: the countdown hands off to a centred full-screen overlay showing **10 → 1** with a pop
   animation, the logo and “JAY'S BISTRO”.
 - **Midnight**: the overlay turns into a **Happy New Year!** celebration with canvas fireworks, the new year and a
@@ -18,6 +19,7 @@ A New Year countdown is built into the storefront (and all routes):
 
 - **Click the New Year pill in the header** → opens the central **live timer** (the current count, not the final 10s).
   The timer is display-only — there is no click-to-skip; only the real countdown reaching zero starts the celebration.
+  Clicking anywhere on the timer (or pressing Esc) closes it.
 - **Click anywhere on the celebration** or press Esc to dismiss it and return to the menu.
 - To preview the celebration on demand, use `/?ny=celebrate` (or `/?ny=3` to watch the final 10s hand off automatically).
 

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  BookOpen, LayoutDashboard, LayoutTemplate, Loader2, Menu, ReceiptText, Settings, ShoppingBasket, UtensilsCrossed,
+  BookOpen, LayoutDashboard, LayoutTemplate, Loader2, Menu, ReceiptText, Settings, ShoppingBasket, User, Users, UtensilsCrossed,
 } from "lucide-react";
 import LoginPanel from "../components/auth/LoginPanel.jsx";
 import OverviewPanel from "../components/merchant/OverviewPanel.jsx";
@@ -13,6 +13,8 @@ import BooksPanel from "../components/merchant/BooksPanel.jsx";
 import StaffMenuPanel from "../components/merchant/StaffMenuPanel.jsx";
 import NotificationsBell from "../components/merchant/NotificationsBell.jsx";
 import ConsoleSidebar from "../components/merchant/ConsoleSidebar.jsx";
+import StaffPanel from "../components/merchant/StaffPanel.jsx";
+import StaffProfilePanel from "../components/merchant/StaffProfilePanel.jsx";
 import { Badge } from "../components/merchant/fields.jsx";
 import { Sheet, Switch, btnGhost, btnPrimary } from "../components/merchant/ui.jsx";
 import { SITE, assetUrl } from "../config/site.js";
@@ -30,6 +32,8 @@ const TAB_ICONS = {
   orders: ReceiptText,
   shopping: ShoppingBasket,
   books: BookOpen,
+  team: Users,
+  profile: User,
   settings: Settings,
 };
 
@@ -42,7 +46,10 @@ function Console({ user, can, mustChangePassword, demo, capabilities, onSignedOu
   const defaultTab = mustChangePassword
     ? "settings"
     : can("overview.view") ? "overview" : user.role === "accountant" ? "books" : "orders";
-  const [tab, setTab] = useState(defaultTab);
+  const [tab, setTab] = useState(() => {
+    const wanted = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("tab") : null;
+    return tabs.some((t) => t.key === wanted) ? wanted : defaultTab;
+  });
   const [section, setSection] = useState(mustChangePassword ? "security" : null);
   const [saved, setSaved] = useState(null);
   const [draft, setDraft] = useState(null);
@@ -150,7 +157,7 @@ function Console({ user, can, mustChangePassword, demo, capabilities, onSignedOu
   if (!draft) return <div className="flex min-h-svh items-center justify-center bg-oat-100" role="status" aria-label="Loading"><Loader2 className="animate-spin text-leaf-700" /></div>;
 
   const settings = draft.settings;
-  const showPublish = can("menu.edit") && dirty && !["orders", "shopping", "books"].includes(tab);
+  const showPublish = can("menu.edit") && dirty && !["orders", "shopping", "books", "team", "profile"].includes(tab);
 
   return (
     <div className="min-h-svh bg-oat-100 text-ink-900 lg:pl-64">
@@ -208,6 +215,8 @@ function Console({ user, can, mustChangePassword, demo, capabilities, onSignedOu
           {tab === "orders" && <OrdersPanel canTrack={can("orders.updateStatus") && canTrack} showMoney={can("orders.viewMoney")} />}
           {tab === "shopping" && <ShoppingPanel user={user} can={can} />}
           {tab === "books" && <BooksPanel can={can} />}
+          {tab === "team" && can("users.manageStaff") && <StaffPanel demo={demo} />}
+          {tab === "profile" && <StaffProfilePanel user={user} />}
           {tab === "settings" && <SettingsPanel draft={draft} setDraft={setDraft} capabilities={capabilities} demo={demo} section={section} forcePasswordChange={mustChangePassword} onPasswordChanged={onPasswordChanged} onLogout={onSignedOut} onMenuRestored={reloadMenu} can={can} />}
         </main>
       </div>

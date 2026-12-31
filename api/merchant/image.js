@@ -1,7 +1,8 @@
 import crypto from "node:crypto";
 import { allow, fail, ok, parseBody, requireAjax } from "../_lib/http.js";
 import { requireStorage } from "../_lib/guard.js";
-import { requireRole } from "../_lib/rbac.js";
+import { resolveActor } from "../_lib/rbac.js";
+import { can } from "../../src/lib/rbac.js";
 import { getStorage } from "../_lib/storage.js";
 
 const MAX_BYTES = 1_500_000; // the portal compresses to well under this before uploading
@@ -18,7 +19,9 @@ export default async function handler(req, res) {
   if (!allow(req, res, ["POST"])) return;
   if (!requireStorage(res)) return;
   if (!requireAjax(req, res)) return;
-  if (!(await requireRole(req, res, "menu.edit"))) return;
+  const actor = await resolveActor(req);
+  if (!actor) return fail(res, 401, "Please sign in.");
+  if (!can(actor.role, "menu.edit", actor) && !can(actor.role, "staff.photo", actor)) return fail(res, 403, "You don't have access to that.");
 
   const rawDataUrl = String(parseBody(req).dataUrl ?? "").trim();
   const match = /^data:image\/(?:webp|png|jpe?g);base64,([A-Za-z0-9+/=\s]+)$/.exec(rawDataUrl);

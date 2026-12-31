@@ -119,6 +119,53 @@ export const api = {
     },
   },
 
+  staff: {
+    async myProfile() {
+      const d = await demo();
+      return d ? d.staff.myProfile() : request("/api/me?staff=1", { portal: true });
+    },
+    async team() {
+      const d = await demo();
+      return d ? d.staff.team() : request("/api/me?team=1", { portal: true });
+    },
+    async publicProfile(id) {
+      const d = await demo();
+      return d ? d.staff.publicProfile(id) : request(`/api/me?staff_public=${encodeURIComponent(id)}`);
+    },
+    async create(input) {
+      const d = await demo();
+      return d ? d.staff.create(input) : request("/api/me?team=1", { method: "POST", body: { action: "create", ...input }, portal: true });
+    },
+    async update(input) {
+      const d = await demo();
+      return d ? d.staff.update(input) : request("/api/me?team=1", { method: "POST", body: { action: "update", ...input }, portal: true });
+    },
+    async close(id) {
+      const d = await demo();
+      return d ? d.staff.close(id) : request("/api/me?team=1", { method: "POST", body: { action: "close", staffId: id }, portal: true });
+    },
+    async reopen(id) {
+      const d = await demo();
+      return d ? d.staff.reopen(id) : request("/api/me?team=1", { method: "POST", body: { action: "reopen", staffId: id }, portal: true });
+    },
+    async fine(input) {
+      const d = await demo();
+      return d ? d.staff.fine(input) : request("/api/me?team=1", { method: "POST", body: { action: "fine", ...input }, portal: true });
+    },
+    async review(id) {
+      const d = await demo();
+      return d ? d.staff.review(id) : request("/api/me?team=1", { method: "POST", body: { action: "review", id }, portal: true });
+    },
+    async setSelfPhoto(photo) {
+      const d = await demo();
+      return d ? d.staff.setSelfPhoto(photo) : request("/api/me?team=1", { method: "POST", body: { action: "self_photo", photo }, portal: true });
+    },
+    async submitFeedback(input) {
+      const d = await demo();
+      return d ? d.feedback.submit(input) : request("/api/checkout", { method: "POST", body: { action: "staff_feedback", ...input } });
+    },
+  },
+
   merchant: {
     async session() {
       try {

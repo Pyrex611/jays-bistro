@@ -12,6 +12,7 @@ const OAuthCallbackPage = lazy(() => import("./pages/OAuthCallbackPage.jsx"));
 const InvoicePage = lazy(() => import("./pages/InvoicePage.jsx"));
 const MockPaymentPage = lazy(() => import("./pages/MockPaymentPage.jsx"));
 const NotFoundPage = lazy(() => import("./pages/NotFoundPage.jsx"));
+const FeedbackPage = lazy(() => import("./pages/FeedbackPage.jsx"));
 
 const basename = import.meta.env.BASE_URL.replace(/\/$/, "") || "/";
 
@@ -39,6 +40,7 @@ export default function App() {
               <Route path="/invoice/:id" element={<InvoicePage />} />
               {/* Demo payment page: stands in for Paystack until the account is connected (demo/live) */}
               <Route path="/pay/demo/:id" element={<MockPaymentPage />} />
+              <Route path="/feedback" element={<FeedbackPage />} />
               <Route path="/merchant" element={<MerchantPage />} />
               <Route path="*" element={<NotFoundPage />} />
             </Routes>

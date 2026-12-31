@@ -39,6 +39,9 @@ export default function NewYearProvider({ children }) {
   }, [override, startedAt]);
 
 
+  // Closing the preview timer must not mark the year dismissed, or the real midnight celebration would be skipped.
+  const closeTimer = useCallback(() => setPreview(null), []);
+
   const dismissCelebration = useCallback(() => {
     setPreview(null);
     setDismissedYear(state.year);
@@ -48,10 +51,11 @@ export default function NewYearProvider({ children }) {
     () => ({
       ...state,
       dismissed: dismissedYear === state.year,
+      closeTimer,
       dismissCelebration,
       openTimer,
     }),
-    [state, dismissedYear, dismissCelebration, openTimer],
+    [state, dismissedYear, closeTimer, dismissCelebration, openTimer],
   );
 
   return (
