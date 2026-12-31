@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { NewYearContext } from "./NewYearContext.js";
 import NewYearCelebration from "../components/celebration/NewYearCelebration.jsx";
-import { parseCountdownOverride, countdownState, previewState, CELEBRATION_MS } from "../lib/newYear.js";
+import { parseCountdownOverride, countdownState, previewState } from "../lib/newYear.js";
 
 const nextTickMs = (state) => {
   if (state.phase === "final") return 100;
@@ -21,14 +21,14 @@ export default function NewYearProvider({ children }) {
 
   useEffect(() => {
     const base = countdownState({ override, startedAt, now: Date.now() });
-    const state = previewState(preview, base, Date.now());
+    const state = previewState(preview, base);
     const delay = nextTickMs(state);
     if (delay == null) return undefined;
     const timer = setTimeout(() => setNow(Date.now()), delay);
     return () => clearTimeout(timer);
   }, [now, override, startedAt, preview]);
 
-  const state = useMemo(() => previewState(preview, countdownState({ override, startedAt, now }), now), [override, startedAt, now, preview]);
+  const state = useMemo(() => previewState(preview, countdownState({ override, startedAt, now })), [override, startedAt, now, preview]);
 
   const openTimer = useCallback(() => {
     const at = Date.now();
@@ -38,13 +38,6 @@ export default function NewYearProvider({ children }) {
     setNow(at);
   }, [override, startedAt]);
 
-  const skipToCelebration = useCallback(() => {
-    const at = Date.now();
-    const base = countdownState({ override, startedAt, now: at });
-    setPreview({ kind: "celebrate", year: base.year, startedAt: at, endsAt: at + CELEBRATION_MS });
-    setDismissedYear(null);
-    setNow(at);
-  }, [override, startedAt]);
 
   const dismissCelebration = useCallback(() => {
     setPreview(null);
@@ -57,9 +50,8 @@ export default function NewYearProvider({ children }) {
       dismissed: dismissedYear === state.year,
       dismissCelebration,
       openTimer,
-      skipToCelebration,
     }),
-    [state, dismissedYear, dismissCelebration, openTimer, skipToCelebration],
+    [state, dismissedYear, dismissCelebration, openTimer],
   );
 
   return (

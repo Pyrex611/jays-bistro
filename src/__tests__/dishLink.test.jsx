@@ -66,7 +66,7 @@ describe("Dish direct link & modal integration", () => {
     expect(html).toContain('aria-label="Share link for Basmati Fried Rice"');
   });
 
-  it("DishPreviewModal renders read-only dish view with Copy dish link button and edit pencil button", () => {
+  it("DishPreviewModal renders read-only dish view with copy/share link buttons and edit pencil button", () => {
     const item = {
       id: 2,
       name: "Isi-ewu",
@@ -89,8 +89,9 @@ describe("Dish direct link & modal integration", () => {
     expect(html).toContain("Traditional spicy goat head delicacy.");
     expect(html).toContain("In stock");
     expect(html).toContain("Featured");
-    // "Copy dish link" button must be in this view-only modal
-    expect(html).toContain("Copy dish link");
+    // Copy + Share buttons must be in this view-only modal
+    expect(html).toContain("Copy link");
+    expect(html).toContain('aria-label="Share Isi-ewu"');
     expect(html).toContain("/dish/2");
     // Pencil button heading to edit dish
     expect(html).toContain('aria-label="Edit Isi-ewu"');

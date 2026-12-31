@@ -4,7 +4,7 @@ import { NewYearContext } from "../context/NewYearContext.js";
 import NewYearCountdown from "../components/layout/NewYearCountdown.jsx";
 import NewYearCelebration from "../components/celebration/NewYearCelebration.jsx";
 
-const base = { year: 2027, targetMs: 0, dismissed: false, dismissCelebration: () => {}, openTimer: () => {}, skipToCelebration: () => {}, active: true, testOverride: false, isPreview: false };
+const base = { year: 2027, targetMs: 0, dismissed: false, dismissCelebration: () => {}, openTimer: () => {}, active: true, testOverride: false, isPreview: false };
 
 describe("New Year UI", () => {
   it("header pill shows compact countdown and opens the live timer", () => {
@@ -36,7 +36,6 @@ describe("New Year UI", () => {
     expect(html).toContain(">04<");
     expect(html).toContain(">05<");
     expect(html).toContain(">09<");
-    expect(html).toContain('aria-label="Show the Happy New Year celebration"');
     expect(html).not.toContain("Tap the number");
   });
 
@@ -50,7 +49,6 @@ describe("New Year UI", () => {
     expect(finalHtml).toContain("New Year 2027");
     expect(finalHtml).toContain("Bistro");
     expect(finalHtml).toContain(">10<");
-    expect(finalHtml).toContain('aria-label="Skip to the Happy New Year celebration"');
     expect(finalHtml).not.toContain("Tap the number to preview the celebration.");
 
     const celebrateHtml = renderToStaticMarkup(

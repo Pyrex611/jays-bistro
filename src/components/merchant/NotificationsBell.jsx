@@ -31,7 +31,7 @@ export default function NotificationsBell() {
         type="button"
         onClick={() => { setOpen(true); load(); }}
         aria-label={`Notifications (${data.unread} unread)`}
-        className="relative flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full border border-oat-300 bg-oat-50 text-ink-700"
+        className="relative flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-white/10 text-oat-100 ring-1 ring-white/10 transition hover:bg-white/15"
       >
         <Bell size={17} />
         {data.unread > 0 && (

@@ -17,8 +17,9 @@ A New Year countdown is built into the storefront (and all routes):
 ## Interactive preview
 
 - **Click the New Year pill in the header** → opens the central **live timer** (the current count, not the final 10s).
-- **Click the timer cells** (or the big number in the real final 10s) → jumps straight to the celebration.
+  The timer is display-only — there is no click-to-skip; only the real countdown reaching zero starts the celebration.
 - **Click anywhere on the celebration** or press Esc to dismiss it and return to the menu.
+- To preview the celebration on demand, use `/?ny=celebrate` (or `/?ny=3` to watch the final 10s hand off automatically).
 
 ## Testing the transition and celebration via URL
 

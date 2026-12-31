@@ -1,8 +1,10 @@
-import { useState } from "react";
-import { Check, ExternalLink, Link2, Pencil, X } from "lucide-react";
+import { lazy, Suspense, useState } from "react";
+import { Check, ExternalLink, Link2, Pencil, Share2, X } from "lucide-react";
 import FoodImage from "../ui/FoodImage.jsx";
 import { Sheet, btnGhost, btnPrimary } from "./ui.jsx";
 import { formatPrice, getDishUrl } from "../../lib/format.js";
+
+const ShareSheet = lazy(() => import("../storefront/ShareSheet.jsx"));
 
 /**
  * Read-only dish preview modal for the merchant console.
@@ -10,6 +12,7 @@ import { formatPrice, getDishUrl } from "../../lib/format.js";
  */
 export default function DishPreviewModal({ item, icon, onClose, onEdit }) {
   const [copied, setCopied] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
 
   if (!item) return null;
   const dishUrl = getDishUrl(item.id);
@@ -122,14 +125,24 @@ export default function DishPreviewModal({ item, icon, onClose, onEdit }) {
               <p className="text-xs font-bold text-leaf-900">Customer Dish Link</p>
               <p className="truncate font-mono text-xs text-ink-500">{dishUrl}</p>
             </div>
-            <button
-              type="button"
-              onClick={copyDishLink}
-              className="inline-flex flex-shrink-0 items-center gap-1.5 rounded-full bg-leaf-700 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-leaf-800 active:scale-95"
-            >
-              {copied ? <Check size={14} /> : <Link2 size={14} />}
-              {copied ? "Link copied!" : "Copy dish link"}
-            </button>
+            <div className="flex flex-shrink-0 items-center gap-1.5">
+              <button
+                type="button"
+                onClick={copyDishLink}
+                className="inline-flex items-center gap-1.5 rounded-full bg-leaf-700 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-leaf-800 active:scale-95"
+              >
+                {copied ? <Check size={14} /> : <Link2 size={14} />}
+                {copied ? "Copied!" : "Copy link"}
+              </button>
+              <button
+                type="button"
+                onClick={() => setShareOpen(true)}
+                aria-label={`Share ${item.name}`}
+                className="inline-flex items-center gap-1.5 rounded-full bg-ember-500 px-3.5 py-2 text-xs font-bold text-espresso-950 shadow-sm transition hover:bg-ember-400 active:scale-95"
+              >
+                <Share2 size={14} /> Share
+              </button>
+            </div>
           </div>
 
           <div className="mt-2.5 flex items-center justify-between border-t border-oat-300/80 pt-2 text-xs">
@@ -147,6 +160,16 @@ export default function DishPreviewModal({ item, icon, onClose, onEdit }) {
           </div>
         </div>
       </div>
+
+      <Suspense fallback={null}>
+        <ShareSheet
+          open={shareOpen}
+          onClose={() => setShareOpen(false)}
+          title={item.name}
+          text={`Try ${item.name} at Jay's Bistro`}
+          url={dishUrl}
+        />
+      </Suspense>
     </Sheet>
   );
 }

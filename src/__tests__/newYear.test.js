@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   newYearTargetMs, newYearTimeline, countdownState, parseCountdownOverride, previewState,
-  formatCountdown, formatCountdownLong, countdownSeconds, timerParts, CELEBRATION_MS,
+  formatCountdown, formatCountdownLong, countdownSeconds, timerParts,
 } from "../lib/newYear.js";
 
 describe("New Year timeline in Lagos time", () => {
@@ -50,18 +50,15 @@ describe("countdown test hooks (?ny=)", () => {
     expect(countdownState({ override, startedAt, now: startedAt + 70_000 })).toMatchObject({ phase: "done", active: false });
   });
 
-  it("manual preview: pill opens the live timer, tapping it celebrates, then real state returns", () => {
+  it("manual preview: pill opens the live timer, then the real final countdown takes over", () => {
     const t0 = Date.parse("2026-12-31T20:00:00Z");
     const real = { phase: "countdown", msLeft: 3 * 3600 * 1000, year: 2027, targetMs: t0 + 3 * 3600 * 1000, active: true };
     const preview = { kind: "timer", year: 2027, startedAt: t0 };
-    expect(previewState(preview, real, t0 + 1000)).toMatchObject({ phase: "timer", msLeft: real.msLeft, year: 2027, isPreview: true });
+    expect(previewState(preview, real)).toMatchObject({ phase: "timer", msLeft: real.msLeft, year: 2027, isPreview: true });
     // once the real countdown reaches its final seconds, the timer preview yields to it
     const realFinal = { ...real, phase: "final", msLeft: 5000 };
-    expect(previewState(preview, realFinal, t0 + 2000)).toMatchObject({ phase: "final", isPreview: false });
+    expect(previewState(preview, realFinal)).toMatchObject({ phase: "final", isPreview: false });
 
-    const jumped = { kind: "celebrate", year: 2027, startedAt: t0 + 2000, endsAt: t0 + 2000 + CELEBRATION_MS };
-    expect(previewState(jumped, real, t0 + 3000)).toMatchObject({ phase: "celebrate", isPreview: true });
-    expect(previewState(jumped, real, t0 + 2000 + CELEBRATION_MS + 1)).toMatchObject({ phase: "countdown", isPreview: false });
   });
 
   it("celebrate override starts immediately in the celebration phase", () => {

@@ -69,8 +69,8 @@ Self-hosted latin variable woff2 in `public/fonts/` (preloaded + precached; neve
 ## 4. Navigation
 - **Storefront:** floating dark islands top and bottom — header pill (brand · countdown · info · tray) and bottom nav (Home · Favourites · Profile) with sliding active pill + orange chat orb;
   soft bottom scrim (`espresso-950 → transparent`) so menu text never bleeds behind it.
-- **Console:** collapsible left sidebar — hamburger opens slide-in drawer on phones/tablets; fixed dark leaf rail on
-  desktop with brand, user card, icon+label nav (cream active pill) and Sign out. Focus trapped, Esc/backdrop closes,
+- **Console:** collapsible left sidebar — hamburger opens slide-in drawer on phones/tablets; fixed dark espresso rail on
+  desktop with brand, user card, icon+label nav (cream active pill) and Sign out. The rail and console header island use espresso brown to match the storefront. Focus trapped, Esc/backdrop closes,
   scroll locked, focus restored.
 - **Category rail:** icon pills follow scroll (`useScrollSpy`), active pill centres; magnifier swaps the rail for
   search; right edge reserved before the search button.
@@ -124,7 +124,7 @@ desktop; no horizontal scroll; inputs 16 px.
 8. Motion 120–300 ms with reduced-motion fallback; no mount animation on repeated controls.
 
 ## 11. Change log
-- **2026-12-31:** Header restyled as a floating dynamic-island pill matching the bottom nav; sub-hero cards gained compact 44 px add-to-tray buttons; New Year pill opens a live central timer, celebration dismisses on any click.
+- **2026-12-31:** Header restyled as a floating dynamic-island pill matching the bottom nav; sub-hero cards gained compact 44 px add-to-tray buttons; New Year pill opens a live central timer (display-only, no click-to-skip), celebration dismisses on any click. Console sidebar recoloured espresso brown; console header became a floating island; dish preview gained a Share button opening the share sheet; fixed the notifications sheet being trapped inside the header's backdrop-filter.
 - **2026-12-31:** Espresso · Oat · Leaf · Ember palette rework (removed sage/apricot/cream/coffee/sun tokens); unified
   warm ink and shadows; 44 px minimum touch targets across storefront and console; lighter display weights and tighter
   eyebrow tracking; copy fixes (Favourites, owner sign-in, placeholders, member empty state, single stock label).

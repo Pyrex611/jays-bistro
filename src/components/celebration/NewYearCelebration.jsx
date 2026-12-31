@@ -122,19 +122,14 @@ export default function NewYearCelebration() {
         <div className="relative flex flex-col items-center">
           <Brand />
           <p className="mt-1 text-xs font-bold uppercase tracking-[0.2em] text-ember-400">New Year {ny.year}</p>
-          <button
-            type="button"
-            onClick={() => ny.skipToCelebration?.()}
-            aria-label="Show the Happy New Year celebration"
-            className="mt-6 grid grid-cols-4 gap-2 rounded-3xl px-1 focus-visible:outline-offset-8"
-          >
+          <div className="mt-6 grid grid-cols-4 gap-2 px-1">
             {cells.map(([value, label]) => (
               <span key={label} className="flex flex-col items-center rounded-2xl bg-white/5 px-2.5 py-3 ring-1 ring-white/10 sm:px-4">
                 <span className="font-display text-4xl font-extrabold leading-none tabular-nums text-oat-50 sm:text-6xl">{String(value).padStart(2, "0")}</span>
                 <span className="mt-1.5 text-[11px] font-bold uppercase tracking-widest text-espresso-300">{label}</span>
               </span>
             ))}
-          </button>
+          </div>
         </div>
       </div>
     );
@@ -154,16 +149,11 @@ export default function NewYearCelebration() {
         <div className="relative flex flex-col items-center">
           <Brand />
           <p className="mt-1 text-sm font-bold uppercase tracking-[0.2em] text-ember-400">New Year {ny.year}</p>
-          <button
-            type="button"
-            onClick={() => ny.skipToCelebration?.()}
-            aria-label="Skip to the Happy New Year celebration"
-            className="mt-1 rounded-3xl px-3 focus-visible:outline-offset-8"
-          >
+          <div className="mt-1 px-3">
             <span key={seconds} className="block animate-countdown-pop font-display text-[9rem] font-extrabold leading-none tabular-nums text-oat-50 sm:text-[12rem]">
               {seconds}
             </span>
-          </button>
+          </div>
           <p className="mt-4 max-w-xs text-sm text-espresso-200">Get ready — something fresh is about to begin.</p>
         </div>
       </div>

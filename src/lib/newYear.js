@@ -60,17 +60,13 @@ export function countdownState({ override = null, startedAt = Date.now(), now = 
 }
 
 /**
- * Interactive preview state (for testing): clicking the header pill starts a 10s final countdown;
- * clicking the timer number jumps straight to the celebration. Returns the real state once the preview ends.
+ * Interactive preview: the header pill opens a live central timer while the real countdown runs.
+ * Once the real countdown reaches its final seconds, the preview yields to it.
  */
-export function previewState(preview, realState, now = Date.now()) {
+export function previewState(preview, realState) {
   if (!preview) return realState;
   if (preview.kind === "timer") {
     if (realState.phase === "countdown") return { ...realState, phase: "timer", active: true, testOverride: true, isPreview: true };
-    return { ...realState, isPreview: false };
-  }
-  if (preview.kind === "celebrate") {
-    if (now < preview.endsAt) return { phase: "celebrate", msLeft: 0, year: preview.year, targetMs: preview.startedAt, active: true, testOverride: true, isPreview: true };
     return { ...realState, isPreview: false };
   }
   return realState;

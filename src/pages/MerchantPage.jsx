@@ -157,28 +157,29 @@ function Console({ user, can, mustChangePassword, demo, capabilities, onSignedOu
       <ConsoleSidebar open={navOpen} onClose={() => setNavOpen(false)} tabs={tabs} tab={tab} onSelect={go} user={user} onSignOut={onSignedOut} />
 
       <div className="mx-auto max-w-2xl">
-        <header className="sticky top-0 z-30 border-b border-oat-300 bg-oat-50/90 pt-[env(safe-area-inset-top)] backdrop-blur">
-          <div className="flex h-14 items-center justify-between gap-2 px-4">
-            <div className="flex min-w-0 items-center gap-2.5">
+        <header className="sticky top-0 z-30 bg-gradient-to-b from-oat-100/95 via-oat-100/70 to-transparent px-2 pt-[calc(0.5rem+env(safe-area-inset-top))]">
+          {/* No backdrop-blur on the pill: backdrop-filter would trap the notifications sheet's fixed overlay inside the header. */}
+          <div className="flex h-14 items-center justify-between gap-2 rounded-full bg-espresso-900/95 px-2 shadow-fab ring-1 ring-white/10">
+            <div className="flex min-w-0 items-center gap-2">
               <button
                 type="button"
                 onClick={() => setNavOpen(true)}
                 aria-label="Open navigation"
                 aria-expanded={navOpen}
-                className="press flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full border border-oat-300 bg-oat-50 text-ink-700 lg:hidden"
+                className="press flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-white/10 text-oat-100 ring-1 ring-white/10 lg:hidden"
               >
                 <Menu size={18} />
               </button>
               <div className="min-w-0 leading-tight">
-                <p className="truncate font-display text-sm font-bold text-leaf-800">Kitchen Console</p>
-                <p className="truncate text-xs text-ink-500">{user.name} · {ROLE_LABELS[user.role]}</p>
+                <p className="truncate font-display text-sm font-bold text-oat-50">Kitchen Console</p>
+                <p className="truncate text-xs text-espresso-200">{user.name} · {ROLE_LABELS[user.role]}</p>
               </div>
             </div>
-            <div className="flex flex-shrink-0 items-center gap-2">
+            <div className="flex flex-shrink-0 items-center gap-1.5">
               <NotificationsBell />
               {can("settings.edit") && settings && (
                 <label className="flex items-center gap-2 text-xs font-bold">
-                  <span className={settings.acceptingOrders ? "hidden text-leaf-700 min-[440px]:inline" : "hidden text-red-600 min-[440px]:inline"}>{settings.acceptingOrders ? "Taking orders" : "Paused"}</span>
+                  <span className={settings.acceptingOrders ? "hidden text-ember-400 min-[440px]:inline" : "hidden text-red-400 min-[440px]:inline"}>{settings.acceptingOrders ? "Taking orders" : "Paused"}</span>
                   <Switch checked={saved.settings?.acceptingOrders} onChange={toggleOrders} label="Taking orders" />
                 </label>
               )}
