@@ -4,7 +4,7 @@ import { NewYearContext } from "../context/NewYearContext.js";
 import NewYearCountdown from "../components/layout/NewYearCountdown.jsx";
 import NewYearCelebration from "../components/celebration/NewYearCelebration.jsx";
 
-const base = { year: 2027, targetMs: 0, dismissed: false, dismissCelebration: () => {}, active: true, testOverride: false };
+const base = { year: 2027, targetMs: 0, dismissed: false, dismissCelebration: () => {}, startFinalPreview: () => {}, skipToCelebration: () => {}, active: true, testOverride: false, isPreview: false };
 
 describe("New Year UI", () => {
   it("header pill shows compact countdown and full accessible label", () => {
@@ -14,7 +14,8 @@ describe("New Year UI", () => {
       </NewYearContext.Provider>,
     );
     expect(html).toContain("12d 4h");
-    expect(html).toContain('aria-label="New Year 2027 in 12 days 4 hours"');
+    expect(html).toContain("<button");
+    expect(html).toContain('aria-label="New Year 2027 in 12 days 4 hours. Open the countdown preview."');
   });
 
   it("hides the pill outside the countdown phase and without a provider", () => {
@@ -31,6 +32,14 @@ describe("New Year UI", () => {
     expect(finalHtml).toContain('data-newyear-phase="final"');
     expect(finalHtml).toContain("New Year 2027");
     expect(finalHtml).toContain(">10<");
+    expect(finalHtml).toContain('aria-label="Skip to the Happy New Year celebration"');
+    expect(finalHtml).not.toContain("Tap the number to preview the celebration.");
+    const previewHtml = renderToStaticMarkup(
+      <NewYearContext.Provider value={{ ...base, phase: "final", msLeft: 9_400, isPreview: true }}>
+        <NewYearCelebration />
+      </NewYearContext.Provider>,
+    );
+    expect(previewHtml).toContain("Tap the number to preview the celebration.");
 
     const celebrateHtml = renderToStaticMarkup(
       <NewYearContext.Provider value={{ ...base, phase: "celebrate", msLeft: 0 }}>

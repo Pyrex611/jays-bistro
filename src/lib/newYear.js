@@ -59,6 +59,25 @@ export function countdownState({ override = null, startedAt = Date.now(), now = 
   return { ...timeline, active: timeline.phase !== "countdown" || timeline.msLeft <= SEASON_WINDOW_MS, testOverride: false };
 }
 
+/**
+ * Interactive preview state (for testing): clicking the header pill starts a 10s final countdown;
+ * clicking the timer number jumps straight to the celebration. Returns the real state once the preview ends.
+ */
+export function previewState(preview, realState, now = Date.now()) {
+  if (!preview) return realState;
+  if (preview.kind === "final") {
+    const msLeft = preview.endsAt - now;
+    if (msLeft > 0) return { phase: "final", msLeft, year: preview.year, targetMs: preview.endsAt, active: true, testOverride: true, isPreview: true };
+    if (now < preview.endsAt + CELEBRATION_MS) return { phase: "celebrate", msLeft: 0, year: preview.year, targetMs: preview.endsAt, active: true, testOverride: true, isPreview: true };
+    return { ...realState, isPreview: false };
+  }
+  if (preview.kind === "celebrate") {
+    if (now < preview.endsAt) return { phase: "celebrate", msLeft: 0, year: preview.year, targetMs: preview.startedAt, active: true, testOverride: true, isPreview: true };
+    return { ...realState, isPreview: false };
+  }
+  return realState;
+}
+
 const parts = (msLeft) => {
   const total = Math.max(0, Math.ceil(msLeft / 1000));
   return { days: Math.floor(total / 86_400), hours: Math.floor((total % 86_400) / 3_600), minutes: Math.floor((total % 3_600) / 60), seconds: total % 60 };

@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { NewYearContext } from "./NewYearContext.js";
 import NewYearCelebration from "../components/celebration/NewYearCelebration.jsx";
-import { parseCountdownOverride, countdownState } from "../lib/newYear.js";
+import { parseCountdownOverride, countdownState, previewState, FINAL_COUNTDOWN_MS, CELEBRATION_MS } from "../lib/newYear.js";
 
 const nextTickMs = (state) => {
   if (state.phase === "final") return 100;
@@ -16,24 +16,49 @@ export default function NewYearProvider({ children }) {
   const [override] = useState(() => (typeof window !== "undefined" ? parseCountdownOverride(window.location.search) : null));
   const [now, setNow] = useState(() => Date.now());
   const [dismissedYear, setDismissedYear] = useState(null);
+  const [preview, setPreview] = useState(null);
 
   useEffect(() => {
-    let timer;
-    const state = countdownState({ override, startedAt, now: Date.now() });
+    const base = countdownState({ override, startedAt, now: Date.now() });
+    const state = previewState(preview, base, Date.now());
     const delay = nextTickMs(state);
     if (delay == null) return undefined;
-    timer = setTimeout(() => setNow(Date.now()), delay);
+    const timer = setTimeout(() => setNow(Date.now()), delay);
     return () => clearTimeout(timer);
-  }, [now, override, startedAt]);
+  }, [now, override, startedAt, preview]);
 
-  const state = useMemo(() => countdownState({ override, startedAt, now }), [override, startedAt, now]);
+  const state = useMemo(() => previewState(preview, countdownState({ override, startedAt, now }), now), [override, startedAt, now, preview]);
+
+  const startFinalPreview = useCallback(() => {
+    const at = Date.now();
+    const base = countdownState({ override, startedAt, now: at });
+    setPreview({ kind: "final", year: base.year, startsAt: at, endsAt: at + FINAL_COUNTDOWN_MS });
+    setDismissedYear(null);
+    setNow(at);
+  }, [override, startedAt]);
+
+  const skipToCelebration = useCallback(() => {
+    const at = Date.now();
+    const base = countdownState({ override, startedAt, now: at });
+    setPreview({ kind: "celebrate", year: base.year, startedAt: at, endsAt: at + CELEBRATION_MS });
+    setDismissedYear(null);
+    setNow(at);
+  }, [override, startedAt]);
+
+  const dismissCelebration = useCallback(() => {
+    setPreview(null);
+    setDismissedYear(state.year);
+  }, [state.year]);
+
   const value = useMemo(
     () => ({
       ...state,
       dismissed: dismissedYear === state.year,
-      dismissCelebration: () => setDismissedYear(state.year),
+      dismissCelebration,
+      startFinalPreview,
+      skipToCelebration,
     }),
-    [state, dismissedYear],
+    [state, dismissedYear, dismissCelebration, startFinalPreview, skipToCelebration],
   );
 
   return (

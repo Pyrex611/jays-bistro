@@ -106,10 +106,21 @@ export default function NewYearCelebration() {
         <div className="relative flex flex-col items-center">
           <img src={assetUrl(SITE.logoPath)} alt="" className="h-14 w-14 rounded-full border border-oat-100/20 bg-oat-100 object-cover" />
           <p className="mt-5 text-sm font-bold uppercase tracking-[0.2em] text-ember-400">New Year {ny.year}</p>
-          <p key={seconds} className="mt-1 animate-countdown-pop font-display text-[9rem] font-extrabold leading-none tabular-nums text-oat-50 sm:text-[12rem]" aria-hidden="true">
-            {seconds}
-          </p>
+          <button
+            type="button"
+            onClick={() => ny.skipToCelebration?.()}
+            aria-label="Skip to the Happy New Year celebration"
+            title="Tap to preview the celebration"
+            className="mt-1 rounded-3xl px-3 focus-visible:outline-offset-8"
+          >
+            <span key={seconds} className="block animate-countdown-pop font-display text-[9rem] font-extrabold leading-none tabular-nums text-oat-50 sm:text-[12rem]">
+              {seconds}
+            </span>
+          </button>
           <p className="mt-4 max-w-xs text-sm text-espresso-200">Get ready — something fresh is about to begin.</p>
+          {(ny.isPreview || ny.testOverride) && (
+            <p className="mt-2 text-xs text-espresso-300">Tap the number to preview the celebration.</p>
+          )}
         </div>
       </div>
     );

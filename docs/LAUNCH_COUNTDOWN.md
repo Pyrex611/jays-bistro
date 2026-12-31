@@ -10,7 +10,15 @@ A New Year countdown is built into the storefront (and all routes):
   brand message and a **Back to the menu** button (Esc also closes it). It auto-clears after 45 seconds; scroll is
   locked while open. Reduced-motion users get the same message without fireworks.
 
-## Testing the transition and celebration
+## Interactive preview
+
+- **Click the New Year pill in the header** → opens the central final countdown (10 → 1) immediately, then flows into the
+  fireworks celebration.
+- **Click the big countdown number** in the final view → jumps straight to the celebration (works in the real final 10s
+  and in the preview). A small “Tap the number to preview the celebration” hint shows during previews/test overrides.
+- **Click “Back to the menu”** or press Esc to dismiss the celebration.
+
+## Testing the transition and celebration via URL
 
 Open the app with a query parameter on any route (e.g. `/?ny=15`):
 

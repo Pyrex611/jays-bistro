@@ -9,15 +9,16 @@ export default function NewYearCountdown() {
   const short = formatCountdown(ny.msLeft);
   const long = formatCountdownLong(ny.msLeft);
   return (
-    <div
-      role="timer"
-      aria-label={`New Year ${ny.year} in ${long}`}
-      title={`New Year ${ny.year} · ${long}`}
-      className="flex min-h-9 flex-shrink-0 items-center gap-1.5 rounded-full bg-espresso-800 px-2.5 text-xs font-bold tabular-nums text-oat-100 ring-1 ring-espresso-600"
+    <button
+      type="button"
+      onClick={ny.startFinalPreview}
+      aria-label={`New Year ${ny.year} in ${long}. Open the countdown preview.`}
+      title={`New Year ${ny.year} · ${long} · click to preview the countdown`}
+      className="press flex min-h-11 flex-shrink-0 items-center gap-1.5 rounded-full bg-espresso-800 px-2.5 text-xs font-bold tabular-nums text-oat-100 ring-1 ring-espresso-600 transition hover:bg-espresso-700"
     >
       <Sparkles size={13} className="flex-shrink-0 text-ember-400" aria-hidden="true" />
       <span>NY</span>
       <span>{short}</span>
-    </div>
+    </button>
   );
 }

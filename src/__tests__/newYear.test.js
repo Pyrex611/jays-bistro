@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
-  newYearTargetMs, newYearTimeline, countdownState, parseCountdownOverride,
-  formatCountdown, formatCountdownLong, countdownSeconds,
+  newYearTargetMs, newYearTimeline, countdownState, parseCountdownOverride, previewState,
+  formatCountdown, formatCountdownLong, countdownSeconds, FINAL_COUNTDOWN_MS, CELEBRATION_MS,
 } from "../lib/newYear.js";
 
 describe("New Year timeline in Lagos time", () => {
@@ -47,6 +47,21 @@ describe("countdown test hooks (?ny=)", () => {
     expect(countdownState({ override, startedAt, now: startedAt + 6_000 })).toMatchObject({ phase: "final" });
     expect(countdownState({ override, startedAt, now: startedAt + 16_000 })).toMatchObject({ phase: "celebrate" });
     expect(countdownState({ override, startedAt, now: startedAt + 70_000 })).toMatchObject({ phase: "done", active: false });
+  });
+
+  it("manual preview: clicking the pill runs a 10s final countdown, then celebration, then real state", () => {
+    const t0 = Date.parse("2026-12-31T20:00:00Z");
+    const real = { phase: "countdown", msLeft: 3 * 3600 * 1000, year: 2027, targetMs: t0 + 3 * 3600 * 1000, active: true };
+    const preview = { kind: "final", year: 2027, startsAt: t0, endsAt: t0 + FINAL_COUNTDOWN_MS };
+    expect(previewState(preview, real, t0 + 1000)).toMatchObject({ phase: "final", msLeft: 9000, year: 2027, isPreview: true });
+    expect(countdownSeconds(previewState(preview, real, t0 + 1000).msLeft)).toBe(9);
+    expect(previewState(preview, real, t0 + FINAL_COUNTDOWN_MS + 500)).toMatchObject({ phase: "celebrate", year: 2027, isPreview: true });
+    const after = previewState(preview, real, t0 + FINAL_COUNTDOWN_MS + CELEBRATION_MS + 1);
+    expect(after).toMatchObject({ phase: "countdown", isPreview: false });
+
+    const jumped = { kind: "celebrate", year: 2027, startsAt: t0 + 2000, endsAt: t0 + 2000 + CELEBRATION_MS };
+    expect(previewState(jumped, real, t0 + 3000)).toMatchObject({ phase: "celebrate", isPreview: true });
+    expect(previewState(jumped, real, t0 + 2000 + CELEBRATION_MS + 1)).toMatchObject({ phase: "countdown", isPreview: false });
   });
 
   it("celebrate override starts immediately in the celebration phase", () => {
