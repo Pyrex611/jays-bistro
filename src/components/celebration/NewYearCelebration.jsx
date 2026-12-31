@@ -1,0 +1,135 @@
+import { useEffect, useRef } from "react";
+import { Sparkles } from "lucide-react";
+import { useNewYear } from "../../context/NewYearContext.js";
+import { SITE, assetUrl } from "../../config/site.js";
+import { useBodyScrollLock } from "../../hooks/useBodyScrollLock.js";
+import { useEscapeKey } from "../../hooks/useEscapeKey.js";
+import { countdownSeconds } from "../../lib/newYear.js";
+
+const COLORS = ["#F1B36A", "#E4830E", "#FBF8EE", "#C3AC8E", "#8CC298", "#F4CFA4"];
+
+function Fireworks() {
+  const ref = useRef(null);
+  useEffect(() => {
+    const canvas = ref.current;
+    if (!canvas) return undefined;
+    if (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return undefined;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return undefined;
+    let raf = 0;
+    let particles = [];
+    let lastBurst = 0;
+    let width = 0;
+    let height = 0;
+    const resize = () => {
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resize();
+    window.addEventListener("resize", resize);
+    const burst = (x, y) => {
+      const count = 38 + Math.floor(Math.random() * 22);
+      for (let i = 0; i < count; i += 1) {
+        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.25;
+        const speed = 1.1 + Math.random() * 4.4;
+        particles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 1.1,
+          life: 1,
+          decay: 0.011 + Math.random() * 0.015,
+          size: 1.3 + Math.random() * 2.1,
+          color: COLORS[Math.floor(Math.random() * COLORS.length)],
+        });
+      }
+    };
+    const frame = (time) => {
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.fillStyle = "rgba(0,0,0,0.16)";
+      ctx.fillRect(0, 0, width, height);
+      ctx.globalCompositeOperation = "lighter";
+      if (time - lastBurst > 520) {
+        lastBurst = time;
+        burst(width * (0.16 + Math.random() * 0.68), height * (0.14 + Math.random() * 0.42));
+      }
+      particles = particles.filter((p) => p.life > 0 && p.y < height + 40);
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.035;
+        p.vx *= 0.992;
+        p.life -= p.decay;
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      raf = requestAnimationFrame(frame);
+    };
+    raf = requestAnimationFrame(frame);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("resize", resize);
+    };
+  }, []);
+  return <canvas ref={ref} aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full" />;
+}
+
+/** Last-10-seconds central countdown → fireworks + Happy New Year message. */
+export default function NewYearCelebration() {
+  const ny = useNewYear();
+  const final = ny?.phase === "final";
+  const celebrate = ny?.phase === "celebrate" && !ny.dismissed;
+  const visible = Boolean(final || celebrate);
+  useBodyScrollLock(visible);
+  useEscapeKey(celebrate, () => ny?.dismissCelebration?.());
+
+  if (!ny || !visible) return null;
+
+  if (final) {
+    const seconds = countdownSeconds(ny.msLeft);
+    return (
+      <div
+        className="fixed inset-0 z-[100] flex items-center justify-center overflow-hidden bg-espresso-950/95 px-6 text-center text-oat-50 backdrop-blur-md"
+        role="timer"
+        aria-live="assertive"
+        aria-label={`${seconds} seconds to New Year ${ny.year}`}
+        data-newyear-phase="final"
+      >
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_50%_at_50%_45%,rgba(228,131,14,0.2),transparent_70%),radial-gradient(40%_40%_at_15%_85%,rgba(40,99,52,0.35),transparent_70%)]" />
+        <div className="relative flex flex-col items-center">
+          <img src={assetUrl(SITE.logoPath)} alt="" className="h-14 w-14 rounded-full border border-oat-100/20 bg-oat-100 object-cover" />
+          <p className="mt-5 text-sm font-bold uppercase tracking-[0.2em] text-ember-400">New Year {ny.year}</p>
+          <p key={seconds} className="mt-1 animate-countdown-pop font-display text-[9rem] font-extrabold leading-none tabular-nums text-oat-50 sm:text-[12rem]" aria-hidden="true">
+            {seconds}
+          </p>
+          <p className="mt-4 max-w-xs text-sm text-espresso-200">Get ready — something fresh is about to begin.</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-hidden bg-espresso-950 px-6 text-center text-oat-50" role="dialog" aria-modal="true" aria-label={`Happy New Year ${ny.year}`} data-newyear-phase="celebrate">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_60%_at_50%_40%,rgba(228,131,14,0.22),transparent_70%),radial-gradient(45%_45%_at_15%_90%,rgba(40,99,52,0.45),transparent_70%)]" />
+      <Fireworks />
+      <div className="relative flex animate-celebrate-in flex-col items-center">
+        <img src={assetUrl(SITE.logoPath)} alt="" className="h-16 w-16 rounded-full border border-oat-100/25 bg-oat-100 object-cover" />
+        <p className="mt-6 font-display text-5xl font-extrabold tracking-tight text-oat-50 sm:text-7xl">Happy New Year!</p>
+        <p className="mt-2 font-display text-2xl font-bold text-ember-400 sm:text-3xl">{ny.year} is here.</p>
+        <p className="mt-4 max-w-sm text-sm leading-relaxed text-espresso-200">
+          Warm tea, fresh food and good company — from everyone at Jay&apos;s Bistro, Makurdi. We open at 8 AM.
+        </p>
+        <button type="button" onClick={() => ny.dismissCelebration?.()} autoFocus className="press mt-7 inline-flex min-h-12 items-center gap-2 rounded-full bg-ember-500 px-6 text-sm font-bold text-leaf-950 shadow-fab">
+          <Sparkles size={16} aria-hidden="true" /> Back to the menu
+        </button>
+      </div>
+    </div>
+  );
+}

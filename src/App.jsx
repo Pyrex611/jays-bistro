@@ -2,6 +2,7 @@ import { lazy, Suspense } from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import MenuProvider from "./context/MenuProvider.jsx";
 import AuthProvider from "./context/AuthProvider.jsx";
+import NewYearProvider from "./context/NewYearProvider.jsx";
 import StorefrontPage from "./pages/StorefrontPage.jsx";
 
 // The merchant console and the invoice/receipt page are separate chunks: customers browsing the menu never download them.
@@ -21,6 +22,7 @@ export default function App() {
     <BrowserRouter basename={basename}>
       <MenuProvider>
         <AuthProvider>
+          <NewYearProvider>
           <Suspense fallback={<Loading />}>
             <Routes>
               <Route path="/" element={<StorefrontPage />} />
@@ -40,6 +42,7 @@ export default function App() {
               <Route path="*" element={<NotFoundPage />} />
             </Routes>
           </Suspense>
+          </NewYearProvider>
         </AuthProvider>
       </MenuProvider>
     </BrowserRouter>

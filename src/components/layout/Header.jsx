@@ -1,6 +1,7 @@
 import { Info, ShoppingBag } from "lucide-react";
 import IconButton from "../ui/IconButton.jsx";
 import { SITE, assetUrl } from "../../config/site.js";
+import NewYearCountdown from "./NewYearCountdown.jsx";
 
 export default function Header({ cartCount, cartBump, onOpenCart, onOpenInfo }) {
   return (
@@ -20,14 +21,17 @@ export default function Header({ cartCount, cartBump, onOpenCart, onOpenInfo }) 
           />
           <div className="min-w-0 leading-tight">
             <p className="truncate font-display text-base font-bold tracking-tight text-oat-50">{SITE.name}</p>
-            <p className="truncate text-xs font-medium text-ember-400">Arabian Tea · {SITE.locationLabel}</p>
+            <p className="hidden truncate text-xs font-medium text-ember-400 min-[430px]:block">Arabian Tea · {SITE.locationLabel}</p>
           </div>
         </div>
 
         <div className="flex flex-shrink-0 items-center gap-2">
-          <IconButton variant="surface" onClick={onOpenInfo} aria-label="Opening hours, delivery and contact">
-            <Info size={18} />
-          </IconButton>
+          <NewYearCountdown />
+          <span className="hidden min-[360px]:contents">
+            <IconButton variant="surface" onClick={onOpenInfo} aria-label="Opening hours, delivery and contact">
+              <Info size={18} />
+            </IconButton>
+          </span>
           <IconButton
             variant="primary"
             onClick={onOpenCart}

@@ -58,6 +58,8 @@ export default {
         draw: { to: { strokeDashoffset: "0" } },
         confetti: { "0%": { transform: "translateY(0) rotate(0)", opacity: "1" }, "100%": { transform: "translateY(120px) rotate(280deg)", opacity: "0" } },
         shimmer: { "100%": { transform: "translateX(100%)" } },
+        "countdown-pop": { "0%": { transform: "scale(1.22)", opacity: "0.35", filter: "blur(4px)" }, "100%": { transform: "scale(1)", opacity: "1", filter: "blur(0)" } },
+        "celebrate-in": { "0%": { transform: "scale(0.9) translateY(14px)", opacity: "0" }, "100%": { transform: "scale(1) translateY(0)", opacity: "1" } },
       },
       animation: {
         "fade-in": "fade-in 0.2s ease-out both",
@@ -67,6 +69,8 @@ export default {
         pop: "pop 0.3s ease-out both",
         draw: "draw 0.6s 0.2s ease-out forwards",
         confetti: "confetti 1.4s ease-out forwards",
+        "countdown-pop": "countdown-pop 450ms cubic-bezier(0.2, 0, 0, 1) both",
+        "celebrate-in": "celebrate-in 500ms cubic-bezier(0.2, 0, 0, 1) both",
       },
     },
   },

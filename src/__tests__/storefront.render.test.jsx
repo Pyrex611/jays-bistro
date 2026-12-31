@@ -36,7 +36,8 @@ describe("StorefrontPage (server render smoke test)", () => {
   it("no longer spends the first screen on the open/pickup/delivery strip", () => {
     expect(html).not.toContain("Open · until");
     expect(html).not.toContain("Closed · opens");
-    expect(html).toContain("Today&#x27;s pick"); // the hero eyebrow stays
+    expect(html).toContain("Hot food, ready when you are.");
+    expect(html).toContain("Order from the full menu for pickup or delivery. Cooked fresh, usually ready in 20–30 minutes.");
   });
 
   it("renders one rotating hero card without dot or pause controls, and the two-card sub-hero", () => {

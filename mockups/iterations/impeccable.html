@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Jay's Bistro — iteration B (impeccable)</title>
+<style>
+  @font-face { font-family: "Outfit"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("../../public/fonts/outfit-latin-var.woff2") format("woff2"); }
+  @font-face { font-family: "Plus Jakarta Sans"; font-style: normal; font-weight: 700 800; font-display: swap; src: url("../../public/fonts/plus-jakarta-sans-latin-var.woff2") format("woff2"); }
+  :root {
+    --espresso-950: #1a120d; --espresso-900: #281d15; --espresso-800: #3d2c1f; --espresso-700: #573f2c;
+    --espresso-300: #cdb49a; --espresso-200: #e3d2be;
+    --oat-50: #fdfcf6; --oat-100: #fbf8ee; --oat-200: #f4eedc; --oat-300: #e9e2cc; --oat-400: #d4cbae; --oat-500: #c3ac8e;
+    --leaf-700: #286334; --leaf-950: #0c2012; --ember-500: #e4830e; --ember-400: #f1b36a; --ink: #14100d;
+    --display: "Plus Jakarta Sans", "Outfit", system-ui, sans-serif; --body: "Outfit", system-ui, sans-serif;
+    --accent: #e4830e; --pill: #286334;
+    --radius: 18px;
+    --ease: cubic-bezier(0.2, 0, 0, 1);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--espresso-950); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
+  button { font: inherit; cursor: pointer; }
+  img { display: block; max-width: 100%; }
+  :focus-visible { outline: 2px solid var(--ember-400); outline-offset: 2px; }
+  .page { max-width: 448px; margin: 0 auto; min-height: 100vh; background: var(--espresso-900); position: relative; border-left: 1px solid var(--espresso-800); border-right: 1px solid var(--espresso-800); padding-bottom: 110px; }
+  header { position: sticky; top: 0; z-index: 40; background: rgba(40,29,21,.92); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(87,63,44,.7); }
+  .head { height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 12px 0 16px; }
+  .brand { display: flex; min-width: 0; align-items: center; gap: 10px; }
+  .brand img { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--espresso-600, #71543b); background: var(--oat-100); }
+  .brand strong { display: block; font-family: var(--display); font-weight: 700; font-size: 16px; color: var(--oat-50); line-height: 1.1; letter-spacing: -0.01em; white-space: nowrap; }
+  .brand span { display: block; font-size: 12px; color: var(--ember-400); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .head-tools { display: flex; flex-shrink: 0; align-items: center; gap: 6px; }
+  .ny-pill { display: inline-flex; align-items: center; gap: 4px; min-height: 34px; padding: 0 9px; border-radius: 999px; background: var(--espresso-800); border: 1px solid var(--espresso-700); color: var(--oat-100); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ny-pill svg { color: var(--ember-400); }
+  .icon-btn { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--espresso-700); background: var(--oat-50); color: var(--leaf-700); }
+  .icon-btn.tray { background: var(--leaf-700); border-color: var(--leaf-700); color: #fff; position: relative; }
+  .icon-btn .badge { position: absolute; top: 2px; right: 2px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 999px; background: var(--accent); color: #1a120d; font-size: 11px; font-weight: 800; display: grid; place-items: center; border: 2px solid var(--espresso-900); }
+
+  main { padding: 10px 0 0; }
+  .intro { padding: 4px 16px 6px; }
+  .intro h1 { margin: 0; font-family: var(--display); font-weight: 800; font-size: 25px; line-height: 1.12; color: var(--oat-50); letter-spacing: -0.02em; }
+  .intro p { margin: 5px 0 0; font-size: 13px; line-height: 1.45; color: var(--espresso-200); max-width: 36ch; }
+  .hero-wrap { padding: 6px 16px 0; }
+  .hero-card { position: relative; display: flex; gap: 12px; padding: 8px; border-radius: var(--radius); background: linear-gradient(135deg, #f4eedc, #e5d8c2); box-shadow: inset 0 0 0 1px rgba(255,255,255,.3); color: #143219; overflow: hidden; min-height: 140px; }
+  .hero-img { width: 38%; flex-shrink: 0; overflow: hidden; border-radius: 12px; background: rgba(255,255,255,.25); }
+  .hero-img img { width: 100%; height: 100%; object-fit: cover; }
+  .hero-body { min-width: 0; flex: 1; display: flex; flex-direction: column; justify-content: space-between; padding: 2px 2px 4px 0; }
+  .hero-body h2 { margin: 0; font-family: var(--display); font-size: 15px; font-weight: 800; line-height: 1.2; letter-spacing: -0.02em; }
+  .hero-body p { margin: 3px 0 0; font-size: 12.5px; line-height: 1.35; opacity: .88; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .hero-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .chip { display: inline-flex; align-items: center; min-height: 24px; padding: 0 10px; border-radius: 999px; background: var(--accent); color: #1a120d; font-family: var(--display); font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .round-add { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--accent); color: #1a120d; box-shadow: 0 4px 10px -2px rgba(160,83,9,.55); flex-shrink: 0; transition: transform 120ms var(--ease), filter 140ms; }
+  .round-add:hover { filter: brightness(1.06); }
+  .round-add:active { transform: scale(.94); }
+
+  .subhero { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 10px 16px 0; height: 122px; }
+  .sub-card { position: relative; border-radius: var(--radius); overflow: hidden; padding: 6px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.28); display: flex; min-width: 0; }
+  .sub-left { background: linear-gradient(135deg, #e8bd74, #e0b25a); color: #281d15; gap: 8px; align-items: stretch; }
+  .sub-left .sub-img { width: 45%; flex-shrink: 0; border-radius: 10px; overflow: hidden; background: rgba(255,255,255,.25); }
+  .sub-left .sub-img img { width: 100%; height: 100%; object-fit: cover; }
+  .sub-left .sub-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 2px 2px 3px 0; }
+  .sub-right { background: linear-gradient(135deg, #d4cbae, #c3ac8e); color: #143219; flex-direction: column; gap: 4px; }
+  .sub-right .sub-img { flex: 1; min-height: 0; border-radius: 10px; overflow: hidden; }
+  .sub-right .sub-img img { width: 100%; height: 100%; object-fit: cover; }
+  .sub-card h3 { margin: 0; font-family: var(--display); font-size: 12px; font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; }
+  .sub-card .desc { margin: 2px 0 0; font-size: 11.5px; line-height: 1.25; opacity: .85; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .sub-card .sub-price { font-family: var(--display); font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+  .rail { position: sticky; top: 56px; z-index: 30; background: rgba(40,29,21,.94); backdrop-filter: blur(10px); padding: 10px 0; }
+  .rail-row { display: flex; align-items: center; gap: 8px; overflow-x: auto; padding: 0 16px 0 16px; scrollbar-width: none; }
+  .rail-row::-webkit-scrollbar { display: none; }
+  .pill { flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--espresso-700); background: var(--espresso-800); color: var(--oat-100); font-family: var(--body); font-size: 12px; font-weight: 700; letter-spacing: .01em; }
+  .pill svg { color: var(--ember-400); }
+  .pill[aria-pressed="true"] { background: var(--pill); border-color: var(--pill); color: #fff; }
+  .pill[aria-pressed="true"] svg { color: #f4c88a; }
+  .search-btn { margin-left: auto; flex-shrink: 0; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--espresso-700); background: var(--espresso-800); color: var(--ember-400); display: grid; place-items: center; }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 12px; padding: 12px 16px 28px; }
+  .dish { min-width: 0; }
+  .tile { position: relative; aspect-ratio: 4 / 3; border-radius: var(--radius); overflow: hidden; background: var(--espresso-800); }
+  .tile img { width: 100%; height: 100%; object-fit: cover; transition: transform 240ms var(--ease); }
+  .dish:hover .tile img { transform: scale(1.03); }
+  .heart { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(40,29,21,.18); background: rgba(253,252,246,.9); color: var(--leaf-700); display: grid; place-items: center; transition: background 140ms, color 140ms; }
+  .heart:hover, .heart[aria-pressed="true"] { background: var(--oat-50); }
+  .heart[aria-pressed="true"] { color: var(--ember-500); }
+  .heart[aria-pressed="true"] svg { fill: currentColor; }
+  .add { position: absolute; right: 8px; bottom: 8px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--accent); color: #1a120d; display: grid; place-items: center; font-size: 20px; font-weight: 700; box-shadow: 0 4px 10px -2px rgba(160,83,9,.55); transition: transform 120ms var(--ease), filter 140ms; }
+  .add:hover { filter: brightness(1.06); }
+  .add:active { transform: scale(.94); }
+  .dish h3 { margin: 8px 2px 0; font-family: var(--body); font-size: 13px; font-weight: 700; line-height: 1.25; color: var(--oat-50); letter-spacing: -0.02em; }
+  .dish .price { margin: 2px 2px 0; font-size: 12px; font-weight: 600; color: var(--ember-400); font-variant-numeric: tabular-nums; }
+
+  .scrim { position: fixed; left: 0; right: 0; bottom: 0; height: 128px; pointer-events: none; background: linear-gradient(to top, rgba(26,18,13,.95), rgba(26,18,13,.7) 55%, transparent); z-index: 30; }
+  .cartbar { position: fixed; left: 50%; transform: translateX(-50%); bottom: 92px; width: min(416px, calc(100% - 32px)); z-index: 35; }
+  .cartbar button { width: 100%; height: 52px; border: 0; border-radius: 999px; background: var(--leaf-700); color: #fff; box-shadow: 0 12px 24px -8px rgba(0,0,0,.5); display: flex; align-items: center; justify-content: space-between; padding: 0 18px; font-weight: 700; font-size: 14px; }
+  .cartbar[hidden] { display: none; }
+  .bottom { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; justify-content: center; gap: 8px; padding-bottom: calc(12px + env(safe-area-inset-bottom)); pointer-events: none; }
+  .nav-island { pointer-events: auto; display: flex; align-items: center; gap: 4px; background: rgba(12,32,18,.96); border-radius: 999px; padding: 6px; box-shadow: 0 12px 28px -8px rgba(0,0,0,.6); }
+  .nav-item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 64px; height: 56px; border-radius: 999px; border: 0; background: transparent; color: rgba(253,252,246,.7); font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; text-decoration: none; }
+  .nav-item.active { background: var(--oat-50); color: var(--leaf-700); }
+  .chat { pointer-events: auto; width: 56px; height: 56px; border-radius: 50%; border: 0; background: var(--accent); color: #0c2016; display: grid; place-items: center; box-shadow: 0 12px 28px -8px rgba(0,0,0,.6); }
+  .note { display: none; }
+  
+    .hero-card { box-shadow: 0 10px 24px -16px rgba(0,0,0,.55), inset 0 0 0 1px rgba(20,59,41,.14); }
+    .intro h1 { letter-spacing: -0.03em; }
+    .tile { box-shadow: 0 8px 18px -14px rgba(0,0,0,.5); }
+    .add, .icon-btn, .pill, .nav-item, .heart { transition: transform 120ms cubic-bezier(.2,0,0,1), background 140ms cubic-bezier(.2,0,0,1), color 140ms; }
+    .add:active, .icon-btn:active, .heart:active { transform: scale(.94); }
+    
+  @media (min-width: 900px) {
+    .note { display: block; position: fixed; left: 24px; top: 20px; color: rgba(251,248,238,.55); font-size: 12px; letter-spacing: .04em; }
+  }
+  @media (max-width: 430px) { .brand span { display: none; } }
+  @media (max-width: 380px) { .ny-pill { padding: 0 7px; font-size: 11px; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<div class="note">B · Precision sans + cream/mustard hero cards</div>
+<div class="page">
+  <header>
+    <div class="head">
+      <div class="brand">
+        <img src="../../public/logo-mark-192.png" alt="" />
+        <div><strong>Jay's Bistro</strong><span>Arabian Tea · Makurdi, NG</span></div>
+      </div>
+      <div class="head-tools">
+        <span class="ny-pill" aria-label="New Year countdown: 12 days 14 hours"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m12 3 1.9 5.2L19 10l-5.1 1.8L12 17l-1.9-5.2L5 10l5.1-1.8L12 3Z"/></svg><span>12d 14h</span></span>
+        <button class="icon-btn" type="button" aria-label="Opening hours, delivery and contact"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></button>
+        <button class="icon-btn tray" type="button" id="trayBtn" aria-label="Open tray"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8ZM9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="badge" id="trayCount" hidden>0</span></button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="intro">
+      <h1>Hot food, ready when you are.</h1>
+      <p>Order from the full menu for pickup or delivery. Cooked fresh, usually ready in 20–30 minutes.</p>
+    </section>
+
+    <section class="hero-wrap" aria-label="Featured dish">
+      <article class="hero-card">
+        <div class="hero-img"><img src="../../public/menu/party-jollof-rice.jpg" alt="Party Jollof Rice" /></div>
+        <div class="hero-body">
+          <div><h2>Party Jollof Rice</h2><p>Signature smoky party jollof with grilled beef.</p></div>
+          <div class="hero-foot"><span class="chip">₦1,500</span><button class="round-add" type="button" data-add="Party Jollof Rice" data-price="1500" aria-label="Add Party Jollof Rice to tray">+</button></div>
+        </div>
+      </article>
+    </section>
+
+    <section class="subhero" aria-label="More from the kitchen">
+      <article class="sub-card sub-left">
+        <div class="sub-img"><img src="../../public/menu/classic-arabian-blend-400.jpg" alt="Arabian Double" /></div>
+        <div class="sub-copy"><div><h3>Arabian Double</h3><p class="desc">Extra strength Arabian blend for the bold.</p></div><span class="sub-price">₦2,000</span></div>
+      </article>
+      <article class="sub-card sub-right">
+        <div class="sub-img"><img src="../../public/menu/tea-leaves-400.jpg" alt="Arabian Tea Pack" /></div>
+        <div><h3>Arabian Tea Pack</h3><span class="sub-price">₦6,000</span></div>
+      </article>
+    </section>
+
+    <div class="rail">
+      <div class="rail-row" role="group" aria-label="Menu categories">
+        <button class="pill" type="button" data-cat="All" aria-pressed="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4h16v16H4z"/></svg>All</button>
+        <button class="pill" type="button" data-cat="Meals" aria-pressed="false">Meals</button>
+        <button class="pill" type="button" data-cat="Protein" aria-pressed="false">Protein</button>
+        <button class="pill" type="button" data-cat="Starters" aria-pressed="false">Starters</button>
+        <button class="pill" type="button" data-cat="Beverages" aria-pressed="false">Beverages</button>
+        <button class="search-btn" type="button" aria-label="Search the menu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+      </div>
+    </div>
+
+    <section class="grid" id="grid" aria-label="Menu">
+      <article class="dish" data-cat="Meals">
+        <div class="tile">
+          <img src="../../public/menu/party-jollof-rice-400.jpg" alt="Party Jollof Rice" loading="lazy" />
+          <button class="heart" type="button" aria-label="Add Party Jollof Rice to favourites" aria-pressed="false"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8Z"/></svg></button>
+          <button class="add" type="button" data-add="Party Jollof Rice" data-price="1500" aria-label="Add Party Jollof Rice to tray">+</button>
+        </div>
+        <h3>Party Jollof Rice</h3>
+        <p class="price">₦1,500</p>
+      </article>
+      <article class="dish" data-cat="Meals">
+        <div class="tile">
+          <img src="../../public/menu/basmati-fried-rice-400.jpg" alt="Basmati Fried Rice" loading="lazy" />
+          <button class="heart" type="button" aria-label="Add Basmati Fried Rice to favourites" aria-pressed="false"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8Z"/></svg></button>
+          <button class="add" type="button" data-add="Basmati Fried Rice" data-price="3500" aria-label="Add Basmati Fried Rice to tray">+</button>
+        </div>
+        <h3>Basmati Fried Rice</h3>
+        <p class="price">₦3,500</p>
+      </article>
+      <article class="dish" data-cat="Meals">
+        <div class="tile">
+          <img src="../../public/menu/yam-and-egg-sauce-400.jpg" alt="Yam and Egg Sauce" loading="lazy" />
+          <button class="heart" type="button" aria-label="Add Yam and Egg Sauce to favourites" aria-pressed="false"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8Z"/></svg></button>
+          <button class="add" type="button" data-add="Yam and Egg Sauce" data-price="3000" aria-label="Add Yam and Egg Sauce to tray">+</button>
+        </div>
+        <h3>Yam and Egg Sauce</h3>
+        <p class="price">₦3,000</p>
+      </article>
+      <article class="dish" data-cat="Meals">
+        <div class="tile">
+          <img src="../../public/menu/moi-moi-400.jpg" alt="Moi-Moi" loading="lazy" />
+          <button class="heart" type="button" aria-label="Add Moi-Moi to favourites" aria-pressed="false"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8Z"/></svg></button>
+          <button class="add" type="button" data-add="Moi-Moi" data-price="3000" aria-label="Add Moi-Moi to tray">+</button>
+        </div>
+        <h3>Moi-Moi</h3>
+        <p class="price">₦3,000</p>
+      </article>
+      <article class="dish" data-cat="Protein">
+        <div class="tile">
+          <img src="../../public/menu/isi-ewu-400.jpg" alt="Isi-ewu" loading="lazy" />
+          <button class="heart" type="button" aria-label="Add Isi-ewu to favourites" aria-pressed="false"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8Z"/></svg></button>
+          <button class="add" type="button" data-add="Isi-ewu" data-price="6000" aria-label="Add Isi-ewu to tray">+</button>
+        </div>
+        <h3>Isi-ewu</h3>
+        <p class="price">₦6,000</p>
+      </article>
+      <article class="dish" data-cat="Protein">
+        <div class="tile">
+          <img src="../../public/menu/chicken-wings-400.jpg" alt="Bistro Chicken Wings" loading="lazy" />
+          <button class="heart" type="button" aria-label="Add Bistro Chicken Wings to favourites" aria-pressed="false"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8Z"/></svg></button>
+          <button class="add" type="button" data-add="Bistro Chicken Wings" data-price="5000" aria-label="Add Bistro Chicken Wings to tray">+</button>
+        </div>
+        <h3>Bistro Chicken Wings</h3>
+        <p class="price">₦5,000</p>
+      </article>
+      <article class="dish" data-cat="Beverages">
+        <div class="tile">
+          <img src="../../public/menu/classic-arabian-blend-400.jpg" alt="Classic Arabian Blend" loading="lazy" />
+          <button class="heart" type="button" aria-label="Add Classic Arabian Blend to favourites" aria-pressed="false"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8Z"/></svg></button>
+          <button class="add" type="button" data-add="Classic Arabian Blend" data-price="3000" aria-label="Add Classic Arabian Blend to tray">+</button>
+        </div>
+        <h3>Classic Arabian Blend</h3>
+        <p class="price">₦3,000</p>
+      </article>
+      <article class="dish" data-cat="Starters">
+        <div class="tile">
+          <img src="../../public/menu/puff-puff-400.jpg" alt="Puff Puff" loading="lazy" />
+          <button class="heart" type="button" aria-label="Add Puff Puff to favourites" aria-pressed="false"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8Z"/></svg></button>
+          <button class="add" type="button" data-add="Puff Puff" data-price="1500" aria-label="Add Puff Puff to tray">+</button>
+        </div>
+        <h3>Puff Puff</h3>
+        <p class="price">₦1,500</p>
+      </article>
+    </section>
+  </main>
+
+  <div class="scrim" aria-hidden="true"></div>
+  <div class="cartbar" id="cartbar" hidden><button type="button" id="cartBtn"><span>View tray · <b id="cartTotal">₦0</b></span><span aria-hidden="true">›</span></button></div>
+  <nav class="bottom" aria-label="Primary">
+    <div class="nav-island">
+      <a class="nav-item active" href="#" aria-current="page"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V10Z"/></svg>Home</a>
+      <a class="nav-item" href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8Z"/></svg>Favourites</a>
+      <a class="nav-item" href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Profile</a>
+    </div>
+    <button class="chat" type="button" aria-label="Open AI concierge"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4M9 13h.01M15 13h.01"/></svg></button>
+  </nav>
+</div>
+
+<script>
+  const tray = new Map();
+  const prices = {
+    "Party Jollof Rice": 1500
+  };
+  const fmt = (n) => "₦" + n.toLocaleString("en-NG");
+  const grid = document.getElementById("grid");
+  const cards = [...grid.querySelectorAll(".dish")];
+  document.querySelectorAll(".price").forEach((p) => {});
+  document.addEventListener("click", (e) => {
+    const catBtn = e.target.closest("[data-cat]");
+    if (catBtn) {
+      const cat = catBtn.dataset.cat;
+      document.querySelectorAll(".rail [data-cat]").forEach((b) => b.setAttribute("aria-pressed", String(b === catBtn)));
+      cards.forEach((card) => { card.style.display = cat === "All" || card.dataset.cat === cat ? "" : "none"; });
+    }
+    const add = e.target.closest("[data-add]");
+    if (add) {
+      const name = add.dataset.add;
+      const price = Number(add.dataset.price) || 0;
+      tray.set(name, { count: (tray.get(name)?.count || 0) + 1, price });
+      const count = [...tray.values()].reduce((a, b) => a + b.count, 0);
+      const total = [...tray.values()].reduce((a, b) => a + b.count * b.price, 0);
+      const badge = document.getElementById("trayCount");
+      badge.textContent = count; badge.hidden = false;
+      document.getElementById("cartbar").hidden = false;
+      document.getElementById("cartTotal").textContent = fmt(total);
+    }
+    const heart = e.target.closest(".heart");
+    if (heart) heart.setAttribute("aria-pressed", String(heart.getAttribute("aria-pressed") !== "true"));
+  });
+  document.getElementById("trayBtn").addEventListener("click", () => {
+    document.getElementById("cartbar").hidden = false;
+  });
+  document.getElementById("cartBtn").addEventListener("click", () => {
+    const count = [...tray.values()].reduce((a, b) => a + b.count, 0);
+    const total = [...tray.values()].reduce((a, b) => a + b.count * b.price, 0);
+    alert(count ? count + " items · " + fmt(total) : "Your tray is empty.");
+  });
+</script>
+</body>
+</html>
