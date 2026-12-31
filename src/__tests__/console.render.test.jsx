@@ -172,7 +172,7 @@ describe("orders pieces", () => {
     const hours = Array.from({ length: 24 }, (_, hour) => ({ hour, orders: hour === 19 ? 9 : hour === 13 ? 4 : 0 }));
     const out = html(<HourBars hours={hours} />);
     expect(out).toContain("Busiest hour: 19:00");
-    expect(out).toContain("bg-sun-500");
+    expect(out).toContain("bg-ember-500");
     expect(out).toContain("6pm");
   });
 

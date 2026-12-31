@@ -4,7 +4,7 @@ import { SITE, assetUrl } from "../../config/site.js";
 
 export default function Header({ cartCount, cartBump, onOpenCart, onOpenInfo }) {
   return (
-    <header className="sticky top-0 z-40 border-b border-coffee-700/70 bg-coffee-900/90 pt-[env(safe-area-inset-top)] backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-espresso-700/70 bg-espresso-900/90 pt-[env(safe-area-inset-top)] backdrop-blur">
       <div className="flex h-14 w-full items-center justify-between gap-2 px-4">
         <div className="flex min-w-0 items-center gap-2.5">
           <img
@@ -12,15 +12,15 @@ export default function Header({ cartCount, cartBump, onOpenCart, onOpenInfo }) 
             alt={`${SITE.name} logo`}
             width="38"
             height="38"
-            className="h-[38px] w-[38px] flex-shrink-0 rounded-full border border-coffee-600 bg-cream-100 object-cover"
+            className="h-[38px] w-[38px] flex-shrink-0 rounded-full border border-espresso-600 bg-oat-100 object-cover"
             onError={(e) => {
               e.currentTarget.onerror = null;
               e.currentTarget.src = "https://placehold.co/100x100/286334/FBF8EE?text=JB";
             }}
           />
           <div className="min-w-0 leading-tight">
-            <p className="truncate font-display text-base font-extrabold tracking-tight text-cream-50">{SITE.name}</p>
-            <p className="truncate text-xs font-medium text-sun-300">Arabian Tea · {SITE.locationLabel}</p>
+            <p className="truncate font-display text-base font-bold tracking-tight text-oat-50">{SITE.name}</p>
+            <p className="truncate text-xs font-medium text-ember-400">Arabian Tea · {SITE.locationLabel}</p>
           </div>
         </div>
 
@@ -36,7 +36,7 @@ export default function Header({ cartCount, cartBump, onOpenCart, onOpenInfo }) 
           >
             <ShoppingBag size={18} />
             {cartCount > 0 && (
-              <span key={cartBump} className="absolute -right-1 -top-1 flex h-5 min-w-[1.25rem] animate-pop items-center justify-center rounded-full bg-sun-500 px-1 text-xs font-black text-leaf-950 ring-2 ring-cream-50">
+              <span key={cartBump} className="absolute -right-1 -top-1 flex h-5 min-w-[1.25rem] animate-pop items-center justify-center rounded-full bg-ember-500 px-1 text-xs font-black text-leaf-950 ring-2 ring-oat-50">
                 {cartCount}
               </span>
             )}

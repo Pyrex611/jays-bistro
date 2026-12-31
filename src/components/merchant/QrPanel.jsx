@@ -80,8 +80,8 @@ export default function QrPanel() {
       badge={<Badge tone="good">Client-side</Badge>}
     >
       <div className="space-y-4">
-        <div className="flex flex-col items-center gap-2 rounded-2xl border border-cream-300 bg-cream-100 p-4">
-          <div ref={containerRef} aria-label="Menu QR code preview" className="flex min-h-[216px] min-w-[216px] items-center justify-center overflow-hidden rounded-2xl bg-cream-50 shadow-sm" />
+        <div className="flex flex-col items-center gap-2 rounded-2xl border border-oat-300 bg-oat-100 p-4">
+          <div ref={containerRef} aria-label="Menu QR code preview" className="flex min-h-[216px] min-w-[216px] items-center justify-center overflow-hidden rounded-2xl bg-oat-50 shadow-sm" />
           <p className="text-center text-xs text-ink-500">Scanning opens the menu with the logo intro, then the full dishes list.</p>
         </div>
 
@@ -95,7 +95,7 @@ export default function QrPanel() {
                   type="button"
                   onClick={() => setDotType(opt.key)}
                   aria-pressed={dotType === opt.key}
-                  className={`min-h-9 flex-1 rounded-full px-2.5 py-1.5 text-xs font-bold transition ${dotType === opt.key ? "bg-leaf-700 text-white" : "bg-cream-100 text-ink-700 ring-1 ring-cream-300 hover:bg-cream-200"}`}
+                  className={`min-h-11 flex-1 rounded-full px-2.5 py-1.5 text-xs font-bold transition ${dotType === opt.key ? "bg-leaf-700 text-white" : "bg-oat-100 text-ink-700 ring-1 ring-oat-300 hover:bg-oat-200"}`}
                 >
                   {opt.label}
                 </button>
@@ -112,7 +112,7 @@ export default function QrPanel() {
                   type="button"
                   onClick={() => setMargin(opt.value)}
                   aria-pressed={margin === opt.value}
-                  className={`min-h-9 flex-1 rounded-full px-2.5 py-1.5 text-xs font-bold transition ${margin === opt.value ? "bg-leaf-700 text-white" : "bg-cream-100 text-ink-700 ring-1 ring-cream-300 hover:bg-cream-200"}`}
+                  className={`min-h-11 flex-1 rounded-full px-2.5 py-1.5 text-xs font-bold transition ${margin === opt.value ? "bg-leaf-700 text-white" : "bg-oat-100 text-ink-700 ring-1 ring-oat-300 hover:bg-oat-200"}`}
                 >
                   {opt.label}
                 </button>
@@ -130,7 +130,7 @@ export default function QrPanel() {
                 type="button"
                 onClick={() => setColorKey(opt.key)}
                 aria-pressed={colorKey === opt.key}
-                className={`flex min-h-11 flex-1 items-center gap-2 rounded-xl border px-3 py-2 text-xs font-bold transition ${colorKey === opt.key ? "border-leaf-500 bg-leaf-50 text-leaf-900 ring-2 ring-leaf-200" : "border-cream-300 bg-cream-50 text-ink-700 hover:bg-cream-100"}`}
+                className={`flex min-h-11 flex-1 items-center gap-2 rounded-xl border px-3 py-2 text-xs font-bold transition ${colorKey === opt.key ? "border-leaf-500 bg-leaf-50 text-leaf-900 ring-2 ring-leaf-200" : "border-oat-300 bg-oat-50 text-ink-700 hover:bg-oat-100"}`}
               >
                 <span className="h-5 w-5 flex-shrink-0 rounded-full" style={{ backgroundColor: opt.value }} aria-hidden="true" />
                 {opt.label}
@@ -139,12 +139,12 @@ export default function QrPanel() {
           </div>
         </div>
 
-        <div className="rounded-2xl border border-cream-300 bg-cream-100 px-4">
+        <div className="rounded-2xl border border-oat-300 bg-oat-100 px-4">
           <SwitchRow title="Logo in the centre" hint="Keeps the Jay's Bistro mark in the middle (high error correction)." checked={withLogo} onChange={setWithLogo} />
         </div>
 
-        <div className="rounded-2xl border border-cream-300 bg-cream-100 px-3.5 py-3">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-sun-700">Destination</p>
+        <div className="rounded-2xl border border-oat-300 bg-oat-100 px-3.5 py-3">
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-ember-700">Destination</p>
           <a href={MENU_URL} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex items-center gap-1 break-all font-mono text-xs text-leaf-700 underline underline-offset-2">
             {MENU_URL} <ExternalLink size={12} className="flex-shrink-0" />
           </a>

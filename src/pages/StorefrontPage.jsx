@@ -200,16 +200,16 @@ export default function StorefrontPage({ scrollToMenu = false, view = "home" }) 
   const isMenuPage = view === "home" && (scrollToMenu || Boolean(targetDishParam));
   const viewSeo =
     view === "favorites"
-      ? { title: "Favorites · Jay's Bistro", description: "Your saved dishes at Jay's Bistro.", path: "/favorites" }
+      ? { title: "Favourites · Jay's Bistro", description: "Your saved dishes at Jay's Bistro.", path: "/favorites" }
       : view === "profile"
         ? { title: "Profile · Jay's Bistro", description: "Your details and loyalty level at Jay's Bistro.", path: "/profile" }
         : {};
 
   return (
-    <div className="min-h-svh bg-coffee-950 bg-[radial-gradient(110%_70%_at_50%_0%,rgba(148,112,74,0.22),transparent_60%)]">
+    <div className="min-h-svh bg-espresso-950 bg-[radial-gradient(110%_70%_at_50%_0%,rgba(148,112,74,0.22),transparent_60%)]">
       <SeoHead isMenu={isMenuPage} settings={settings} item={selectedProduct} items={activeItems} {...viewSeo} />
 
-      <div className="mx-auto min-h-svh max-w-md border-x border-coffee-800 bg-coffee-900 shadow-frame">
+      <div className="mx-auto min-h-svh max-w-md border-x border-espresso-800 bg-espresso-900 shadow-frame">
         <Header cartCount={cart.count} cartBump={cart.bump} onOpenCart={openCart} onOpenInfo={() => setInfoOpen(true)} />
 
         <main>

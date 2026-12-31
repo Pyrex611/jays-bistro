@@ -80,7 +80,7 @@ export default function ShoppingPanel({ user, can }) {
       {notice && <div role="status" className="rounded-xl bg-leaf-100 px-3 py-2 text-xs font-bold text-leaf-900">{notice}</div>}
 
       <Card>
-        <h2 className="flex items-center gap-2 font-display text-base font-extrabold text-leaf-800"><Plus size={16} /> Request an item</h2>
+        <h2 className="flex items-center gap-2 font-display text-base font-bold text-leaf-800"><Plus size={16} /> Request an item</h2>
         <form onSubmit={submit} className="mt-3 space-y-3" noValidate>
           <Field id="shop-name" label="Item" error={fields.name}>
             <input id="shop-name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="e.g. Fresh tomatoes" className={inputClass(fields.name)} />
@@ -108,7 +108,7 @@ export default function ShoppingPanel({ user, can }) {
       </Card>
 
       {missingPrice.length > 0 && (
-        <p className="rounded-2xl bg-apricot-200 px-3 py-2 text-xs font-semibold text-sun-900">
+        <p className="rounded-2xl bg-ember-200 px-3 py-2 text-xs font-semibold text-ember-900">
           {missingPrice.length} purchased item{missingPrice.length === 1 ? "" : "s"} still need a price — accountants can add it in Books.
         </p>
       )}
@@ -119,7 +119,7 @@ export default function ShoppingPanel({ user, can }) {
       {groups.map((group) => (
         <Card key={group.status} className="!p-3">
           <h3 className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-ink-500">
-            {group.label} <span className="rounded-full bg-cream-200 px-2 py-0.5 text-ink-600">{group.items.length}</span>
+            {group.label} <span className="rounded-full bg-oat-200 px-2 py-0.5 text-ink-600">{group.items.length}</span>
           </h3>
           {group.items.length === 0 ? (
             <p className="py-2 text-xs text-ink-500">Nothing here.</p>
@@ -130,7 +130,7 @@ export default function ShoppingPanel({ user, can }) {
                 const priceBusy = busy.startsWith(`${item.id}:`);
                 const canCancel = (moderate || mine) && !["purchased", "ordered", "cancelled"].includes(item.status);
                 return (
-                  <li key={item.id} className="rounded-xl border border-cream-300 bg-cream-100 p-3">
+                  <li key={item.id} className="rounded-xl border border-oat-300 bg-oat-100 p-3">
                     <div className="flex items-start gap-2">
                       <div className="min-w-0 flex-1">
                         <p className="text-sm font-bold">
@@ -138,8 +138,8 @@ export default function ShoppingPanel({ user, can }) {
                         </p>
                         <p className="text-xs text-ink-500">
                           Asked by {item.requestedByName || "team"}
-                          {item.priority === "urgent" && <span className="ml-1 font-bold text-sun-900">· urgent</span>}
-                          {isMissingPrice(item) && <span className="ml-1 font-bold text-sun-900">· price needed</span>}
+                          {item.priority === "urgent" && <span className="ml-1 font-bold text-ember-900">· urgent</span>}
+                          {isMissingPrice(item) && <span className="ml-1 font-bold text-ember-900">· price needed</span>}
                         </p>
                         {item.note && <p className="mt-0.5 text-xs text-ink-600">{item.note}</p>}
                         {item.totalPrice != null && <p className="mt-1 text-xs font-bold text-leaf-700">Bought for {formatPrice(item.totalPrice)}{item.expenseAccount ? ` · ${item.expenseAccount}` : ""}{item.expenseEntryId ? " · in Books" : ""}</p>}
@@ -150,16 +150,16 @@ export default function ShoppingPanel({ user, can }) {
                     {(item.status === "requested" || item.status === "approved") && (
                       <div className="mt-2 flex flex-wrap gap-2">
                         {item.status === "requested" && moderate && (
-                          <button type="button" disabled={priceBusy} onClick={() => act(item, "approve")} className={`${btnPrimary} !px-3 !py-1.5 text-xs`}>Approve</button>
+                          <button type="button" disabled={priceBusy} onClick={() => act(item, "approve")} className={`${btnPrimary} !min-h-11 !px-3.5 !py-2 text-xs`}>Approve</button>
                         )}
                         {moderate && item.status === "approved" && item.priority !== "urgent" && (
-                          <button type="button" disabled={priceBusy} onClick={() => act(item, "prioritise", { priority: "urgent" })} className={`${btnGhost} !px-3 !py-1.5 text-xs`}>Mark urgent</button>
+                          <button type="button" disabled={priceBusy} onClick={() => act(item, "prioritise", { priority: "urgent" })} className={`${btnGhost} !min-h-11 !px-3.5 !py-2 text-xs`}>Mark urgent</button>
                         )}
                         {purchase && item.status === "approved" && (
-                          <button type="button" disabled={priceBusy} onClick={() => act(item, "order")} className={`${btnGhost} !px-3 !py-1.5 text-xs`}>Mark ordered</button>
+                          <button type="button" disabled={priceBusy} onClick={() => act(item, "order")} className={`${btnGhost} !min-h-11 !px-3.5 !py-2 text-xs`}>Mark ordered</button>
                         )}
                         {canCancel && (
-                          <button type="button" disabled={priceBusy} onClick={() => act(item, "cancel")} className="inline-flex items-center gap-1 rounded-full border border-cream-400 px-3 py-1.5 text-xs font-bold text-ink-600"><X size={12} /> Cancel</button>
+                          <button type="button" disabled={priceBusy} onClick={() => act(item, "cancel")} className="inline-flex items-center gap-1 rounded-full border border-oat-400 min-h-11 px-3.5 py-2 text-xs font-bold text-ink-600"><X size={12} /> Cancel</button>
                         )}
                       </div>
                     )}
@@ -167,14 +167,14 @@ export default function ShoppingPanel({ user, can }) {
                     {item.status === "ordered" && purchase && (
                       <div className="mt-2 flex flex-wrap items-end gap-2">
                         <Field id={`price-${item.id}`} label="Price paid (optional)">
-                          <input id={`price-${item.id}`} inputMode="numeric" value={draftFor(item.id).amount} onChange={(e) => setDraft(item.id, { amount: e.target.value.replace(/\D/g, "") })} placeholder="₦" className={`${inputClass(false)} !h-10 !w-28`} />
+                          <input id={`price-${item.id}`} inputMode="numeric" value={draftFor(item.id).amount} onChange={(e) => setDraft(item.id, { amount: e.target.value.replace(/\D/g, "") })} placeholder="₦" className={`${inputClass(false)} !h-11 !w-28`} />
                         </Field>
                         <Field id={`acct-${item.id}`} label="Paid from">
-                          <select id={`acct-${item.id}`} value={draftFor(item.id).account} onChange={(e) => setDraft(item.id, { account: e.target.value })} className={`${inputClass(false)} !h-10 !w-28`}>
+                          <select id={`acct-${item.id}`} value={draftFor(item.id).account} onChange={(e) => setDraft(item.id, { account: e.target.value })} className={`${inputClass(false)} !h-11 !w-28`}>
                             {DEFAULT_ACCOUNTS.map((a) => <option key={a} value={a}>{a}</option>)}
                           </select>
                         </Field>
-                        <button type="button" disabled={priceBusy} onClick={() => act(item, "purchase", draftFor(item.id))} className={`${btnPrimary} !px-3 !py-2 text-xs`}>{priceBusy ? "Saving…" : "Mark purchased"}</button>
+                        <button type="button" disabled={priceBusy} onClick={() => act(item, "purchase", draftFor(item.id))} className={`${btnPrimary} !min-h-11 !px-3.5 !py-2 text-xs`}>{priceBusy ? "Saving…" : "Mark purchased"}</button>
                       </div>
                     )}
                   </li>

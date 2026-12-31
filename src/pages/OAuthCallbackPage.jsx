@@ -46,10 +46,10 @@ export default function OAuthCallbackPage() {
   }, [auth, navigate]);
 
   return (
-    <div className="flex min-h-svh items-center justify-center bg-sage-300 bg-[radial-gradient(120%_80%_at_20%_0%,rgba(255,255,255,0.55),transparent_60%)] px-4">
-      <div className="w-full max-w-sm rounded-3xl bg-cream-50 p-7 text-center shadow-card" role="status" aria-live="polite">
-        <img src={assetUrl(SITE.logoPath)} alt="" className="mx-auto h-16 w-16 rounded-full border border-cream-300 object-cover" />
-        <h1 className="mt-3 font-display text-lg font-extrabold text-leaf-800">Signing in to {SITE.name}</h1>
+    <div className="flex min-h-svh items-center justify-center bg-oat-300 bg-[radial-gradient(120%_80%_at_20%_0%,rgba(255,255,255,0.55),transparent_60%)] px-4">
+      <div className="w-full max-w-sm rounded-3xl bg-oat-50 p-7 text-center shadow-card" role="status" aria-live="polite">
+        <img src={assetUrl(SITE.logoPath)} alt="" className="mx-auto h-16 w-16 rounded-full border border-oat-300 object-cover" />
+        <h1 className="mt-3 font-display text-lg font-bold text-leaf-800">Signing in to {SITE.name}</h1>
         {state.status === "working" ? (
           <p className="mt-3 inline-flex items-center gap-2 text-sm text-ink-600"><Loader2 size={16} className="animate-spin text-leaf-700" /> {state.message}</p>
         ) : (

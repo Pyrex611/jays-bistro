@@ -36,7 +36,7 @@ describe("StorefrontPage (server render smoke test)", () => {
   it("no longer spends the first screen on the open/pickup/delivery strip", () => {
     expect(html).not.toContain("Open · until");
     expect(html).not.toContain("Closed · opens");
-    expect(html).toContain("Welcome to Jay&#x27;s Bistro"); // the eyebrow stays
+    expect(html).toContain("Today&#x27;s pick"); // the hero eyebrow stays
   });
 
   it("renders one rotating hero card without dot or pause controls, and the two-card sub-hero", () => {
@@ -45,7 +45,7 @@ describe("StorefrontPage (server render smoke test)", () => {
     expect(html).not.toMatch(/aria-label="Show featured dish/);
     expect(html).not.toContain("Pause featured dishes");
     expect(html).not.toContain("Resume featured dishes");
-    expect(html).toContain("surface-apricot");
+    expect(html).toContain("surface-ember");
     expect(html).toContain("More from the kitchen");
   });
 
@@ -89,16 +89,16 @@ describe("StorefrontPage (server render smoke test)", () => {
     expect(html).toContain("Precious Events Centre");
   });
 
-  it("shows the bottom island nav with Home, Favorites and Profile", () => {
+  it("shows the bottom island nav with Home, Favourites and Profile", () => {
     expect(html).toContain('aria-label="Primary"');
     expect(html).toContain('aria-label="Home"');
-    expect(html).toContain('aria-label="Favorites"');
+    expect(html).toContain('aria-label="Favourites"');
     expect(html).toContain('aria-label="Profile"');
   });
 
   it("renders the favorites and profile views instead of the home menu", () => {
     const favorites = render({ view: "favorites" });
-    expect(favorites).toContain("No favorites yet");
+    expect(favorites).toContain("No favourites yet");
     expect(favorites).toContain("Browse the menu");
     expect(favorites).not.toContain('aria-roledescription="carousel"');
 

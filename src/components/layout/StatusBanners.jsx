@@ -16,7 +16,7 @@ export default function StatusBanners({ settings }) {
   return (
     <div className="space-y-2 px-4 pt-3">
       {banners.map((b) => (
-        <div key={b.key} role="status" className={`flex items-start gap-2 rounded-xl px-3 py-2 text-xs font-semibold ${b.tone === "warn" ? "border border-sun-300 bg-sun-100 text-sun-900" : "bg-sage-200 text-leaf-900"}`}>
+        <div key={b.key} role="status" className={`flex items-start gap-2 rounded-xl px-3 py-2 text-xs font-semibold ${b.tone === "warn" ? "border border-ember-400 bg-ember-100 text-ember-900" : "bg-oat-200 text-leaf-900"}`}>
           {b.key === "offline" && <WifiOff size={14} className="mt-px flex-shrink-0" />}
           {b.tone === "info" && <Megaphone size={14} className="mt-px flex-shrink-0" />}
           {b.text}

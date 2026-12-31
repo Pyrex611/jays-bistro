@@ -38,8 +38,8 @@ export default function ProductModal({ item, icon, quantity, onClose, onAdd, onD
       className="fixed inset-0 z-50 flex animate-fade-in items-end justify-center bg-leaf-950/60 backdrop-blur-sm sm:items-center sm:p-4"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div ref={panelRef} className="w-full max-w-md animate-slide-up overflow-hidden rounded-t-3xl bg-cream-50 shadow-2xl sm:rounded-3xl">
-        <div className="surface-sage-tile relative aspect-[4/3] w-full">
+      <div ref={panelRef} className="w-full max-w-md animate-slide-up overflow-hidden rounded-t-3xl bg-oat-50 shadow-2xl sm:rounded-3xl">
+        <div className="surface-oat-tile relative aspect-[4/3] w-full">
           <FoodImage src={item.image} alt={item.name} icon={icon} sizes="(max-width: 448px) 100vw, 448px" className={`h-full w-full ${soldOut ? "opacity-50 grayscale" : ""}`} />
           
           <div className="absolute right-3 top-3 flex items-center gap-2">
@@ -60,23 +60,23 @@ export default function ProductModal({ item, icon, quantity, onClose, onAdd, onD
 
         <div className="p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
           <div className="flex items-center justify-between">
-            <p className="text-xs font-bold uppercase tracking-[0.3em] text-sun-700">{item.category}</p>
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-ember-700">{item.category}</p>
             <button
               type="button"
               onClick={() => setShareForId(item.id)}
-              className="inline-flex min-h-8 items-center gap-1 px-1 text-xs font-bold text-leaf-700 hover:text-leaf-800"
+              className="inline-flex min-h-11 items-center gap-1 px-2 text-xs font-bold text-leaf-700 hover:text-leaf-800"
             >
               <Share2 size={13} /> Share link
             </button>
           </div>
 
-          <h3 id="product-modal-title" className="mt-1 font-display text-2xl font-extrabold text-leaf-800">{item.name}</h3>
+          <h3 id="product-modal-title" className="mt-1 font-display text-2xl font-bold text-leaf-800">{item.name}</h3>
           <p className="mt-2 text-sm leading-relaxed text-ink-600">{item.description || "Freshly prepared at Jay's Bistro."}</p>
           <p className="mt-4 text-xl font-extrabold text-leaf-700">{formatPrice(item.price)}</p>
 
           <div className="mt-5">
             {soldOut ? (
-              <p className="rounded-full bg-cream-300 py-3 text-center text-sm font-bold text-ink-700">Sold out today</p>
+              <p className="rounded-full bg-oat-300 py-3 text-center text-sm font-bold text-ink-700">Sold out today</p>
             ) : swallow ? (
               <Button size="lg" block onClick={() => onAdd(item)} className="uppercase tracking-widest">
                 Choose soup &amp; protein · {formatPrice(item.price)}

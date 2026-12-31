@@ -60,34 +60,34 @@ export default function MockPaymentPage() {
   const amount = invoice ? invoice.attempts.at(-1)?.total ?? invoice.total : 0;
 
   return (
-    <div className="min-h-svh bg-sage-300 bg-[radial-gradient(120%_80%_at_20%_0%,rgba(255,255,255,0.55),transparent_60%)] px-4 pb-10 pt-[calc(1.25rem+env(safe-area-inset-top))]">
+    <div className="min-h-svh bg-oat-300 bg-[radial-gradient(120%_80%_at_20%_0%,rgba(255,255,255,0.55),transparent_60%)] px-4 pb-10 pt-[calc(1.25rem+env(safe-area-inset-top))]">
       <div className="mx-auto max-w-md">
         <div className="mb-3 flex items-center justify-between text-xs font-bold text-leaf-900">
           <span className="inline-flex items-center gap-1.5"><ShieldCheck size={15} /> Secure checkout</span>
-          <span className="rounded-full bg-sun-500 px-2.5 py-0.5 text-xs font-black uppercase tracking-widest text-leaf-950">Demo · no real money</span>
+          <span className="rounded-full bg-ember-500 px-2.5 py-0.5 text-xs font-black uppercase tracking-widest text-leaf-950">Demo · no real money</span>
         </div>
 
         {state.phase === "loading" && <div className="skeleton h-80 rounded-3xl" role="status" aria-label="Loading" />}
 
         {state.phase === "error" && (
-          <div className="rounded-3xl bg-cream-50 p-8 text-center shadow-card">
-            <h1 className="font-display text-xl font-extrabold text-leaf-800">We couldn&apos;t open this payment</h1>
+          <div className="rounded-3xl bg-oat-50 p-8 text-center shadow-card">
+            <h1 className="font-display text-xl font-bold text-leaf-800">We couldn&apos;t open this payment</h1>
             <p className="mt-2 text-sm text-ink-600">{state.message}</p>
             <Link to="/" className="mt-5 inline-block rounded-full bg-leaf-700 px-6 py-3 text-sm font-bold text-white">Back to the menu</Link>
           </div>
         )}
 
         {(state.phase === "ready" || state.phase === "processing" || state.phase === "failed") && invoice && (
-          <div className="relative overflow-hidden rounded-3xl bg-cream-50 p-6 shadow-card">
+          <div className="relative overflow-hidden rounded-3xl bg-oat-50 p-6 shadow-card">
             <div className="flex items-center gap-3">
-              <img src={assetUrl(SITE.logoPath)} alt="" className="h-11 w-11 rounded-full border border-cream-300 object-cover" />
+              <img src={assetUrl(SITE.logoPath)} alt="" className="h-11 w-11 rounded-full border border-oat-300 object-cover" />
               <div className="leading-tight">
-                <p className="font-display text-base font-extrabold text-leaf-800">{SITE.name}</p>
+                <p className="font-display text-base font-bold text-leaf-800">{SITE.name}</p>
                 <p className="text-xs text-ink-500">Order {invoice.code}</p>
               </div>
             </div>
             <p className="mt-5 text-xs font-bold uppercase tracking-widest text-ink-500">Amount to pay</p>
-            <p className="font-display text-4xl font-black tabular-nums text-leaf-800">{formatPrice(amount)}</p>
+            <p className="font-display text-4xl font-extrabold tabular-nums text-leaf-800">{formatPrice(amount)}</p>
 
             {state.phase === "failed" && (
               <div role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">
@@ -96,7 +96,7 @@ export default function MockPaymentPage() {
               </div>
             )}
 
-            <div role="tablist" aria-label="Payment method" className="mt-5 grid grid-cols-3 rounded-full bg-cream-200 p-0.5 text-xs font-bold">
+            <div role="tablist" aria-label="Payment method" className="mt-5 grid grid-cols-3 rounded-full bg-oat-200 p-0.5 text-xs font-bold">
               {METHODS.map(({ key, label, icon: Icon }) => (
                 <button key={key} role="tab" aria-selected={method === key} type="button" onClick={() => setMethod(key)} className={`flex items-center justify-center gap-1.5 rounded-full py-2.5 transition ${method === key ? "bg-leaf-700 text-white" : "text-ink-600"}`}>
                   <Icon size={14} />{label}
@@ -110,20 +110,20 @@ export default function MockPaymentPage() {
                   {[["Card number", "4242 4242 4242 4242"], ["Expiry", "12 / 30"], ["CVV", "123"]].map(([label, value]) => (
                     <div key={label}>
                       <p className="mb-1 text-xs font-bold text-ink-700">{label}</p>
-                      <div className="rounded-xl border border-cream-300 bg-cream-100 px-3.5 py-3 font-mono text-ink-600">{value}</div>
+                      <div className="rounded-xl border border-oat-300 bg-oat-100 px-3.5 py-3 font-mono text-ink-600">{value}</div>
                     </div>
                   ))}
                 </>
               )}
               {method === "bank_transfer" && (
-                <div className="rounded-xl border border-cream-300 bg-cream-100 p-4">
+                <div className="rounded-xl border border-oat-300 bg-oat-100 p-4">
                   <p className="text-xs font-bold text-ink-700">Transfer exactly {formatPrice(amount)} to</p>
                   <p className="mt-1 font-mono text-lg font-bold text-leaf-800">0123456789</p>
                   <p className="text-xs text-ink-500">Demo Bank · Jay&apos;s Bistro (sample account)</p>
                 </div>
               )}
               {method === "ussd" && (
-                <div className="rounded-xl border border-cream-300 bg-cream-100 p-4">
+                <div className="rounded-xl border border-oat-300 bg-oat-100 p-4">
                   <p className="text-xs font-bold text-ink-700">Dial this on your phone</p>
                   <p className="mt-1 font-mono text-lg font-bold text-leaf-800">*737*000*{Math.round(amount)}#</p>
                   <p className="text-xs text-ink-500">Sample code for the demo</p>
@@ -147,9 +147,9 @@ export default function MockPaymentPage() {
             </div>
 
             {state.phase === "processing" && (
-              <div role="status" className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-cream-50/95 text-center">
-                <div className="h-12 w-12 animate-spin rounded-full border-4 border-sage-300 border-t-leaf-700" />
-                <p className="mt-4 font-display text-base font-extrabold text-leaf-800">Processing payment</p>
+              <div role="status" className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-oat-50/95 text-center">
+                <div className="h-12 w-12 animate-spin rounded-full border-4 border-oat-300 border-t-leaf-700" />
+                <p className="mt-4 font-display text-base font-bold text-leaf-800">Processing payment</p>
                 <p className="mt-1 text-sm text-ink-600">{STEPS[step]}</p>
               </div>
             )}

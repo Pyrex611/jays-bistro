@@ -3,7 +3,7 @@ import { Bot, Heart, Home, User } from "lucide-react";
 
 const TABS = [
   { key: "home", to: "/", label: "Home", Icon: Home },
-  { key: "favorites", to: "/favorites", label: "Favorites", Icon: Heart },
+  { key: "favorites", to: "/favorites", label: "Favourites", Icon: Heart },
   { key: "profile", to: "/profile", label: "Profile", Icon: User },
 ];
 
@@ -13,7 +13,7 @@ const activeKeyFor = (pathname) => {
   return "home";
 };
 
-/** Floating bottom "dynamic island" nav: Home, Favorites, Profile with a sliding active pill, plus the chat button on its right. */
+/** Floating bottom "dynamic island" nav: Home, Favourites, Profile with a sliding active pill, plus the chat button on its right. */
 export default function BottomNav({ onOpenChat }) {
   const { pathname } = useLocation();
   const activeKey = activeKeyFor(pathname);
@@ -21,13 +21,13 @@ export default function BottomNav({ onOpenChat }) {
 
   return (
     <>
-      <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 bottom-0 z-30 h-32 bg-gradient-to-t from-coffee-950 via-coffee-950/75 to-transparent" />
+      <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 bottom-0 z-30 h-32 bg-gradient-to-t from-espresso-950 via-espresso-950/75 to-transparent" />
       <nav aria-label="Primary" className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
       <div className="pointer-events-auto flex items-center gap-2">
         <div className="relative rounded-full bg-leaf-950/95 p-1.5 shadow-fab ring-1 ring-white/10 backdrop-blur-xl">
           <span
             aria-hidden="true"
-            className="absolute left-1.5 top-1.5 h-14 w-16 rounded-full bg-cream-50 shadow-sm transition-transform duration-slow ease-emphasized min-[380px]:w-20"
+            className="absolute left-1.5 top-1.5 h-14 w-16 rounded-full bg-oat-50 shadow-sm transition-transform duration-slow ease-emphasized min-[380px]:w-20"
             style={{ transform: `translateX(${activeIndex * 100}%)` }}
           />
           <ul className="relative flex items-center">
@@ -40,7 +40,7 @@ export default function BottomNav({ onOpenChat }) {
                     aria-label={label}
                     aria-current={active ? "page" : undefined}
                     className={`flex h-14 w-16 flex-col items-center justify-center gap-0.5 rounded-full text-xs font-bold uppercase tracking-wide transition-colors duration-200 min-[380px]:w-20 min-[380px]:text-xs ${
-                      active ? "text-leaf-800" : "text-cream-100/70 hover:text-cream-50"
+                      active ? "text-leaf-800" : "text-oat-100/70 hover:text-oat-50"
                     }`}
                   >
                     <Icon
@@ -63,7 +63,7 @@ export default function BottomNav({ onOpenChat }) {
           aria-label="Open AI concierge"
           className="group rounded-full bg-leaf-950/95 p-1.5 shadow-fab ring-1 ring-white/10 backdrop-blur-xl transition active:scale-95"
         >
-          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-sun-500 text-leaf-950 shadow-sm transition group-hover:bg-sun-400">
+          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-ember-500 text-leaf-950 shadow-sm transition group-hover:bg-ember-400">
             <Bot size={24} strokeWidth={1.9} aria-hidden="true" />
           </span>
         </button>

@@ -136,18 +136,18 @@ function Console({ user, can, mustChangePassword, demo, capabilities, onSignedOu
     }
   };
 
-  if (loadError) return <div className="flex min-h-svh items-center justify-center bg-cream-100 p-6 text-center"><div><p className="font-bold">Couldn&apos;t load the menu.</p><p className="mt-1 text-sm text-ink-500">{loadError}</p></div></div>;
-  if (!draft) return <div className="flex min-h-svh items-center justify-center bg-cream-100" role="status" aria-label="Loading"><Loader2 className="animate-spin text-leaf-700" /></div>;
+  if (loadError) return <div className="flex min-h-svh items-center justify-center bg-oat-100 p-6 text-center"><div><p className="font-bold">Couldn&apos;t load the menu.</p><p className="mt-1 text-sm text-ink-500">{loadError}</p></div></div>;
+  if (!draft) return <div className="flex min-h-svh items-center justify-center bg-oat-100" role="status" aria-label="Loading"><Loader2 className="animate-spin text-leaf-700" /></div>;
 
   const settings = draft.settings;
   const showPublish = can("menu.edit") && dirty && !["orders", "shopping", "books"].includes(tab);
 
   return (
-    <div className="min-h-svh bg-cream-100 text-ink-900 lg:pl-64">
+    <div className="min-h-svh bg-oat-100 text-ink-900 lg:pl-64">
       <ConsoleSidebar open={navOpen} onClose={() => setNavOpen(false)} tabs={tabs} tab={tab} onSelect={go} user={user} onSignOut={onSignedOut} />
 
       <div className="mx-auto max-w-2xl">
-        <header className="sticky top-0 z-30 border-b border-cream-300 bg-cream-50/90 pt-[env(safe-area-inset-top)] backdrop-blur">
+        <header className="sticky top-0 z-30 border-b border-oat-300 bg-oat-50/90 pt-[env(safe-area-inset-top)] backdrop-blur">
           <div className="flex h-14 items-center justify-between gap-2 px-4">
             <div className="flex min-w-0 items-center gap-2.5">
               <button
@@ -155,12 +155,12 @@ function Console({ user, can, mustChangePassword, demo, capabilities, onSignedOu
                 onClick={() => setNavOpen(true)}
                 aria-label="Open navigation"
                 aria-expanded={navOpen}
-                className="press flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full border border-cream-300 bg-cream-50 text-ink-700 lg:hidden"
+                className="press flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full border border-oat-300 bg-oat-50 text-ink-700 lg:hidden"
               >
                 <Menu size={18} />
               </button>
               <div className="min-w-0 leading-tight">
-                <p className="truncate font-display text-sm font-extrabold text-leaf-800">Kitchen Console</p>
+                <p className="truncate font-display text-sm font-bold text-leaf-800">Kitchen Console</p>
                 <p className="truncate text-xs text-ink-500">{user.name} · {ROLE_LABELS[user.role]}</p>
               </div>
             </div>
@@ -178,13 +178,13 @@ function Console({ user, can, mustChangePassword, demo, capabilities, onSignedOu
 
         <main className="px-4 pb-10 pt-4">
           {demo && tab === "overview" && (
-            <div className="mb-4 flex items-start gap-2 rounded-2xl bg-apricot-200 p-3 text-xs text-sun-900">
+            <div className="mb-4 flex items-start gap-2 rounded-2xl bg-ember-200 p-3 text-xs text-ember-900">
               <Badge tone="demo">Demo</Badge>
               <p>Everything here works: edit the menu, change settings, place orders on the storefront and watch them arrive. It&apos;s saved in this browser only until storage is connected.</p>
             </div>
           )}
           {demo && (tab === "shopping" || tab === "books") && (
-            <div className="mb-4 flex items-start gap-2 rounded-2xl bg-apricot-200 p-3 text-xs text-sun-900">
+            <div className="mb-4 flex items-start gap-2 rounded-2xl bg-ember-200 p-3 text-xs text-ember-900">
               <Badge tone="demo">Demo</Badge>
               <p>Saved in this browser only. Connect Supabase to share the list and books across devices.</p>
             </div>
@@ -201,12 +201,12 @@ function Console({ user, can, mustChangePassword, demo, capabilities, onSignedOu
         </main>
       </div>
 
-      {notice && <div role="status" className="fixed left-1/2 top-[calc(4rem+env(safe-area-inset-top))] z-40 w-fit max-w-[90%] -translate-x-1/2 animate-slide-up rounded-full bg-leaf-900 px-4 py-2 text-xs font-bold text-cream-50 shadow-fab">{notice}</div>}
+      {notice && <div role="status" className="fixed left-1/2 top-[calc(4rem+env(safe-area-inset-top))] z-40 w-fit max-w-[90%] -translate-x-1/2 animate-slide-up rounded-full bg-leaf-900 px-4 py-2 text-xs font-bold text-oat-50 shadow-fab">{notice}</div>}
 
       {showPublish && (
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-cream-300 bg-cream-50/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:left-64">
-          <div className="mx-auto flex max-w-2xl items-center justify-between gap-3 bg-apricot-200 px-4 py-2.5">
-            <p className="text-xs font-bold text-sun-900">Unpublished changes</p>
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-oat-300 bg-oat-50/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:left-64">
+          <div className="mx-auto flex max-w-2xl items-center justify-between gap-3 bg-ember-200 px-4 py-2.5">
+            <p className="text-xs font-bold text-ember-900">Unpublished changes</p>
             <div className="flex gap-2">
               <button type="button" className={`${btnGhost} !px-4 !py-2 text-xs`} onClick={() => setDraft(saved)} disabled={publishing}>Discard</button>
               <button type="button" className={`${btnPrimary} !px-4 !py-2 text-xs`} onClick={() => publish()} disabled={publishing || mustChangePassword}>{publishing ? "Publishing…" : "Publish"}</button>
@@ -229,10 +229,10 @@ function Console({ user, can, mustChangePassword, demo, capabilities, onSignedOu
 
 function NotAllowed({ user, onSignOut }) {
   return (
-    <div className="flex min-h-svh items-center justify-center bg-sage-300 px-4">
-      <div className="w-full max-w-sm rounded-3xl bg-cream-50 p-7 text-center shadow-card">
-        <img src={assetUrl(SITE.logoPath)} alt="" className="mx-auto h-16 w-16 rounded-full border border-cream-300 object-cover" />
-        <h1 className="mt-3 font-display text-lg font-extrabold text-leaf-800">Hi {String(user.name).split(" ")[0]}</h1>
+    <div className="flex min-h-svh items-center justify-center bg-oat-300 px-4">
+      <div className="w-full max-w-sm rounded-3xl bg-oat-50 p-7 text-center shadow-card">
+        <img src={assetUrl(SITE.logoPath)} alt="" className="mx-auto h-16 w-16 rounded-full border border-oat-300 object-cover" />
+        <h1 className="mt-3 font-display text-lg font-bold text-leaf-800">Hi {String(user.name).split(" ")[0]}</h1>
         <p className="mt-1 text-sm text-ink-600">The Kitchen Console is for Jay&apos;s Bistro team members. Your account is a client account.</p>
         <div className="mt-5 flex flex-col gap-2">
           <a href="/" className={btnPrimary}>Back to the menu</a>
@@ -254,7 +254,7 @@ export default function MerchantPage() {
 
   return (
     <>
-      {status === "loading" && <div className="flex min-h-svh items-center justify-center bg-sage-300" role="status" aria-label="Loading"><Loader2 className="animate-spin text-leaf-800" /></div>}
+      {status === "loading" && <div className="flex min-h-svh items-center justify-center bg-oat-300" role="status" aria-label="Loading"><Loader2 className="animate-spin text-leaf-800" /></div>}
       {status === "ready" && !user && <LoginPanel redirect="/merchant" onSignedIn={() => refresh()} />}
       {status === "ready" && user && user.role === "client" && <NotAllowed user={user} onSignOut={signOut} />}
       {status === "ready" && user && user.role !== "client" && (

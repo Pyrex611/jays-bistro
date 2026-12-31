@@ -81,9 +81,9 @@ export default function ShareSheet({ open, onClose, title, text, url }) {
   return (
     <Sheet open={open} title="Share dish" onClose={onClose}>
       <div className="space-y-4">
-        <div className="rounded-2xl border border-cream-300 bg-cream-100 px-3.5 py-3">
-          <p className="text-xs font-bold uppercase tracking-[0.24em] text-sun-700">Share this dish</p>
-          <p className="mt-1 truncate font-display text-base font-extrabold text-leaf-800">{title}</p>
+        <div className="rounded-2xl border border-oat-300 bg-oat-100 px-3.5 py-3">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-ember-700">Share this dish</p>
+          <p className="mt-1 truncate font-display text-base font-bold text-leaf-800">{title}</p>
           <p className="mt-0.5 truncate font-mono text-xs text-ink-500">{url}</p>
         </div>
 
@@ -106,7 +106,7 @@ export default function ShareSheet({ open, onClose, title, text, url }) {
               rel="noopener noreferrer"
               onClick={() => onClose?.()}
               aria-label={`Share on ${app.label}`}
-              className="flex min-h-[76px] flex-col items-center justify-center gap-1.5 rounded-2xl px-1 py-2 transition hover:bg-cream-100 active:scale-95"
+              className="flex min-h-[76px] flex-col items-center justify-center gap-1.5 rounded-2xl px-1 py-2 transition hover:bg-oat-100 active:scale-95"
             >
               <span className={`flex h-11 w-11 items-center justify-center rounded-full text-white ${app.bg}`}>{app.icon}</span>
               <span className="text-xs font-semibold text-ink-700">{app.label}</span>
@@ -117,7 +117,7 @@ export default function ShareSheet({ open, onClose, title, text, url }) {
         <button
           type="button"
           onClick={handleCopy}
-          className="flex min-h-12 w-full items-center justify-between gap-2 rounded-2xl border border-cream-300 bg-cream-50 px-4 py-2 text-left transition hover:bg-cream-100 active:scale-[0.99]"
+          className="flex min-h-12 w-full items-center justify-between gap-2 rounded-2xl border border-oat-300 bg-oat-50 px-4 py-2 text-left transition hover:bg-oat-100 active:scale-[0.99]"
         >
           <span className="flex min-w-0 items-center gap-2">
             {copied ? <Check size={16} className="flex-shrink-0 text-leaf-700" /> : <Link2 size={16} className="flex-shrink-0 text-leaf-700" />}

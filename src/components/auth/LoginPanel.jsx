@@ -75,28 +75,28 @@ export default function LoginPanel({ redirect = "/merchant", onSignedIn }) {
     return (
       <div className="space-y-3">
         <MerchantLogin demo={demo} onUnlocked={async () => { await refresh(); onSignedIn?.({ role: "jay" }); }} />
-        <button type="button" onClick={() => setShowPassword(false)} className="mx-auto block text-xs font-bold text-leaf-700 underline">Back to sign-in options</button>
+        <button type="button" onClick={() => setShowPassword(false)} className="mx-auto inline-flex min-h-11 items-center text-xs font-bold text-leaf-700 underline">Back to sign-in options</button>
       </div>
     );
   }
 
   return (
-    <div className="flex min-h-svh items-center justify-center bg-sage-300 bg-[radial-gradient(120%_80%_at_20%_0%,rgba(255,255,255,0.55),transparent_60%)] px-4 py-8">
+    <div className="flex min-h-svh items-center justify-center bg-oat-300 bg-[radial-gradient(120%_80%_at_20%_0%,rgba(255,255,255,0.55),transparent_60%)] px-4 py-8">
       <Card className="w-full max-w-sm !rounded-3xl !p-6 shadow-card">
-        <img src={assetUrl(SITE.logoPath)} alt="" className="mx-auto h-16 w-16 rounded-full border border-cream-300 object-cover" />
-        <h1 className="mt-3 text-center font-display text-xl font-extrabold text-leaf-800">Sign in to Jay&apos;s Bistro</h1>
+        <img src={assetUrl(SITE.logoPath)} alt="" className="mx-auto h-16 w-16 rounded-full border border-oat-300 object-cover" />
+        <h1 className="mt-3 text-center font-display text-xl font-bold text-leaf-800">Sign in to Jay&apos;s Bistro</h1>
         <p className="mt-1 text-center text-xs text-ink-500">{redirect === "/merchant" ? "Kitchen console · team accounts" : "Order history, receipts and loyalty"}</p>
 
         {error && <p role="alert" className="mt-4 rounded-xl bg-red-50 px-3 py-2 text-xs font-semibold text-red-700">{error}</p>}
 
         {demo && (
           <div className="mt-5">
-            <p className="rounded-xl bg-apricot-200 px-3 py-2 text-xs font-semibold text-sun-900">Demo mode: pick an account to preview its permissions. Nothing is connected yet.</p>
+            <p className="rounded-xl bg-ember-200 px-3 py-2 text-xs font-semibold text-ember-900">Demo mode: pick an account to preview its permissions. Nothing is connected yet.</p>
             <ul className="mt-3 space-y-2">
               {ROLES.map((role) => (
                 <li key={role}>
-                  <button type="button" disabled={Boolean(busy)} onClick={() => pickRole(role)} className="flex w-full items-center gap-3 rounded-2xl border border-cream-300 bg-cream-100 p-3 text-left transition hover:bg-cream-200 disabled:opacity-50">
-                    <span className="surface-sage flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl text-leaf-800"><ShieldCheck size={17} /></span>
+                  <button type="button" disabled={Boolean(busy)} onClick={() => pickRole(role)} className="flex w-full items-center gap-3 rounded-2xl border border-oat-300 bg-oat-100 p-3 text-left transition hover:bg-oat-200 disabled:opacity-50">
+                    <span className="surface-oat flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl text-leaf-800"><ShieldCheck size={17} /></span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-sm font-bold text-ink-900">{ROLE_LABELS[role]}</span>
                       <span className="block text-xs text-ink-500">{ROLE_SUMMARIES[role]}</span>
@@ -106,7 +106,7 @@ export default function LoginPanel({ redirect = "/merchant", onSignedIn }) {
                 </li>
               ))}
             </ul>
-            <button type="button" onClick={() => setShowPassword(true)} className="mt-3 w-full text-center text-xs font-bold text-ink-500 underline">Owner password (break-glass)</button>
+            <button type="button" onClick={() => setShowPassword(true)} className="mt-3 inline-flex min-h-11 w-full items-center justify-center text-xs font-bold text-ink-500 underline">Owner password sign-in</button>
           </div>
         )}
 
@@ -114,7 +114,7 @@ export default function LoginPanel({ redirect = "/merchant", onSignedIn }) {
           <div className="mt-5 space-y-4">
             <button type="button" disabled={Boolean(busy)} onClick={google} className={`${btnPrimary} w-full`}><LogIn size={16} /> {busy === "google" ? "Opening Google…" : "Continue with Google"}</button>
             <p className="text-center text-xs text-ink-500">Team members use Google. Customers can use an email code below.</p>
-            <div className="border-t border-dashed border-cream-400 pt-4">
+            <div className="border-t border-dashed border-oat-400 pt-4">
               {!codeSent ? (
                 <div className="space-y-2">
                   <Field id="login-email" label="Email for a one-time code">
@@ -129,17 +129,17 @@ export default function LoginPanel({ redirect = "/merchant", onSignedIn }) {
                     <input id="login-code" inputMode="numeric" autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 8))} className={inputClass(false)} />
                   </Field>
                   <button type="button" disabled={Boolean(busy) || code.trim().length < 4} onClick={verify} className={`${btnPrimary} w-full`}>{busy === "verify" ? "Checking…" : "Verify and sign in"}</button>
-                  <button type="button" onClick={() => setCodeSent(false)} className="mx-auto block text-xs font-bold text-leaf-700 underline">Use a different email</button>
+                  <button type="button" onClick={() => setCodeSent(false)} className="mx-auto inline-flex min-h-11 items-center text-xs font-bold text-leaf-700 underline">Use a different email</button>
                 </div>
               )}
             </div>
-            <button type="button" onClick={() => setShowPassword(true)} className="mx-auto block text-xs font-bold text-ink-500 underline">Owner password (break-glass)</button>
+            <button type="button" onClick={() => setShowPassword(true)} className="mx-auto inline-flex min-h-11 items-center text-xs font-bold text-ink-500 underline">Owner password sign-in</button>
           </div>
         )}
 
         {!demo && !(supabase && supabaseReady) && (
           <div className="mt-5 space-y-3">
-            <p className="rounded-xl bg-apricot-200 px-3 py-2 text-xs font-semibold text-sun-900">Google/Supabase sign-in isn&apos;t connected on this deployment yet. Use the owner password to open the console.</p>
+            <p className="rounded-xl bg-ember-200 px-3 py-2 text-xs font-semibold text-ember-900">Google/Supabase sign-in isn&apos;t connected on this deployment yet. Use the owner password to open the console.</p>
             <button type="button" onClick={() => setShowPassword(true)} className={`${btnPrimary} w-full`}>Owner password sign-in</button>
           </div>
         )}

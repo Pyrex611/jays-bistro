@@ -45,13 +45,13 @@ export default function StorefrontFooter({ settings }) {
   ];
 
   return (
-    <footer aria-labelledby="footer-heading" className="border-t border-coffee-700/70 bg-coffee-950/50 px-4 pb-[calc(10rem+env(safe-area-inset-bottom))] pt-8">
-      <div className="surface-sage rounded-3xl p-5 text-leaf-950 shadow-card">
+    <footer aria-labelledby="footer-heading" className="border-t border-espresso-700/70 bg-espresso-950/50 px-4 pb-[calc(10rem+env(safe-area-inset-bottom))] pt-8">
+      <div className="surface-oat rounded-3xl p-5 text-leaf-950 shadow-card">
         <div className="flex items-center gap-3">
-          <img src={assetUrl(SITE.logoPath)} alt="" width="40" height="40" className="h-10 w-10 rounded-full border border-white/40 bg-cream-50 object-cover" />
+          <img src={assetUrl(SITE.logoPath)} alt="" width="40" height="40" className="h-10 w-10 rounded-full border border-white/40 bg-oat-50 object-cover" />
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.28em] text-leaf-900">{SITE.locationLabel}</p>
-            <h2 id="footer-heading" className="font-display text-xl font-extrabold tracking-tight text-leaf-950">Visit {SITE.name}</h2>
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-leaf-900">{SITE.locationLabel}</p>
+            <h2 id="footer-heading" className="font-display text-xl font-bold tracking-tight text-leaf-950">Visit {SITE.name}</h2>
           </div>
         </div>
         <p className="mt-4 flex items-start gap-2 text-sm leading-relaxed text-leaf-950">
@@ -68,7 +68,7 @@ export default function StorefrontFooter({ settings }) {
             <WhatsAppIcon size={17} /> WhatsApp us
           </a>
           {b.phone && (
-            <a href={telHref(b.phone)} className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full border border-leaf-900/20 bg-cream-50/80 px-4 py-2.5 text-sm font-bold text-leaf-950">
+            <a href={telHref(b.phone)} className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full border border-leaf-900/20 bg-oat-50/80 px-4 py-2.5 text-sm font-bold text-leaf-950">
               <Phone size={15} /> Call
             </a>
           )}
@@ -76,7 +76,7 @@ export default function StorefrontFooter({ settings }) {
       </div>
 
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
-        <section aria-labelledby="footer-hours" className="rounded-2xl border border-cream-300 bg-cream-50 p-4">
+        <section aria-labelledby="footer-hours" className="rounded-2xl border border-oat-300 bg-oat-50 p-4">
           <h3 id="footer-hours" className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-ink-500">
             <Clock size={14} aria-hidden="true" /> Opening hours
           </h3>
@@ -93,7 +93,7 @@ export default function StorefrontFooter({ settings }) {
           )}
         </section>
 
-        <section aria-labelledby="footer-delivery" className="rounded-2xl border border-cream-300 bg-cream-50 p-4">
+        <section aria-labelledby="footer-delivery" className="rounded-2xl border border-oat-300 bg-oat-50 p-4">
           <h3 id="footer-delivery" className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-ink-500">
             <Bike size={14} aria-hidden="true" /> Delivery &amp; pickup
           </h3>
@@ -118,14 +118,14 @@ export default function StorefrontFooter({ settings }) {
         </section>
       </div>
 
-      <section aria-labelledby="footer-faq" className="mt-4 rounded-2xl border border-cream-300 bg-cream-50 p-4">
+      <section aria-labelledby="footer-faq" className="mt-4 rounded-2xl border border-oat-300 bg-oat-50 p-4">
         <h3 id="footer-faq" className="text-xs font-bold uppercase tracking-widest text-ink-500">Common questions</h3>
-        <div className="mt-1 divide-y divide-cream-300">
+        <div className="mt-1 divide-y divide-oat-300">
           {faqs.map((faq) => (
             <details key={faq.q} className="group py-2.5 text-sm">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-3 font-bold text-leaf-800 marker:content-none">
                 {faq.q}
-                <span className="text-lg leading-none text-sun-700 transition group-open:rotate-45" aria-hidden="true">+</span>
+                <span className="text-lg leading-none text-ember-700 transition group-open:rotate-45" aria-hidden="true">+</span>
               </summary>
               <p className="mt-1.5 text-xs leading-relaxed text-ink-600">{faq.a}</p>
             </details>
@@ -133,9 +133,9 @@ export default function StorefrontFooter({ settings }) {
         </div>
       </section>
 
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-2 text-xs text-coffee-200">
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-2 text-xs text-espresso-200">
         <p>© {new Date().getFullYear()} {SITE.name} · {SITE.address.locality}, {SITE.address.region}</p>
-        <Link to="/menu" className="inline-flex min-h-9 items-center font-bold text-sun-300 underline underline-offset-2">Full menu</Link>
+        <Link to="/menu" className="inline-flex min-h-11 items-center font-bold text-ember-400 underline underline-offset-2">Full menu</Link>
       </div>
     </footer>
   );

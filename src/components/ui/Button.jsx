@@ -1,13 +1,13 @@
 const VARIANTS = {
   primary: "bg-leaf-700 text-white shadow-sm hover:bg-leaf-800",
-  secondary: "bg-cream-50 text-leaf-800 ring-1 ring-cream-300 hover:bg-cream-200",
-  sun: "bg-sun-500 text-leaf-950 shadow-sm hover:bg-sun-400",
+  secondary: "bg-oat-50 text-leaf-800 ring-1 ring-oat-300 hover:bg-oat-200",
+  sun: "bg-ember-500 text-leaf-950 shadow-sm hover:bg-ember-400",
   whatsapp: "bg-[#25D366] text-white hover:brightness-95",
   danger: "border border-red-300 bg-red-50 text-red-700 hover:bg-red-100",
 };
 
 const SIZES = {
-  sm: "min-h-9 px-3.5 text-xs",
+  sm: "min-h-11 px-4 text-xs",
   md: "h-12 px-5 text-sm",
   lg: "h-14 px-6 text-sm",
 };

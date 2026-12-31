@@ -1,6 +1,5 @@
 import AddControl from "../ui/AddControl.jsx";
 import FoodImage from "../ui/FoodImage.jsx";
-import { SITE } from "../../config/site.js";
 import { HERO_IMAGE_SIZES, useHeroRotation } from "../../hooks/useHeroRotation.js";
 import { formatPrice } from "../../lib/format.js";
 
@@ -25,13 +24,13 @@ export default function HeroCarousel({ items, iconByCategory, onOpenProduct, qua
   return (
     <section className="relative pt-2.5" aria-roledescription="carousel" aria-label="Featured dishes">
       <div className="px-4">
-        <h1 className="text-xs font-bold uppercase tracking-[0.3em] text-sun-300">{SITE.greeting}</h1>
+        <h1 className="text-xs font-bold uppercase tracking-[0.18em] text-ember-400">Today&apos;s pick</h1>
       </div>
 
       <div className="px-4 py-1.5" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} onPointerDown={markInteraction}>
         <article
           key="hero-card"
-          className="surface-sage relative h-[15.6svh] max-h-[180px] min-h-[134px] w-full overflow-hidden rounded-2xl shadow-card"
+          className="surface-oat relative h-[15.6svh] max-h-[180px] min-h-[134px] w-full overflow-hidden rounded-2xl shadow-card"
         >
           <button
             type="button"
@@ -45,7 +44,7 @@ export default function HeroCarousel({ items, iconByCategory, onOpenProduct, qua
             data-phase={phase}
             className={`pointer-events-none relative z-20 flex h-full items-stretch gap-3 p-2 text-leaf-950 transition-[filter,opacity,transform] duration-200 ease-out ${CONTENT_PHASE[phase] ?? CONTENT_PHASE.shown}`}
           >
-            <div className="surface-sage-tile h-full w-[38%] flex-shrink-0 overflow-hidden rounded-xl">
+            <div className="surface-oat-tile h-full w-[38%] flex-shrink-0 overflow-hidden rounded-xl">
               <FoodImage
                 src={item.image}
                 alt={item.name}
@@ -61,14 +60,14 @@ export default function HeroCarousel({ items, iconByCategory, onOpenProduct, qua
 
             <div className="flex min-w-0 flex-1 flex-col justify-between pb-2 pt-0.5">
               <div className="min-w-0">
-                <h2 className="break-words font-display text-sm font-extrabold leading-tight tracking-tight text-leaf-900">{item.name}</h2>
+                <h2 className="break-words font-display text-sm font-bold leading-tight tracking-tight text-leaf-900">{item.name}</h2>
                 <p className="mt-0.5 line-clamp-2 break-words text-xs leading-snug">{item.description}</p>
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="w-fit rounded-full bg-sun-500 px-2.5 py-0.5 text-xs font-extrabold text-leaf-950">{formatPrice(item.price)}</span>
+                <span className="w-fit rounded-full bg-ember-500 px-2.5 py-0.5 text-xs font-extrabold text-leaf-950">{formatPrice(item.price)}</span>
                 {soldOut ? (
-                  <span className="rounded-full bg-cream-50/85 px-2.5 py-0.5 text-xs font-bold text-ink-700">Sold out today</span>
+                  <span className="rounded-full bg-oat-50/85 px-2.5 py-0.5 text-xs font-bold text-ink-700">Sold out today</span>
                 ) : (
                   onAdd && (
                     <span className="pointer-events-auto">

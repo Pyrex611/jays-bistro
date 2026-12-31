@@ -31,14 +31,14 @@ export default function SettingsPanel({ draft, setDraft, capabilities, demo, sec
 
   return (
     <div className="space-y-4 pb-28">
-      <nav aria-label="Settings sections" className="scrollbar-hide sticky top-14 z-20 -mx-4 flex gap-2 overflow-x-auto bg-cream-100/95 px-4 py-2 backdrop-blur">
+      <nav aria-label="Settings sections" className="scrollbar-hide sticky top-14 z-20 -mx-4 flex gap-2 overflow-x-auto bg-oat-100/95 px-4 py-2 backdrop-blur">
         {sections.map(([key, label]) => (
-          <button key={key} type="button" onClick={() => jump(key)} className="flex-shrink-0 rounded-full bg-cream-50 px-3.5 py-2 text-xs font-bold text-ink-700 ring-1 ring-cream-300 transition hover:bg-cream-200">{label}</button>
+          <button key={key} type="button" onClick={() => jump(key)} className="inline-flex min-h-11 flex-shrink-0 items-center rounded-full bg-oat-50 px-3.5 text-xs font-bold text-ink-700 ring-1 ring-oat-300 transition hover:bg-oat-200">{label}</button>
         ))}
       </nav>
 
       {forcePasswordChange && (
-        <div role="alert" className="rounded-2xl border border-sun-400 bg-apricot-200 p-4 text-sm text-sun-900">
+        <div role="alert" className="rounded-2xl border border-ember-400 bg-ember-200 p-4 text-sm text-ember-900">
           <p className="font-bold">Set your own password</p>
           <p className="mt-1 text-xs">You&apos;re using the starter password. Choose a new one in Security before you do anything else.</p>
         </div>

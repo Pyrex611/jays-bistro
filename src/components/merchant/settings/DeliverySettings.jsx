@@ -80,20 +80,20 @@ export default function DeliverySettings({ settings, set }) {
         </div>
         <ul className="space-y-2">
           {zones.map((z, i) => (
-            <li key={z.id} className={`flex items-center gap-2 rounded-2xl border p-2.5 ${z.enabled ? "border-cream-300 bg-cream-100" : "border-dashed border-cream-400 bg-cream-50 opacity-70"}`}>
+            <li key={z.id} className={`flex items-center gap-2 rounded-2xl border p-2.5 ${z.enabled ? "border-oat-300 bg-oat-100" : "border-dashed border-oat-400 bg-oat-50 opacity-70"}`}>
               <button type="button" onClick={() => setEditing(z)} className="min-w-0 flex-1 text-left" aria-label={`Edit ${z.name}`}>
                 <p className="truncate text-sm font-bold">{z.name} {!z.enabled && <span className="text-xs font-semibold text-ink-500">(off)</span>}</p>
                 <p className="text-xs text-ink-500"><span className="font-semibold text-leaf-700">{formatPrice(z.fee)}</span> · {eta(z.etaMins)}{z.minOrder > 0 ? ` · min ${formatPrice(z.minOrder)}` : ""}</p>
               </button>
               {[[-1, ArrowUp, "Move up"], [1, ArrowDown, "Move down"]].map(([d, Icon, label]) => (
-                <button key={label} type="button" disabled={(d < 0 && i === 0) || (d > 0 && i === zones.length - 1)} onClick={() => move(i, d)} aria-label={`${label}: ${z.name}`} className="flex h-9 w-9 items-center justify-center rounded-full hover:bg-cream-200 disabled:opacity-25"><Icon size={15} /></button>
+                <button key={label} type="button" disabled={(d < 0 && i === 0) || (d > 0 && i === zones.length - 1)} onClick={() => move(i, d)} aria-label={`${label}: ${z.name}`} className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-oat-200 disabled:opacity-25"><Icon size={15} /></button>
               ))}
-              <button type="button" onClick={() => setEditing(z)} aria-label={`Edit ${z.name}`} className="flex h-9 w-9 items-center justify-center rounded-full hover:bg-cream-200"><Pencil size={15} /></button>
+              <button type="button" onClick={() => setEditing(z)} aria-label={`Edit ${z.name}`} className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-oat-200"><Pencil size={15} /></button>
             </li>
           ))}
         </ul>
         {zones.length === 0 && (
-          <div className="rounded-2xl border border-dashed border-cream-400 bg-cream-100 p-4 text-center">
+          <div className="rounded-2xl border border-dashed border-oat-400 bg-oat-100 p-4 text-center">
             <p className="text-sm font-bold">No areas yet: customers pay one flat fee</p>
             <p className="mt-1 text-xs text-ink-500">Add areas to charge by location and show estimated times.</p>
             <button type="button" onClick={() => set({ zones: DEMO_ZONES })} className="mt-2 text-xs font-bold text-leaf-700 underline underline-offset-4">Start from sample areas</button>
@@ -102,7 +102,7 @@ export default function DeliverySettings({ settings, set }) {
         <button type="button" onClick={() => setEditing(BLANK)} className={`${btnGhost} mt-3 w-full`}><Plus size={16} /> Add delivery area</button>
       </div>
 
-      <div className="mt-3 divide-y divide-cream-300">
+      <div className="mt-3 divide-y divide-oat-300">
         {zones.length === 0 && <Row title="Flat delivery fee" hint="Used when no areas are set. 0 = customer pays the rider."><NumberBox label="Flat delivery fee" prefix="₦" value={settings.deliveryFee} onChange={(v) => set({ deliveryFee: v })} /></Row>}
         <Row title="Free delivery from" hint="Items subtotal at or above this. 0 = never free."><NumberBox label="Free delivery threshold" prefix="₦" value={settings.freeDeliveryAbove} onChange={(v) => set({ freeDeliveryAbove: v })} /></Row>
       </div>

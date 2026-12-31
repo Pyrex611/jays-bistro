@@ -85,15 +85,15 @@ export default function ChatWidget({ open, onClose, byId, cartLines, onApplyActi
         role="dialog"
         aria-modal="true"
         aria-label="Jay's AI concierge"
-        className={`relative flex h-[min(34rem,84svh)] w-full max-w-md flex-col overflow-hidden rounded-t-3xl bg-cream-50 shadow-2xl ${open ? "animate-slide-up" : "animate-slide-down"}`}
+        className={`relative flex h-[min(34rem,84svh)] w-full max-w-md flex-col overflow-hidden rounded-t-3xl bg-oat-50 shadow-2xl ${open ? "animate-slide-up" : "animate-slide-down"}`}
       >
-        <header className="flex items-center justify-between border-b border-cream-300 p-4">
+        <header className="flex items-center justify-between border-b border-oat-300 p-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-sun-200 text-sun-800">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-ember-200 text-ember-800">
               <Bot size={20} />
             </div>
             <div className="leading-tight">
-              <h3 className="font-display font-extrabold">Jay&apos;s AI</h3>
+              <h3 className="font-display font-bold">Jay&apos;s AI</h3>
               <span className="text-xs font-bold uppercase tracking-wider text-leaf-600">● Online</span>
             </div>
           </div>
@@ -102,9 +102,9 @@ export default function ChatWidget({ open, onClose, byId, cartLines, onApplyActi
           </IconButton>
         </header>
 
-        <div role="log" aria-live="polite" className="scrollbar-hide flex flex-1 flex-col gap-3 overflow-y-auto bg-cream-100 p-4">
+        <div role="log" aria-live="polite" className="scrollbar-hide flex flex-1 flex-col gap-3 overflow-y-auto bg-oat-100 p-4">
           {messages.length === 0 && (
-            <div className="rounded-2xl border border-cream-300 bg-cream-50 p-4 text-sm text-ink-600 shadow-sm">
+            <div className="rounded-2xl border border-oat-300 bg-oat-50 p-4 text-sm text-ink-600 shadow-sm">
               👋 Hi there! I can help you find dishes, build your order, or check your tray. Try saying:
               <br />
               <br />
@@ -117,7 +117,7 @@ export default function ChatWidget({ open, onClose, byId, cartLines, onApplyActi
                 className={`max-w-[82%] rounded-2xl p-3 text-sm leading-relaxed ${
                   msg.role === "user"
                     ? "rounded-br-sm bg-leaf-700 text-white"
-                    : "rounded-tl-sm border border-cream-300 bg-cream-50 text-ink-800 shadow-sm"
+                    : "rounded-tl-sm border border-oat-300 bg-oat-50 text-ink-800 shadow-sm"
                 }`}
               >
                 {msg.text}
@@ -128,7 +128,7 @@ export default function ChatWidget({ open, onClose, byId, cartLines, onApplyActi
           <div ref={endRef} />
         </div>
 
-        <div className="flex gap-2 border-t border-cream-300 bg-cream-50 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+        <div className="flex gap-2 border-t border-oat-300 bg-oat-50 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
           <input
             ref={inputRef}
             value={input}
@@ -137,7 +137,7 @@ export default function ChatWidget({ open, onClose, byId, cartLines, onApplyActi
             placeholder="Ask something…"
             aria-label="Message the concierge"
             // 16px prevents iOS Safari from zooming the page when the field is focused.
-            className="flex-1 rounded-full bg-cream-200 px-4 py-3 text-base outline-none focus:ring-2 focus:ring-sun-400"
+            className="flex-1 rounded-full bg-oat-200 px-4 py-3 text-base outline-none focus:ring-2 focus:ring-ember-400"
           />
           <IconButton
             variant="primary"

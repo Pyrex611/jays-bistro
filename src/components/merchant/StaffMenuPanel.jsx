@@ -17,7 +17,7 @@ export default function StaffMenuPanel({ draft, canToggle, showPrices, onToggle,
   return (
     <div className="space-y-4 pb-28">
       {canToggle && (
-        <div className="rounded-2xl bg-apricot-200 px-3 py-2 text-xs font-semibold text-sun-900">
+        <div className="rounded-2xl bg-ember-200 px-3 py-2 text-xs font-semibold text-ember-900">
           Toggle a dish off when it sells out; customers see it greyed out immediately.
         </div>
       )}

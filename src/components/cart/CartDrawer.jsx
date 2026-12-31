@@ -55,9 +55,9 @@ export default function CartDrawer({ open, onClose, lines, subtotal, settings, u
         <div className="absolute inset-0 bg-leaf-950/50" onClick={close} />
 
         <div className="relative mx-auto flex h-full max-w-md justify-end">
-          <aside role="dialog" aria-modal="true" aria-label="Your tray" className={`flex h-full w-[92%] flex-col bg-cream-50 shadow-2xl transition-transform duration-300 ease-out ${open ? "translate-x-0" : "translate-x-full"}`}>
-            <div className="flex items-center justify-between border-b border-cream-300 p-4 pt-[calc(1rem+env(safe-area-inset-top))]">
-              <h2 className="font-display text-lg font-extrabold text-leaf-800">{step === "tray" ? "Your tray" : payMethod === "opay" ? "Pay with OPay" : "Checkout"}</h2>
+          <aside role="dialog" aria-modal="true" aria-label="Your tray" className={`flex h-full w-[92%] flex-col bg-oat-50 shadow-2xl transition-transform duration-300 ease-out ${open ? "translate-x-0" : "translate-x-full"}`}>
+            <div className="flex items-center justify-between border-b border-oat-300 p-4 pt-[calc(1rem+env(safe-area-inset-top))]">
+              <h2 className="font-display text-lg font-bold text-leaf-800">{step === "tray" ? "Your tray" : payMethod === "opay" ? "Pay with OPay" : "Checkout"}</h2>
               <IconButton variant="ghost" onClick={close} aria-label="Close tray"><X size={20} /></IconButton>
             </div>
 
@@ -70,7 +70,7 @@ export default function CartDrawer({ open, onClose, lines, subtotal, settings, u
                 <div className="flex-1 space-y-3 overflow-y-auto p-4">
                   {lines.length === 0 ? (
                     <div className="mt-16 flex flex-col items-center text-center text-ink-500">
-                      <div className="mb-3 flex h-20 w-20 items-center justify-center rounded-full bg-sage-200 text-leaf-700"><ShoppingBag size={28} /></div>
+                      <div className="mb-3 flex h-20 w-20 items-center justify-center rounded-full bg-oat-200 text-leaf-700"><ShoppingBag size={28} /></div>
                       <p className="font-bold text-ink-800">Your tray is empty</p>
                       <p className="mt-1 text-xs">Add a few dishes and they&apos;ll wait for you here.</p>
                       {lastOrder ? (
@@ -78,7 +78,7 @@ export default function CartDrawer({ open, onClose, lines, subtotal, settings, u
                           <Button onClick={onReorder} className="mt-4">
                             <RotateCcw size={15} aria-hidden="true" /> Reorder last order · {formatPrice(lastOrder.total)}
                           </Button>
-                          <button type="button" onClick={close} className="mt-2 py-2 text-xs font-bold text-leaf-700 underline underline-offset-4">Explore the menu</button>
+                          <button type="button" onClick={close} className="mt-2 inline-flex min-h-11 items-center text-xs font-bold text-leaf-700 underline underline-offset-4">Explore the menu</button>
                         </>
                       ) : (
                         <Button onClick={close} className="mt-4">Explore the menu</Button>
@@ -88,8 +88,8 @@ export default function CartDrawer({ open, onClose, lines, subtotal, settings, u
                     lines.map(({ item, quantity, lineTotal }) => {
                       const soldOut = item.isAvailable === false;
                       return (
-                        <article key={item.id} className={`flex items-center gap-3 rounded-2xl border bg-cream-100 p-2.5 ${soldOut ? "border-sun-300" : "border-cream-300"}`}>
-                          <div className="surface-sage-tile h-16 w-16 flex-shrink-0 overflow-hidden rounded-xl">
+                        <article key={item.id} className={`flex items-center gap-3 rounded-2xl border bg-oat-100 p-2.5 ${soldOut ? "border-ember-400" : "border-oat-300"}`}>
+                          <div className="surface-oat-tile h-16 w-16 flex-shrink-0 overflow-hidden rounded-xl">
                             <FoodImage src={item.image} alt={item.name} icon={iconByCategory[item.category]} sizes="64px" className="h-full w-full" />
                           </div>
                           <div className="min-w-0 flex-1">
@@ -97,7 +97,7 @@ export default function CartDrawer({ open, onClose, lines, subtotal, settings, u
                             <p className="text-xs font-semibold text-leaf-700">{soldOut ? "Sold out today" : formatPrice(lineTotal)}</p>
                             <div className="mt-1 flex items-center gap-3">
                               <QuantityStepper quantity={quantity} label={item.name} size={14} disableIncrement={soldOut} onDecrement={() => onDecrement(item.id)} onIncrement={() => onIncrement(item.id)} />
-                              <button type="button" onClick={() => onRemove(item.id)} className="py-2 text-xs font-semibold text-red-600 hover:text-red-700">Remove</button>
+                              <button type="button" onClick={() => onRemove(item.id)} className="inline-flex min-h-11 items-center px-1 text-xs font-semibold text-red-600 hover:text-red-700">Remove</button>
                             </div>
                           </div>
                         </article>
@@ -107,8 +107,8 @@ export default function CartDrawer({ open, onClose, lines, subtotal, settings, u
                 </div>
 
                 {lines.length > 0 && (
-                  <div className="border-t border-cream-300 bg-cream-50 p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
-                    <div className="mb-3 rounded-2xl border border-cream-300 bg-cream-100 px-3 py-2.5">
+                  <div className="border-t border-oat-300 bg-oat-50 p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+                    <div className="mb-3 rounded-2xl border border-oat-300 bg-oat-100 px-3 py-2.5">
                       <div className="flex items-center justify-between gap-2 text-xs font-bold text-leaf-900">
                         <span>Level {loyalty.tier.level} · {loyalty.tier.name}</span>
                         <span className="tabular-nums text-ink-500">{loyalty.next ? `${formatPrice(loyalty.remaining)} to Level ${loyalty.next.level}` : "Top level"}</span>
@@ -121,7 +121,7 @@ export default function CartDrawer({ open, onClose, lines, subtotal, settings, u
                         aria-valuenow={loyalty.percent}
                         aria-label={`Progress to level ${loyalty.next?.level ?? loyalty.tier.level}`}
                       >
-                        <div className="h-full rounded-full bg-sun-500 transition-[width] duration-500" style={{ width: `${loyalty.percent}%` }} />
+                        <div className="h-full rounded-full bg-ember-500 transition-[width] duration-500" style={{ width: `${loyalty.percent}%` }} />
                       </div>
                       <p className="mt-1 text-xs leading-snug text-ink-500">
                         {loyalty.next
@@ -133,7 +133,7 @@ export default function CartDrawer({ open, onClose, lines, subtotal, settings, u
                     </div>
                     <div className="mb-3 flex justify-between text-base font-extrabold"><span>Subtotal</span><span>{formatPrice(subtotal)}</span></div>
                     {(warning || checkout.error) && (
-                      <p role="alert" className="mb-3 flex items-start gap-1.5 rounded-lg bg-sun-100 px-3 py-2 text-xs font-semibold text-sun-900"><AlertCircle size={14} className="mt-px flex-shrink-0" />{warning || checkout.error}</p>
+                      <p role="alert" className="mb-3 flex items-start gap-1.5 rounded-lg bg-ember-100 px-3 py-2 text-xs font-semibold text-ember-900"><AlertCircle size={14} className="mt-px flex-shrink-0" />{warning || checkout.error}</p>
                     )}
                     <div className="flex items-center gap-3">
                       <button

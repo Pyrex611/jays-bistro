@@ -14,7 +14,7 @@ const NotFoundPage = lazy(() => import("./pages/NotFoundPage.jsx"));
 
 const basename = import.meta.env.BASE_URL.replace(/\/$/, "") || "/";
 
-const Loading = () => <div className="flex min-h-svh items-center justify-center bg-cream-100" role="status" aria-label="Loading"><div className="h-8 w-8 animate-spin rounded-full border-2 border-leaf-200 border-t-leaf-700" /></div>;
+const Loading = () => <div className="flex min-h-svh items-center justify-center bg-oat-100" role="status" aria-label="Loading"><div className="h-8 w-8 animate-spin rounded-full border-2 border-leaf-200 border-t-leaf-700" /></div>;
 
 export default function App() {
   return (

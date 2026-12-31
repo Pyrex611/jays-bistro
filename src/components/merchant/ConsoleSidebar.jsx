@@ -26,28 +26,28 @@ export default function ConsoleSidebar({ open, onClose, tabs, tab, onSelect, use
         aria-label="Console navigation"
         data-open={open ? "true" : "false"}
         tabIndex={-1}
-        className="sidebar-drawer fixed inset-y-0 left-0 z-[56] flex w-[17.5rem] max-w-[84vw] flex-col bg-leaf-950 bg-[radial-gradient(140%_80%_at_0%_0%,rgba(58,132,80,0.35),transparent_55%)] text-cream-100 shadow-2xl outline-none lg:fixed lg:inset-y-0 lg:left-0 lg:z-40 lg:w-64 lg:max-w-none lg:shadow-none"
+        className="sidebar-drawer fixed inset-y-0 left-0 z-[56] flex w-[17.5rem] max-w-[84vw] flex-col bg-leaf-950 bg-[radial-gradient(140%_80%_at_0%_0%,rgba(58,132,80,0.35),transparent_55%)] text-oat-100 shadow-2xl outline-none lg:fixed lg:inset-y-0 lg:left-0 lg:z-40 lg:w-64 lg:max-w-none lg:shadow-none"
       >
         <div className="flex items-center justify-between gap-2 px-4 pb-3 pt-[calc(1rem+env(safe-area-inset-top))]">
           <div className="flex min-w-0 items-center gap-2.5">
-            <img src={assetUrl(SITE.logoPath)} alt="" className="h-9 w-9 flex-shrink-0 rounded-full border border-white/15 bg-cream-100 object-cover" />
+            <img src={assetUrl(SITE.logoPath)} alt="" className="h-11 w-11 flex-shrink-0 rounded-full border border-white/15 bg-oat-100 object-cover" />
             <div className="min-w-0 leading-tight">
-              <p className="truncate font-display text-sm font-extrabold text-cream-50">Kitchen Console</p>
-              <p className="truncate text-xs font-medium text-sun-300">{SITE.name}</p>
+              <p className="truncate font-display text-sm font-bold text-oat-50">Kitchen Console</p>
+              <p className="truncate text-xs font-medium text-ember-400">{SITE.name}</p>
             </div>
           </div>
-          <button type="button" onClick={onClose} aria-label="Close navigation" className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full text-cream-100/80 transition hover:bg-white/10 hover:text-cream-50 lg:hidden">
+          <button type="button" onClick={onClose} aria-label="Close navigation" className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full text-oat-100/80 transition hover:bg-white/10 hover:text-oat-50 lg:hidden">
             <X size={18} />
           </button>
         </div>
 
         <div className="mx-4 mb-4 flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 p-3">
-          <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-sun-500 font-display text-sm font-black text-leaf-950" aria-hidden="true">
+          <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-ember-500 font-display text-sm font-extrabold text-leaf-950" aria-hidden="true">
             {String(user.name || "?").trim().charAt(0).toUpperCase()}
           </span>
           <div className="min-w-0 leading-tight">
-            <p className="truncate text-sm font-bold text-cream-50">{user.name}</p>
-            <p className="truncate text-xs text-cream-100/70">{ROLE_LABELS[user.role]}</p>
+            <p className="truncate text-sm font-bold text-oat-50">{user.name}</p>
+            <p className="truncate text-xs text-oat-100/70">{ROLE_LABELS[user.role]}</p>
           </div>
         </div>
 
@@ -63,11 +63,11 @@ export default function ConsoleSidebar({ open, onClose, tabs, tab, onSelect, use
                   onSelect(key);
                   onClose?.();
                 }}
-                className={`press flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left text-sm font-bold transition-colors ${
-                  active ? "bg-cream-50 text-leaf-900 shadow-sm" : "text-cream-100/75 hover:bg-white/10 hover:text-cream-50"
+                className={`press flex w-full items-center gap-3 rounded-2xl min-h-11 px-3 py-2.5 text-left text-sm font-bold transition-colors ${
+                  active ? "bg-oat-50 text-leaf-900 shadow-sm" : "text-oat-100/75 hover:bg-white/10 hover:text-oat-50"
                 }`}
               >
-                <Icon size={19} strokeWidth={active ? 2.2 : 1.7} className={active ? "text-leaf-700" : "text-sun-300/90"} aria-hidden="true" />
+                <Icon size={19} strokeWidth={active ? 2.2 : 1.7} className={active ? "text-leaf-700" : "text-ember-400/90"} aria-hidden="true" />
                 {label}
               </button>
             );
@@ -75,7 +75,7 @@ export default function ConsoleSidebar({ open, onClose, tabs, tab, onSelect, use
         </nav>
 
         <div className="mt-auto border-t border-white/10 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
-          <button type="button" onClick={onSignOut} className="press flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left text-sm font-bold text-cream-100/75 transition-colors hover:bg-white/10 hover:text-cream-50">
+          <button type="button" onClick={onSignOut} className="press flex w-full items-center gap-3 rounded-2xl min-h-11 px-3 py-2.5 text-left text-sm font-bold text-oat-100/75 transition-colors hover:bg-white/10 hover:text-oat-50">
             <LogOut size={18} aria-hidden="true" /> Sign out
           </button>
         </div>

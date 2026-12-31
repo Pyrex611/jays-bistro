@@ -4,7 +4,7 @@ import { formatPrice } from "../../lib/format.js";
 import { comboTotal } from "../../lib/swallow.js";
 
 const rowClass = (selected) =>
-  `flex cursor-pointer items-center gap-3 rounded-2xl border-2 p-3 transition ${selected ? "border-leaf-600 bg-sage-100" : "border-cream-300 bg-cream-50 hover:bg-cream-100"}`;
+  `flex cursor-pointer items-center gap-3 rounded-2xl border-2 p-3 transition ${selected ? "border-leaf-600 bg-oat-100" : "border-oat-300 bg-oat-50 hover:bg-oat-100"}`;
 
 /** Lets the customer pick the soup (required) and protein (optional) that go with a swallow before adding it to the tray. */
 export default function SwallowComboModal({ item, soups = [], proteins = [], onClose, onConfirm }) {
@@ -32,7 +32,7 @@ export default function SwallowComboModal({ item, soups = [], proteins = [], onC
             type="button"
             disabled={!soup}
             onClick={() => soup && onConfirm({ item, soup, protein })}
-            className="w-full rounded-full bg-leaf-700 py-3.5 text-sm font-bold uppercase tracking-widest text-white transition hover:bg-leaf-800 active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-cream-300 disabled:text-ink-500"
+            className="w-full rounded-full bg-leaf-700 py-3.5 text-sm font-bold uppercase tracking-widest text-white transition hover:bg-leaf-800 active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-oat-300 disabled:text-ink-500"
           >
             {soup ? `Add to tray · ${formatPrice(total)}` : "Choose a soup"}
           </button>
@@ -44,10 +44,10 @@ export default function SwallowComboModal({ item, soups = [], proteins = [], onC
       </p>
 
       <fieldset className="mt-4">
-        <legend className="text-xs font-bold uppercase tracking-[0.25em] text-sun-700">Soup · choose one</legend>
+        <legend className="text-xs font-bold uppercase tracking-[0.18em] text-ember-700">Soup · choose one</legend>
         <div className="mt-2 space-y-2">
           {soups.length === 0 ? (
-            <p className="rounded-xl bg-cream-200 p-3 text-sm text-ink-600">No soups are available right now.</p>
+            <p className="rounded-xl bg-oat-200 p-3 text-sm text-ink-600">No soups are available right now.</p>
           ) : (
             soups.map((s) => (
               <label key={s.id} className={rowClass(soupId === s.id)}>
@@ -61,7 +61,7 @@ export default function SwallowComboModal({ item, soups = [], proteins = [], onC
       </fieldset>
 
       <fieldset className="mt-4">
-        <legend className="text-xs font-bold uppercase tracking-[0.25em] text-sun-700">Protein · optional</legend>
+        <legend className="text-xs font-bold uppercase tracking-[0.18em] text-ember-700">Protein · optional</legend>
         <div className="mt-2 space-y-2">
           <label className={rowClass(proteinId === null)}>
             <input type="radio" name="combo-protein" value="" checked={proteinId === null} onChange={() => setProteinId(null)} className="h-5 w-5 flex-shrink-0 accent-leaf-700" />

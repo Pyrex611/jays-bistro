@@ -25,14 +25,14 @@ export default function InfoSheet({ open, onClose, settings }) {
   return (
     <Sheet open={open} title="Jay's Bistro" onClose={onClose}>
       <div className="space-y-5 text-sm">
-        <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold ${status.open ? "bg-leaf-100 text-leaf-800" : "bg-cream-300 text-ink-700"}`}>
+        <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold ${status.open ? "bg-leaf-100 text-leaf-800" : "bg-oat-300 text-ink-700"}`}>
           <span className={`h-2 w-2 rounded-full ${status.open ? "bg-leaf-500" : "bg-ink-400"}`} aria-hidden="true" />
           {status.label}
         </span>
 
         <section>
           <h3 className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-ink-500"><Clock size={14} /> Opening hours</h3>
-          <ul className="divide-y divide-cream-300 rounded-2xl border border-cream-300 bg-cream-100">
+          <ul className="divide-y divide-oat-300 rounded-2xl border border-oat-300 bg-oat-100">
             {settings.hours.map((h) => (
               <li key={h.day} className={`flex justify-between px-3 py-2 ${h.day === todayName ? "font-bold text-leaf-800" : "text-ink-700"}`}>
                 <span>{h.day}</span>
@@ -54,7 +54,7 @@ export default function InfoSheet({ open, onClose, settings }) {
           <section>
             <h3 className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-ink-500"><Bike size={14} /> Delivery</h3>
             {zones.length > 0 ? (
-              <ul className="divide-y divide-cream-300 rounded-2xl border border-cream-300 bg-cream-100">
+              <ul className="divide-y divide-oat-300 rounded-2xl border border-oat-300 bg-oat-100">
                 {zones.map((z) => (
                   <li key={z.id} className="flex items-center justify-between gap-3 px-3 py-2">
                     <span><span className="font-semibold">{z.name}</span>{etaText(z.etaMins) && <span className="ml-2 text-xs text-ink-500">{etaText(z.etaMins)}</span>}</span>
@@ -75,7 +75,7 @@ export default function InfoSheet({ open, onClose, settings }) {
 
         <section className="flex flex-wrap gap-2 pt-1">
           <a href={`https://wa.me/${b.whatsapp}`} target="_blank" rel="noopener noreferrer" className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-[#25D366] px-4 py-3 text-sm font-bold text-white"><WhatsAppIcon size={18} /> WhatsApp us</a>
-          {b.phone && <a href={`tel:${b.phone.replace(/\s/g, "")}`} className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-cream-400 bg-cream-50 px-4 py-3 text-sm font-bold text-ink-800"><Phone size={16} /> Call</a>}
+          {b.phone && <a href={`tel:${b.phone.replace(/\s/g, "")}`} className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-oat-400 bg-oat-50 px-4 py-3 text-sm font-bold text-ink-800"><Phone size={16} /> Call</a>}
         </section>
       </div>
     </Sheet>

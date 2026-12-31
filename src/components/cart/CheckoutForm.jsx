@@ -48,7 +48,7 @@ export default function CheckoutForm({ lines, settings, busy, error, fieldErrors
       noValidate
     >
       <div className="flex-1 space-y-4 overflow-y-auto p-4">
-        <button type="button" onClick={onBack} className="inline-flex items-center gap-1 text-xs font-bold text-leaf-700"><ArrowLeft size={14} /> Back to tray</button>
+        <button type="button" onClick={onBack} className="inline-flex min-h-11 items-center gap-1 text-xs font-bold text-leaf-700"><ArrowLeft size={14} /> Back to tray</button>
 
         <fieldset>
           <legend className="mb-1.5 text-xs font-bold text-ink-700">How would you like your order?</legend>
@@ -59,7 +59,7 @@ export default function CheckoutForm({ lines, settings, busy, error, fieldErrors
             ]
               .filter((o) => o.enabled)
               .map(({ key, label, sub, icon: Icon }) => (
-                <label key={key} className={`flex cursor-pointer items-center gap-2 rounded-xl border-2 p-3 transition ${fulfilment === key ? "border-leaf-700 bg-sage-100" : "border-cream-300 bg-cream-50"}`}>
+                <label key={key} className={`flex cursor-pointer items-center gap-2 rounded-xl border-2 p-3 transition ${fulfilment === key ? "border-leaf-700 bg-oat-100" : "border-oat-300 bg-oat-50"}`}>
                   <input type="radio" name="fulfilment" value={key} checked={fulfilment === key} onChange={() => setFulfilment(key)} className="sr-only" />
                   <Icon size={18} className="text-leaf-700" aria-hidden="true" />
                   <span className="leading-tight"><span className="block text-sm font-bold">{label}</span><span className="text-xs text-ink-500">{sub}</span></span>
@@ -77,11 +77,11 @@ export default function CheckoutForm({ lines, settings, busy, error, fieldErrors
           </Field>
         )}
         {readyIn && (
-          <p className="flex items-center gap-1.5 rounded-xl bg-sage-100 px-3 py-2 text-xs font-semibold text-leaf-900"><Clock size={14} aria-hidden="true" /> {delivery ? "Delivered in about" : "Ready in about"} {readyIn}</p>
+          <p className="flex items-center gap-1.5 rounded-xl bg-oat-100 px-3 py-2 text-xs font-semibold text-leaf-900"><Clock size={14} aria-hidden="true" /> {delivery ? "Delivered in about" : "Ready in about"} {readyIn}</p>
         )}
 
         <Field id="co-name" label="Your name" error={fieldErrors.name}>
-          <input id="co-name" className={inputClass(fieldErrors.name)} value={customer.name} onChange={set("name")} autoComplete="name" placeholder="Ada Obi" />
+          <input id="co-name" className={inputClass(fieldErrors.name)} value={customer.name} onChange={set("name")} autoComplete="name" placeholder="e.g. Ada Obi" />
         </Field>
         <Field id="co-phone" label="Phone number" error={fieldErrors.phone} hint="So we can reach you about your order.">
           <input id="co-phone" className={inputClass(fieldErrors.phone)} value={customer.phone} onChange={set("phone")} type="tel" inputMode="tel" autoComplete="tel" placeholder="0806 000 0000" />
@@ -99,11 +99,11 @@ export default function CheckoutForm({ lines, settings, busy, error, fieldErrors
             <input id="co-note" className={inputClass(fieldErrors.note)} value={customer.note} onChange={set("note")} maxLength={200} placeholder="No pepper, extra sauce…" />
           </Field>
         ) : (
-          <button type="button" onClick={() => setShowNote(true)} className="text-xs font-bold text-leaf-700 underline underline-offset-4">+ Add a note for the kitchen</button>
+          <button type="button" onClick={() => setShowNote(true)} className="inline-flex min-h-11 items-center text-xs font-bold text-leaf-700 underline underline-offset-4">+ Add a note for the kitchen</button>
         )}
       </div>
 
-      <div className="border-t border-cream-300 bg-cream-50 p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+      <div className="border-t border-oat-300 bg-oat-50 p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
         <dl className="mb-3 space-y-1 text-sm">
           <div className="flex justify-between text-ink-600"><dt>Items</dt><dd className="tabular-nums">{formatPrice(totals.subtotal)}</dd></div>
           {delivery && (

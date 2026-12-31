@@ -15,7 +15,7 @@ export default function FoodImage({ src, alt, icon = "meals", className = "", si
 
   if (!url || isPlaceholder(url) || failedSrc === url) {
     return (
-      <div role="img" aria-label={alt} className={`flex items-center justify-center bg-sage-200 text-leaf-700 ${className}`}>
+      <div role="img" aria-label={alt} className={`flex items-center justify-center bg-oat-200 text-leaf-700 ${className}`}>
         <CategoryIcon name={icon} size={40} className="opacity-70" />
       </div>
     );

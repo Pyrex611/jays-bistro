@@ -20,14 +20,14 @@ export default function MenuSections({ mode, query, items, groups, iconByCategor
   if (mode === "search") {
     return (
       <div aria-live="polite">
-        <p className="mb-3 text-xs font-semibold text-coffee-200">
+        <p className="mb-3 text-xs font-semibold text-espresso-200">
           {items.length === 0 ? "No dishes match" : `${items.length} dish${items.length === 1 ? "" : "es"} for`} &ldquo;{query.trim()}&rdquo;
         </p>
         {items.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-coffee-600 bg-coffee-800/70 p-6 text-center">
-            <CategoryIcon name="all" size={36} className="mx-auto text-sun-300" />
-            <p className="mt-2 text-sm font-bold text-cream-50">Nothing like that on the menu yet</p>
-            <p className="mt-1 text-xs text-coffee-200">Check the spelling, or try a word like &ldquo;soup&rdquo; or &ldquo;rice&rdquo;.</p>
+          <div className="rounded-2xl border border-dashed border-espresso-600 bg-espresso-800/70 p-6 text-center">
+            <CategoryIcon name="all" size={36} className="mx-auto text-ember-400" />
+            <p className="mt-2 text-sm font-bold text-oat-50">Nothing like that on the menu yet</p>
+            <p className="mt-1 text-xs text-espresso-200">Check the spelling, or try a word like &ldquo;soup&rdquo; or &ldquo;rice&rdquo;.</p>
             <button type="button" onClick={onClearSearch} className="mt-3 rounded-full bg-leaf-700 px-4 py-2 text-xs font-bold text-white">Back to the menu</button>
           </div>
         ) : (

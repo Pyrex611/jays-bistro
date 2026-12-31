@@ -106,32 +106,32 @@ export default function ProfileView({ spend = 0, onReorder }) {
   return (
     <div className="space-y-5 px-4 pb-[calc(9.5rem+env(safe-area-inset-bottom))] pt-4">
       <section>
-        <p className="text-xs font-bold uppercase tracking-[0.28em] text-sun-300">Your account</p>
-        <h1 className="font-display text-2xl font-extrabold text-cream-50">Profile</h1>
-        <p className="mt-1 text-xs text-coffee-200">
+        <p className="text-xs font-bold uppercase tracking-[0.18em] text-ember-400">Your account</p>
+        <h1 className="font-display text-2xl font-bold text-oat-50">Profile</h1>
+        <p className="mt-1 text-xs text-espresso-200">
           {signedIn ? "Your details, favourites, orders and points are synced to your account." : "Your details are remembered on this device and filled in automatically at checkout."}
         </p>
       </section>
 
-      <section aria-label={signedIn ? "Signed in" : "Sign in"} className="rounded-3xl border border-cream-300 bg-cream-50 p-4">
+      <section aria-label={signedIn ? "Signed in" : "Sign in"} className="rounded-3xl border border-oat-300 bg-oat-50 p-4">
         {signedIn ? (
           <>
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-xs font-bold uppercase tracking-[0.28em] text-sun-700">Signed in</p>
-                <h2 className="font-display text-lg font-extrabold text-leaf-800">{auth.user.name}</h2>
+                <p className="text-xs font-bold uppercase tracking-[0.18em] text-ember-700">Signed in</p>
+                <h2 className="font-display text-lg font-bold text-leaf-800">{auth.user.name}</h2>
                 <p className="truncate text-xs text-ink-500">{auth.user.email || auth.profile?.email || "Member"}</p>
               </div>
-              <button type="button" onClick={() => auth.signOut()} className="inline-flex flex-shrink-0 items-center gap-1 rounded-full border border-cream-400 bg-cream-50 px-3 py-1.5 text-xs font-bold text-ink-700">
+              <button type="button" onClick={() => auth.signOut()} className="inline-flex min-h-11 flex-shrink-0 items-center gap-1 rounded-full border border-oat-400 bg-oat-50 px-3.5 text-xs font-bold text-ink-700">
                 <LogOut size={13} aria-hidden="true" /> Sign out
               </button>
             </div>
-            <p className="mt-2 text-xs text-ink-500">Favorites, saved details, receipts and level progress follow you across devices.</p>
+            <p className="mt-2 text-xs text-ink-500">Favourites, saved details, receipts and level progress follow you across devices.</p>
           </>
         ) : (
           <>
-            <h2 className="font-display text-lg font-extrabold text-leaf-800">Save your account</h2>
-            <p className="mt-0.5 text-xs text-ink-500">Sign in with Google or an email code to sync favourites, keep receipts and collect points on every device. Guest checkout still works.</p>
+            <h2 className="font-display text-lg font-bold text-leaf-800">Sign in to save your details</h2>
+            <p className="mt-0.5 text-xs text-ink-500">Sync favourites, receipts and loyalty points across devices with Google or an email code. Guest checkout always works.</p>
             <a href="/login" className="mt-3 inline-flex items-center justify-center rounded-full bg-leaf-700 px-5 py-3 text-sm font-bold text-white transition hover:bg-leaf-800">
               Sign in or create an account
             </a>
@@ -139,15 +139,15 @@ export default function ProfileView({ spend = 0, onReorder }) {
         )}
       </section>
 
-      <section aria-labelledby="tier-heading" className="surface-sage rounded-3xl p-5 text-leaf-950 shadow-card">
+      <section aria-labelledby="tier-heading" className="surface-oat rounded-3xl p-5 text-leaf-950 shadow-card">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.28em] text-leaf-900">Member level</p>
-            <h2 id="tier-heading" className="mt-1 font-display text-2xl font-extrabold text-leaf-950">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-leaf-900">Member level</p>
+            <h2 id="tier-heading" className="mt-1 font-display text-2xl font-bold text-leaf-950">
               Level {tier.level} · {tier.name}
             </h2>
           </div>
-          <span className="flex-shrink-0 rounded-full bg-cream-50/80 px-3 py-1 text-xs font-black tabular-nums text-leaf-800">{formatPrice(effectiveSpend)} spent</span>
+          <span className="flex-shrink-0 rounded-full bg-oat-50/80 px-3 py-1 text-xs font-black tabular-nums text-leaf-800">{effectiveSpend === 0 ? "New member" : `${formatPrice(effectiveSpend)} spent`}</span>
         </div>
 
         {next ? (
@@ -164,7 +164,7 @@ export default function ProfileView({ spend = 0, onReorder }) {
               aria-valuenow={percent}
               aria-label={`Progress to level ${next.level}`}
             >
-              <div className="h-full rounded-full bg-sun-500 transition-[width] duration-500" style={{ width: `${percent}%` }} />
+              <div className="h-full rounded-full bg-ember-500 transition-[width] duration-500" style={{ width: `${percent}%` }} />
             </div>
           </div>
         ) : (
@@ -172,14 +172,14 @@ export default function ProfileView({ spend = 0, onReorder }) {
         )}
         <p className="mt-3 text-xs leading-relaxed text-leaf-900/80">
           {signedIn
-            ? "Paid orders on your account count toward your level 1–10. Orders placed before signing in on this device stay unclaimed and are not merged automatically."
-            : "Paid orders count toward your level 1–10; without an account this device remembers your details, favorites and paid orders."}
+            ? "Paid orders on your account count toward levels 1–10. Orders placed before signing in stay unclaimed."
+            : "Paid orders count toward levels 1–10. Without an account, this device remembers your details, favourites and paid orders."}
         </p>
       </section>
 
       {signedIn && (
-        <section aria-labelledby="orders-heading" className="rounded-3xl border border-cream-300 bg-cream-50 p-4">
-          <h2 id="orders-heading" className="font-display text-lg font-extrabold text-leaf-800">Order history</h2>
+        <section aria-labelledby="orders-heading" className="rounded-3xl border border-oat-300 bg-oat-50 p-4">
+          <h2 id="orders-heading" className="font-display text-lg font-bold text-leaf-800">Order history</h2>
           <p className="mt-0.5 text-xs text-ink-500">Orders paid while signed in — open a receipt or add the same dishes to your tray.</p>
           {orders === null ? (
             <p role="status" className="mt-3 text-xs text-ink-500">Loading your orders…</p>
@@ -191,7 +191,7 @@ export default function ProfileView({ spend = 0, onReorder }) {
                 const when = formatLagosDateTime(order.paidAt);
                 const count = order.items.reduce((n, it) => n + (Number(it.quantity) || 0), 0);
                 return (
-                  <li key={order.id} className="rounded-2xl border border-cream-300 bg-cream-100 p-3">
+                  <li key={order.id} className="rounded-2xl border border-oat-300 bg-oat-100 p-3">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <p className="text-sm font-bold">
@@ -204,11 +204,11 @@ export default function ProfileView({ spend = 0, onReorder }) {
                     </div>
                     <p className="mt-1 truncate text-xs text-ink-600">{order.items.map((it) => `${it.quantity}× ${it.name}`).join(", ")}</p>
                     <div className="mt-2 flex flex-wrap gap-2">
-                      <a href={`/invoice/${order.id}`} className="inline-flex items-center gap-1 rounded-full bg-cream-50 px-3 py-1.5 text-xs font-bold text-leaf-700 ring-1 ring-cream-300">
+                      <a href={`/invoice/${order.id}`} className="inline-flex min-h-11 items-center gap-1 rounded-full bg-oat-50 px-3.5 text-xs font-bold text-leaf-700 ring-1 ring-oat-300">
                         <ReceiptText size={13} aria-hidden="true" /> Receipt
                       </a>
                       {onReorder && (
-                        <button type="button" onClick={() => onReorder(order.items)} className="inline-flex items-center gap-1 rounded-full bg-leaf-700 px-3 py-1.5 text-xs font-bold text-white">
+                        <button type="button" onClick={() => onReorder(order.items)} className="inline-flex min-h-11 items-center gap-1 rounded-full bg-leaf-700 px-3.5 text-xs font-bold text-white">
                           <RotateCcw size={13} aria-hidden="true" /> Reorder
                         </button>
                       )}
@@ -221,13 +221,13 @@ export default function ProfileView({ spend = 0, onReorder }) {
         </section>
       )}
 
-      <form onSubmit={submit} className="space-y-3.5 rounded-3xl border border-cream-300 bg-cream-50 p-4" noValidate>
+      <form onSubmit={submit} className="space-y-3.5 rounded-3xl border border-oat-300 bg-oat-50 p-4" noValidate>
         <div>
-          <h2 className="font-display text-lg font-extrabold text-leaf-800">Your details</h2>
+          <h2 className="font-display text-lg font-bold text-leaf-800">Your details</h2>
           <p className="text-xs text-ink-500">{signedIn ? "Saved to your account and used to prefill checkout on every device." : "Prefilled from your last checkout — edit and save to update both."}</p>
         </div>
         <Field id="pf-name" label="Name">
-          <input id="pf-name" className={inputClass()} value={form.name} onChange={set("name")} autoComplete="name" placeholder="Ada Obi" />
+          <input id="pf-name" className={inputClass()} value={form.name} onChange={set("name")} autoComplete="name" placeholder="e.g. Ada Obi" />
         </Field>
         <Field id="pf-phone" label="Phone number">
           <input id="pf-phone" type="tel" inputMode="tel" className={inputClass()} value={form.phone} onChange={set("phone")} autoComplete="tel" placeholder="0806 000 0000" />
@@ -251,8 +251,8 @@ export default function ProfileView({ spend = 0, onReorder }) {
         </div>
       </form>
 
-      <section aria-labelledby="ladder-heading" className="rounded-3xl border border-cream-300 bg-cream-50 p-4">
-        <h2 id="ladder-heading" className="font-display text-lg font-extrabold text-leaf-800">Levels &amp; perks</h2>
+      <section aria-labelledby="ladder-heading" className="rounded-3xl border border-oat-300 bg-oat-50 p-4">
+        <h2 id="ladder-heading" className="font-display text-lg font-bold text-leaf-800">Levels &amp; perks</h2>
         <p className="mt-0.5 text-xs text-ink-500">Levels rise with lifetime spend. {formatPrice(250_000)} spent is Level 3.</p>
         <ol className="mt-3 space-y-2">
           {TIERS.map((t) => {
@@ -262,7 +262,7 @@ export default function ProfileView({ spend = 0, onReorder }) {
               <li
                 key={t.level}
                 className={`rounded-2xl border p-3 ${
-                  current ? "border-leaf-700 bg-sage-100" : reached ? "border-cream-300 bg-cream-100" : "border-cream-300/70 bg-cream-50"
+                  current ? "border-leaf-700 bg-oat-100" : reached ? "border-oat-300 bg-oat-100" : "border-oat-300/70 bg-oat-50"
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
@@ -272,7 +272,7 @@ export default function ProfileView({ spend = 0, onReorder }) {
                 <ul className="mt-1 space-y-0.5 text-xs text-ink-600">
                   {t.perks.map((perk) => (
                     <li key={perk} className="flex gap-1.5">
-                      <Sparkles size={12} className="mt-0.5 flex-shrink-0 text-sun-600" aria-hidden="true" />
+                      <Sparkles size={12} className="mt-0.5 flex-shrink-0 text-ember-600" aria-hidden="true" />
                       <span>{perk}</span>
                     </li>
                   ))}

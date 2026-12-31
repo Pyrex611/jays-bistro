@@ -4,38 +4,32 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Palette sampled from the Jay's Bistro logo (jsys_logo.jpg):
-        //   green  #286334 → leaf-700   ·   orange #E4830E → sun-500   ·   cream #FBF8EE → cream-100
+        // Brand palette (sampled from the logo): Espresso canvas · Oat surfaces · Leaf green · Ember orange.
         leaf: {
           50: "#F0F7F1", 100: "#DCEDDF", 200: "#B9DBC0", 300: "#8CC298", 400: "#5BA26B",
           500: "#3A8450", 600: "#2F7143", 700: "#286334", 800: "#1E4B28", 900: "#143219", 950: "#0C2012",
         },
-        sun: {
-          50: "#FFF7EA", 100: "#FDEBCB", 200: "#FAD598", 300: "#F6B95E", 400: "#EE9B2D",
+        // Ember: the logo orange + warm amber tints for soft surfaces and accents on espresso.
+        ember: {
+          50: "#FFF8ED", 100: "#FCEFDD", 200: "#F8E2C8", 300: "#F4CFA4", 400: "#F1B36A",
           500: "#E4830E", 600: "#C46A09", 700: "#A05309", 800: "#7F4010", 900: "#5E3010",
         },
-        // SURFACE tier (soft pastel, brand-aware). Eucalyptus = the logo green, cloudier. Apricot = the logo orange, softened.
-        // Actions keep the saturated leaf-700 / sun-500 above. See docs/DESIGN_SYSTEM.md "Methodology".
-        sage: {
-          100: "#E6EFE8", 200: "#CFE0D4", 300: "#B7D0BE", 400: "#9DBEA5", 500: "#93B49A", 600: "#81A78A", 700: "#6B9275",
-        },
-        apricot: {
-          100: "#FBEBD7", 200: "#F8E2C6", 300: "#F5DAB8", 400: "#EDC897", 500: "#E3B578",
-        },
-        cream: {
+        // Oat: warm paper, borders and sand card surfaces (replaces cool sage/cream/apricot).
+        oat: {
           50: "#FDFCF6", 100: "#FBF8EE", 200: "#F4EEDC", 300: "#E9E2CC", 400: "#D4CBAE",
+          500: "#C3AC8E", 600: "#AE9370", 700: "#947A5B",
         },
-        // Menu canvas: rich coffee brown so cream/sage/apricot cards and sun prices pop (see docs/DESIGN_SYSTEM.md).
-        coffee: {
-          50: "#FAF4EC", 100: "#F2E7D8", 200: "#E4D1B8", 300: "#CFB38E", 400: "#B38F63",
-          500: "#94704A", 600: "#755536", 700: "#5A3F28", 800: "#3F2C1C", 900: "#2A1C12", 950: "#1B110A",
+        // Espresso: dark menu canvas and controls.
+        espresso: {
+          50: "#FAF5EE", 100: "#F2E8DB", 200: "#E3D2BE", 300: "#CDB49A", 400: "#AF9073",
+          500: "#8F6F53", 600: "#71543B", 700: "#573F2C", 800: "#3D2C1F", 900: "#281D15", 950: "#1A120D",
         },
-        // Text neutrals with a faint green undertone so they sit well beside the brand green.
+        // Warm neutral text (no green undertone) so ink sits smoothly on oat and espresso.
         ink: {
-          50: "#F6F7F4", 100: "#ECEFEA", 200: "#D6DCD4", 300: "#B1BAB1", 400: "#85928A",
-          500: "#5C6B61", 600: "#46554B", 700: "#2F3D34", 800: "#1F2D24", 900: "#121C16",
+          50: "#F7F5F1", 100: "#EFECE6", 200: "#D9D3C9", 300: "#B4AB9E", 400: "#877D70",
+          500: "#665C50", 600: "#4E4439", 700: "#37302A", 800: "#231E1A", 900: "#14100D",
         },
-        // Third-party payment brand colours (OPay button and sheet only).
+        // Third-party payment brand colours (OPay button only).
         opay: { teal: "#1DCF9F", navy: "#210F60" },
       },
       fontFamily: {
@@ -49,11 +43,11 @@ export default {
         emphasized: "cubic-bezier(0.34, 1.56, 0.64, 1)",
       },
       boxShadow: {
-        card: "0 12px 24px -10px rgba(20,50,25,0.38), 0 4px 10px -4px rgba(20,50,25,0.22)",
-        "card-hover": "0 18px 32px -12px rgba(20,50,25,0.5), 0 6px 14px -4px rgba(20,50,25,0.28)",
-        frame: "0 0 0 1px rgba(20,50,25,0.05), 0 20px 50px -20px rgba(20,50,25,0.28), 0 8px 20px -10px rgba(20,50,25,0.15)",
-        fab: "0 12px 28px -8px rgba(20,50,25,0.55), 0 4px 10px -4px rgba(20,50,25,0.3)",
-        bar: "0 -8px 24px -8px rgba(20,50,25,0.35)",
+        card: "0 12px 24px -10px rgba(40,29,21,0.38), 0 4px 10px -4px rgba(40,29,21,0.22)",
+        "card-hover": "0 18px 32px -12px rgba(40,29,21,0.5), 0 6px 14px -4px rgba(40,29,21,0.28)",
+        frame: "0 0 0 1px rgba(40,29,21,0.05), 0 20px 50px -20px rgba(40,29,21,0.28), 0 8px 20px -10px rgba(40,29,21,0.15)",
+        fab: "0 12px 28px -8px rgba(40,29,21,0.55), 0 4px 10px -4px rgba(40,29,21,0.3)",
+        bar: "0 -8px 24px -8px rgba(40,29,21,0.35)",
       },
       keyframes: {
         "fade-in": { from: { opacity: "0" }, to: { opacity: "1" } },

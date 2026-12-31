@@ -15,7 +15,7 @@ export default function CartBar({ count, total, onOpen }) {
           <span className="flex items-center gap-2.5 text-sm font-bold">
             <span className="relative flex h-8 w-8 items-center justify-center rounded-full bg-white/15">
               <ShoppingBag size={16} />
-              <span className="absolute -right-1 -top-1 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-sun-500 px-1 text-xs font-black text-leaf-950">{count}</span>
+              <span className="absolute -right-1 -top-1 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-ember-500 px-1 text-xs font-black text-leaf-950">{count}</span>
             </span>
             View tray
           </span>

@@ -14,7 +14,7 @@ export default function FeeSettings({ settings, set }) {
 
   return (
     <Section id="fees" icon={Receipt} title="Online payment fee" subtitle="A separate line at checkout so customers cover card/transfer charges." badge={<Badge tone={f.enabled ? "good" : "neutral"}>{f.enabled ? "Shown" : "Off"}</Badge>}>
-      <div className="divide-y divide-cream-300">
+      <div className="divide-y divide-oat-300">
         <SwitchRow title="Show a fee line for online payments" hint="Not added to WhatsApp orders until the customer pays online." checked={f.enabled} onChange={(v) => patch({ enabled: v })} />
         <Row title="Percentage" hint="Of items + delivery."><NumberBox label="Percentage" step suffix="%" value={f.percent} onChange={(v) => patch({ percent: Math.min(v, 10) })} /></Row>
         <Row title="Flat amount" hint="Added on top…"><NumberBox label="Flat amount" prefix="₦" value={f.flat} onChange={(v) => patch({ flat: Math.min(v, 5000) })} /></Row>
@@ -22,7 +22,7 @@ export default function FeeSettings({ settings, set }) {
         <Row title="Never more than" hint="Cap per order. 0 = no cap."><NumberBox label="Fee cap" prefix="₦" value={f.cap} onChange={(v) => patch({ cap: v })} /></Row>
       </div>
 
-      <div className="surface-apricot mt-3 rounded-2xl p-4 text-sun-900">
+      <div className="surface-ember mt-3 rounded-2xl p-4 text-ember-900">
         <p className="text-xs font-bold uppercase tracking-widest">Calculator</p>
         <div className="mt-2 flex items-center justify-between gap-3">
           <label htmlFor="fee-sample" className="text-sm font-semibold">Order total (items + delivery)</label>

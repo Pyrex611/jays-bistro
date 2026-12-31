@@ -93,7 +93,7 @@ export default function MenuManager({ draft, setDraft }) {
             onChange={(e) => setQuery(e.target.value)}
             placeholder={`Search ${draft.items.length} dishes…`}
             aria-label="Search dishes"
-            className="h-12 w-full rounded-full border border-cream-300 bg-cream-50 pl-10 pr-4 text-base outline-none focus:border-leaf-500 focus:ring-2 focus:ring-leaf-200"
+            className="h-12 w-full rounded-full border border-oat-300 bg-oat-50 pl-10 pr-4 text-base outline-none focus:border-leaf-500 focus:ring-2 focus:ring-leaf-200"
           />
         </div>
         <button
@@ -101,7 +101,7 @@ export default function MenuManager({ draft, setDraft }) {
           onClick={() =>
             setEditing(blank(filter !== "All" ? filter : draft.categories[0]?.name ?? ""))
           }
-          className="inline-flex h-12 items-center gap-1.5 rounded-full bg-sun-500 px-4 text-xs font-bold text-leaf-950 shadow-sm hover:bg-sun-400 active:scale-95"
+          className="inline-flex h-12 items-center gap-1.5 rounded-full bg-ember-500 px-4 text-xs font-bold text-leaf-950 shadow-sm hover:bg-ember-400 active:scale-95"
         >
           <Plus size={16} strokeWidth={2.4} /> Add
         </button>
@@ -114,10 +114,10 @@ export default function MenuManager({ draft, setDraft }) {
             type="button"
             aria-pressed={filter === name}
             onClick={() => setFilter(name)}
-            className={`flex-shrink-0 rounded-full px-3.5 py-2 text-xs font-bold ring-1 ${
+            className={`inline-flex min-h-11 min-w-11 flex-shrink-0 items-center justify-center rounded-full px-3.5 text-xs font-bold ring-1 ${
               filter === name
                 ? "bg-leaf-700 text-white ring-leaf-700"
-                : "bg-cream-50 text-ink-700 ring-cream-300"
+                : "bg-oat-50 text-ink-700 ring-oat-300"
             }`}
           >
             {name}
@@ -131,7 +131,7 @@ export default function MenuManager({ draft, setDraft }) {
         <button
           type="button"
           onClick={() => setShowCategories(true)}
-          className="inline-flex flex-shrink-0 items-center gap-1 rounded-full px-3 py-2 text-xs font-bold text-leaf-700 ring-1 ring-leaf-300"
+          className="inline-flex min-h-11 flex-shrink-0 items-center gap-1 rounded-full px-3.5 text-xs font-bold text-leaf-700 ring-1 ring-leaf-300"
         >
           <Tags size={14} /> Edit
         </button>
@@ -141,7 +141,7 @@ export default function MenuManager({ draft, setDraft }) {
         {list.map((item) => (
           <li
             key={item.id}
-            className="flex items-center gap-3 rounded-2xl border border-cream-300 bg-cream-50 p-2.5"
+            className="flex items-center gap-3 rounded-2xl border border-oat-300 bg-oat-50 p-2.5"
           >
             <button
               type="button"
@@ -149,7 +149,7 @@ export default function MenuManager({ draft, setDraft }) {
               className="flex min-w-0 flex-1 items-center gap-3 text-left transition hover:opacity-85"
               aria-label={`Preview ${item.name}`}
             >
-              <div className="h-14 w-16 flex-shrink-0 overflow-hidden rounded-xl surface-sage-tile">
+              <div className="h-14 w-16 flex-shrink-0 overflow-hidden rounded-xl surface-oat-tile">
                 <FoodImage
                   src={item.image}
                   alt=""
@@ -170,7 +170,7 @@ export default function MenuManager({ draft, setDraft }) {
                     </span>
                   )}
                   {item.image === "menu/placeholder.svg" && (
-                    <span className="inline-flex items-center gap-0.5 rounded bg-apricot-300 px-1.5 py-px text-xs font-bold text-sun-900">
+                    <span className="inline-flex items-center gap-0.5 rounded bg-ember-300 px-1.5 py-px text-xs font-bold text-ember-900">
                       <ImageOff size={10} />
                       No photo
                     </span>
@@ -184,7 +184,7 @@ export default function MenuManager({ draft, setDraft }) {
                 onClick={() => setEditing(item)}
                 aria-label={`Edit ${item.name}`}
                 title="Edit dish"
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-cream-200 text-leaf-800 transition hover:bg-cream-300 active:scale-95"
+                className="flex h-11 w-11 items-center justify-center rounded-full bg-oat-200 text-leaf-800 transition hover:bg-oat-300 active:scale-95"
               >
                 <Pencil size={15} />
               </button>
@@ -194,9 +194,7 @@ export default function MenuManager({ draft, setDraft }) {
                   onChange={(v) => patchItem(item.id, { isAvailable: v })}
                   label={`${item.name} in stock`}
                 />
-                <span className="text-xs font-semibold text-ink-500">
-                  {item.isAvailable ? "In stock" : "Sold out"}
-                </span>
+                {!item.isAvailable && <span className="text-xs font-semibold text-ember-700">Sold out</span>}
               </div>
             </div>
           </li>
@@ -213,7 +211,7 @@ export default function MenuManager({ draft, setDraft }) {
             onClick={() =>
               setEditing(blank(filter !== "All" ? filter : draft.categories[0]?.name ?? ""))
             }
-            className={`${btnGhost} pointer-events-auto !border-0 !bg-sun-500 !text-leaf-950 shadow-fab`}
+            className={`${btnGhost} pointer-events-auto !border-0 !bg-ember-500 !text-leaf-950 shadow-fab`}
           >
             <Plus size={18} strokeWidth={2.4} /> Add dish
           </button>

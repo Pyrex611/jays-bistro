@@ -4,7 +4,7 @@ import { Badge, Section, SwitchRow } from "../fields.jsx";
 import { Switch, btnGhost } from "../ui.jsx";
 import { getOpenStatus } from "../../../lib/hours.js";
 
-const timeClass = "h-10 rounded-lg border border-cream-300 bg-cream-50 px-2 text-sm outline-none focus:border-leaf-500 focus:ring-2 focus:ring-leaf-200 disabled:opacity-40";
+const timeClass = "h-10 rounded-lg border border-oat-300 bg-oat-50 px-2 text-sm outline-none focus:border-leaf-500 focus:ring-2 focus:ring-leaf-200 disabled:opacity-40";
 
 /** Opening hours per day + one-off closures. Drives the info sheet, SEO data and (optionally) auto-pause. */
 export default function HoursSettings({ settings, set }) {
@@ -17,7 +17,7 @@ export default function HoursSettings({ settings, set }) {
 
   return (
     <Section id="hours" icon={Clock} title="Opening hours" subtitle="Lagos time. Shown to customers; can pause orders automatically." badge={<Badge tone={status.open ? "good" : "neutral"}>{status.open ? "Open now" : "Closed now"}</Badge>}>
-      <ul className="divide-y divide-cream-300">
+      <ul className="divide-y divide-oat-300">
         {settings.hours.map((h) => (
           <li key={h.day} className="flex items-center gap-2 py-2.5">
             <span className="w-[4.6rem] flex-shrink-0 text-sm font-bold">{h.day.slice(0, 3)}<span className="hidden sm:inline">{h.day.slice(3)}</span></span>
@@ -37,9 +37,9 @@ export default function HoursSettings({ settings, set }) {
         <h3 className="mb-2 text-xs font-bold uppercase tracking-widest text-ink-500">Special closures</h3>
         <ul className="space-y-2">
           {settings.closures.map((c) => (
-            <li key={c.date} className="flex items-center justify-between gap-2 rounded-xl border border-cream-300 bg-cream-100 px-3 py-2 text-sm">
+            <li key={c.date} className="flex items-center justify-between gap-2 rounded-xl border border-oat-300 bg-oat-100 px-3 py-2 text-sm">
               <span><b>{c.date}</b>{c.note && <span className="text-ink-500"> · {c.note}</span>}</span>
-              <button type="button" aria-label={`Remove closure ${c.date}`} onClick={() => set({ closures: settings.closures.filter((x) => x.date !== c.date) })} className="flex h-9 w-9 items-center justify-center rounded-full text-red-600 hover:bg-red-50"><Trash2 size={14} /></button>
+              <button type="button" aria-label={`Remove closure ${c.date}`} onClick={() => set({ closures: settings.closures.filter((x) => x.date !== c.date) })} className="flex h-11 w-11 items-center justify-center rounded-full text-red-600 hover:bg-red-50"><Trash2 size={14} /></button>
             </li>
           ))}
           {settings.closures.length === 0 && <li className="text-xs text-ink-500">None. Add public holidays or days off.</li>}
@@ -47,11 +47,11 @@ export default function HoursSettings({ settings, set }) {
         <div className="mt-2 flex gap-2">
           <input type="date" aria-label="Closure date" value={date} onChange={(e) => setDate(e.target.value)} className={`${timeClass} flex-1`} />
           <input aria-label="Closure note" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Note (optional)" maxLength={60} className={`${timeClass} flex-1`} />
-          <button type="button" disabled={!date || settings.closures.some((c) => c.date === date)} onClick={() => { set({ closures: [...settings.closures, { date, note }].sort((a, b) => a.date.localeCompare(b.date)) }); setDate(""); setNote(""); }} className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-leaf-700 text-white disabled:opacity-40" aria-label="Add closure"><Plus size={16} /></button>
+          <button type="button" disabled={!date || settings.closures.some((c) => c.date === date)} onClick={() => { set({ closures: [...settings.closures, { date, note }].sort((a, b) => a.date.localeCompare(b.date)) }); setDate(""); setNote(""); }} className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-leaf-700 text-white disabled:opacity-40" aria-label="Add closure"><Plus size={16} /></button>
         </div>
       </div>
 
-      <div className="mt-2 divide-y divide-cream-300">
+      <div className="mt-2 divide-y divide-oat-300">
         <SwitchRow title="Pause orders automatically when closed" hint="Same switch as in Ordering." checked={settings.autoPauseOutsideHours} onChange={(v) => set({ autoPauseOutsideHours: v })} />
       </div>
     </Section>

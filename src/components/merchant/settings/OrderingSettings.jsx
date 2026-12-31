@@ -4,7 +4,7 @@ import { NumberBox, Row, Section, SwitchRow } from "../fields.jsx";
 export default function OrderingSettings({ settings, set }) {
   return (
     <Section id="ordering" icon={Power} title="Ordering" subtitle="Switches that control whether customers can order right now.">
-      <div className="divide-y divide-cream-300">
+      <div className="divide-y divide-oat-300">
         <SwitchRow title="Taking orders" hint="Off pauses Paystack and WhatsApp checkout instantly (same as the switch at the top)." checked={settings.acceptingOrders} onChange={(v) => set({ acceptingOrders: v })} />
         <SwitchRow title="Pause automatically outside opening hours" hint="Customers can browse but not order when you're closed (see Hours)." checked={settings.autoPauseOutsideHours} onChange={(v) => set({ autoPauseOutsideHours: v })} />
         <Row title="Minimum order" hint="Items subtotal. 0 = none. Zones can set a higher minimum."><NumberBox label="Minimum order" prefix="₦" value={settings.minOrder} onChange={(v) => set({ minOrder: v })} /></Row>

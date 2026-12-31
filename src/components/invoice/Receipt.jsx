@@ -48,25 +48,25 @@ export default function Receipt({ receipt, mode, whatsapp = SITE.whatsappNumber 
 
   return (
     <div>
-      <div ref={paperRef} className="print-paper receipt-edge-bottom relative bg-cream-50 px-6 pb-8 pt-7 text-ink-900 shadow-card">
+      <div ref={paperRef} className="print-paper receipt-edge-bottom relative bg-oat-50 px-6 pb-8 pt-7 text-ink-900 shadow-card">
         <span
-          className="pointer-events-none absolute right-4 top-3 -rotate-12 rounded-md border-[3px] border-sun-500 px-2.5 py-0.5 font-display text-lg font-black tracking-widest text-sun-500 opacity-90"
+          className="pointer-events-none absolute right-4 top-3 -rotate-12 rounded-md border-[3px] border-ember-500 px-2.5 py-0.5 font-display text-lg font-extrabold tracking-widest text-ember-500 opacity-90"
           aria-label={isTestMode(mode) ? (mode === "demo" ? "Demo payment" : "Test payment") : "Paid"}
         >
           {isTestMode(mode) ? (mode === "demo" ? "DEMO" : "TEST") : "PAID"}
         </span>
 
         <div className="text-center">
-          <img src={assetUrl(SITE.logoPath)} alt="" width="56" height="56" className="mx-auto h-14 w-14 rounded-full border border-cream-300 object-cover" />
-          <p className="mt-2 font-display text-lg font-extrabold text-leaf-700">{SITE.name}</p>
+          <img src={assetUrl(SITE.logoPath)} alt="" width="56" height="56" className="mx-auto h-14 w-14 rounded-full border border-oat-300 object-cover" />
+          <p className="mt-2 font-display text-lg font-bold text-leaf-700">{SITE.name}</p>
           <p className="text-xs text-ink-500">{SITE.address.street}, {SITE.address.locality}, {SITE.address.region}</p>
         </div>
 
         <Rule />
         <div className="flex items-end justify-between">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.25em] text-ink-500">Receipt</p>
-            <p className="font-display text-2xl font-black tracking-wide text-leaf-800">{receipt.code}</p>
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-ink-500">Receipt</p>
+            <p className="font-display text-2xl font-extrabold tracking-wide text-leaf-800">{receipt.code}</p>
           </div>
           <p className="text-right text-xs leading-snug text-ink-600">{when.date}<br />{when.time}</p>
         </div>
@@ -86,7 +86,7 @@ export default function Receipt({ receipt, mode, whatsapp = SITE.whatsappNumber 
           <div className="flex justify-between text-ink-600"><dt>Subtotal</dt><dd className="tabular-nums">{formatPrice(receipt.subtotal)}</dd></div>
           {delivery && <div className="flex justify-between text-ink-600"><dt>Delivery{receipt.zone ? ` · ${receipt.zone.name}` : ""}</dt><dd className="tabular-nums">{receipt.deliveryFee > 0 ? formatPrice(receipt.deliveryFee) : receipt.zone ? "Free" : "Pay rider on arrival"}</dd></div>}
           {receipt.serviceFee > 0 && <div className="flex justify-between text-ink-600"><dt>Online payment fee</dt><dd className="tabular-nums">{formatPrice(receipt.serviceFee)}</dd></div>}
-          <div className="flex items-baseline justify-between pt-2 text-leaf-800"><dt className="text-sm font-bold uppercase tracking-wider">Total paid</dt><dd className="font-display text-2xl font-black tabular-nums">{formatPrice(receipt.total)}</dd></div>
+          <div className="flex items-baseline justify-between pt-2 text-leaf-800"><dt className="text-sm font-bold uppercase tracking-wider">Total paid</dt><dd className="font-display text-2xl font-extrabold tabular-nums">{formatPrice(receipt.total)}</dd></div>
         </dl>
 
         <Rule />
@@ -103,11 +103,11 @@ export default function Receipt({ receipt, mode, whatsapp = SITE.whatsappNumber 
       </div>
 
       <div className="no-print mt-5 grid grid-cols-3 gap-2">
-        <button type="button" onClick={savePdf} disabled={pdfBusy} aria-busy={pdfBusy} className="flex flex-col items-center gap-1 rounded-2xl bg-cream-50 py-3 text-xs font-bold text-leaf-900 shadow-sm ring-1 ring-cream-300 transition hover:bg-white disabled:opacity-60"><Download size={18} />{pdfBusy ? "Building PDF…" : "Save PDF"}</button>
-        <button type="button" onClick={share} className="flex flex-col items-center gap-1 rounded-2xl bg-cream-50 py-3 text-xs font-bold text-leaf-900 shadow-sm ring-1 ring-cream-300 transition hover:bg-white"><Share2 size={18} />{copied ? "Link copied" : "Share"}</button>
+        <button type="button" onClick={savePdf} disabled={pdfBusy} aria-busy={pdfBusy} className="flex flex-col items-center gap-1 rounded-2xl bg-oat-50 py-3 text-xs font-bold text-leaf-900 shadow-sm ring-1 ring-oat-300 transition hover:bg-white disabled:opacity-60"><Download size={18} />{pdfBusy ? "Building PDF…" : "Save PDF"}</button>
+        <button type="button" onClick={share} className="flex flex-col items-center gap-1 rounded-2xl bg-oat-50 py-3 text-xs font-bold text-leaf-900 shadow-sm ring-1 ring-oat-300 transition hover:bg-white"><Share2 size={18} />{copied ? "Link copied" : "Share"}</button>
         <a href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(waText)}`} target="_blank" rel="noopener noreferrer" className="flex flex-col items-center gap-1 rounded-2xl bg-[#25D366] py-3 text-xs font-bold text-white transition hover:brightness-95"><WhatsAppIcon size={18} />Message us</a>
       </div>
-      {pdfError && <p role="alert" className="no-print mt-2 rounded-xl bg-apricot-200 px-3 py-2 text-xs font-semibold text-sun-900">{pdfError}</p>}
+      {pdfError && <p role="alert" className="no-print mt-2 rounded-xl bg-ember-200 px-3 py-2 text-xs font-semibold text-ember-900">{pdfError}</p>}
     </div>
   );
 }
@@ -119,7 +119,7 @@ export function NextSteps({ receipt }) {
   const range = delivery ? receipt.zone?.etaMins : receipt.prepMins;
   const eta = range?.[1] ? `${range[0]}–${range[1]} min` : "";
   return (
-    <div className="no-print mt-5 flex gap-3 rounded-2xl bg-cream-50 p-4 text-ink-900 shadow-sm ring-1 ring-cream-300">
+    <div className="no-print mt-5 flex gap-3 rounded-2xl bg-oat-50 p-4 text-ink-900 shadow-sm ring-1 ring-oat-300">
       <Icon size={22} className="mt-0.5 flex-shrink-0 text-leaf-700" aria-hidden="true" />
       <div className="text-sm leading-relaxed">
         <p className="font-bold text-leaf-800">{delivery ? "We're getting your order ready" : "Your order is being prepared"}</p>

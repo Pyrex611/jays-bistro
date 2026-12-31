@@ -55,7 +55,7 @@ describe("ProfileView", () => {
   it("guests see a sign-in call to action linking to /login", () => {
     stubStorage();
     const html = renderToStaticMarkup(<ProfileView />);
-    expect(html).toContain("Save your account");
+    expect(html).toContain("Sign in to save your details");
     expect(html).toContain('href="/login"');
     expect(html).toContain("Sign in or create an account");
     expect(html).not.toContain("Order history");
@@ -115,7 +115,7 @@ describe("favorites sync rule", () => {
 });
 
 describe("BottomNav", () => {
-  it("offers Home, Favorites and Profile links with the current tab marked", () => {
+  it("offers Home, Favourites and Profile links with the current tab marked", () => {
     const html = renderToStaticMarkup(
       <MemoryRouter initialEntries={["/favorites"]}>
         <BottomNav />
@@ -125,8 +125,8 @@ describe("BottomNav", () => {
     expect(html).toContain('href="/"');
     expect(html).toContain('href="/favorites"');
     expect(html).toContain('href="/profile"');
-    expect(html).toContain('aria-label="Favorites"');
-    expect(html).toMatch(/aria-label="Favorites"[^>]*aria-current="page"|aria-current="page"[^>]*aria-label="Favorites"/);
+    expect(html).toContain('aria-label="Favourites"');
+    expect(html).toMatch(/aria-label="Favourites"[^>]*aria-current="page"|aria-current="page"[^>]*aria-label="Favourites"/);
     expect(html).toContain('aria-label="Home"');
     expect(html).toContain('aria-label="Profile"');
   });
@@ -140,9 +140,9 @@ describe("ProductCard favorite toggle", () => {
     );
 
   it("shows a heart toggle reflecting favorite state", () => {
-    expect(html(false)).toContain('aria-label="Add Party Jollof Rice to favorites"');
+    expect(html(false)).toContain('aria-label="Add Party Jollof Rice to favourites"');
     expect(html(false)).toContain('aria-pressed="false"');
-    expect(html(true)).toContain('aria-label="Remove Party Jollof Rice from favorites"');
+    expect(html(true)).toContain('aria-label="Remove Party Jollof Rice from favourites"');
     expect(html(true)).toContain('aria-pressed="true"');
   });
 });

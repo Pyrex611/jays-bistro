@@ -27,7 +27,7 @@ function Picker({ items, exclude, onPick, onClose, title }) {
         onChange={(e) => setQ(e.target.value)}
         placeholder="Search dishes…"
         aria-label="Search dishes"
-        className="mb-3 h-12 w-full rounded-full border border-cream-300 bg-cream-50 px-4 text-base outline-none focus:border-leaf-500"
+        className="mb-3 h-12 w-full rounded-full border border-oat-300 bg-oat-50 px-4 text-base outline-none focus:border-leaf-500"
       />
       <ul className="space-y-2">
         {options.map((i) => (
@@ -35,9 +35,9 @@ function Picker({ items, exclude, onPick, onClose, title }) {
             <button
               type="button"
               onClick={() => onPick(i.id)}
-              className="flex w-full items-center gap-3 rounded-2xl border border-cream-300 bg-cream-100 p-2 text-left hover:bg-cream-200"
+              className="flex w-full items-center gap-3 rounded-2xl border border-oat-300 bg-oat-100 p-2 text-left hover:bg-oat-200"
             >
-              <div className="h-12 w-14 flex-shrink-0 overflow-hidden rounded-xl surface-sage-tile">
+              <div className="h-12 w-14 flex-shrink-0 overflow-hidden rounded-xl surface-oat-tile">
                 <FoodImage
                   src={i.image}
                   alt=""
@@ -63,7 +63,7 @@ function Picker({ items, exclude, onPick, onClose, title }) {
 
 function Row({ item, onPreview, onUp, onDown, onRemove, first, last }) {
   return (
-    <li className="flex items-center gap-2 rounded-2xl border border-cream-300 bg-cream-100 p-2">
+    <li className="flex items-center gap-2 rounded-2xl border border-oat-300 bg-oat-100 p-2">
       <button
         type="button"
         onClick={() => onPreview(item)}
@@ -71,7 +71,7 @@ function Row({ item, onPreview, onUp, onDown, onRemove, first, last }) {
         aria-label={`Preview ${item.name}`}
         className="flex min-w-0 flex-1 items-center gap-2 text-left transition hover:opacity-80"
       >
-        <div className="h-12 w-14 flex-shrink-0 overflow-hidden rounded-xl surface-sage-tile">
+        <div className="h-12 w-14 flex-shrink-0 overflow-hidden rounded-xl surface-oat-tile">
           <FoodImage
             src={item.image}
             alt=""
@@ -88,7 +88,7 @@ function Row({ item, onPreview, onUp, onDown, onRemove, first, last }) {
             onClick={fn}
             disabled={off}
             aria-label={`${label}: ${item.name}`}
-            className="flex h-10 w-10 items-center justify-center rounded-full hover:bg-cream-200 disabled:opacity-25"
+            className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-oat-200 disabled:opacity-25"
           >
             <Icon size={16} />
           </button>
@@ -98,7 +98,7 @@ function Row({ item, onPreview, onUp, onDown, onRemove, first, last }) {
         type="button"
         onClick={onRemove}
         aria-label={`Remove ${item.name}`}
-        className="flex h-10 w-10 items-center justify-center rounded-full text-red-600 hover:bg-red-50"
+        className="flex h-11 w-11 items-center justify-center rounded-full text-red-600 hover:bg-red-50"
       >
         <Trash2 size={16} />
       </button>
@@ -169,10 +169,10 @@ export default function LayoutManager({ draft, setDraft }) {
       {/* Live Preview section: clicking a dish opens the read-only preview modal */}
       <Card className="!p-0 overflow-hidden">
         <div className="flex items-center justify-between px-4 pt-3">
-          <p className="text-xs font-bold uppercase tracking-[0.25em] text-ink-500">Live preview</p>
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-ink-500">Live preview</p>
           <span className="text-xs text-ink-500">Tap any dish to preview and copy link</span>
         </div>
-        <div className="mx-auto max-w-md bg-cream-100 pb-4" aria-hidden="false">
+        <div className="mx-auto max-w-md bg-oat-100 pb-4" aria-hidden="false">
           <HeroCarousel
             items={model.hero}
             iconByCategory={model.iconByCategory}
@@ -189,7 +189,7 @@ export default function LayoutManager({ draft, setDraft }) {
       {/* Hero carousel manager */}
       <Card>
         <div className="mb-3 flex items-baseline justify-between">
-          <h2 className="font-display text-base font-extrabold text-leaf-800">Hero carousel</h2>
+          <h2 className="font-display text-base font-bold text-leaf-800">Hero carousel</h2>
           <span className="text-xs text-ink-500">
             {heroIds.length}/{LIMITS.maxHero} slides
           </span>
@@ -228,12 +228,12 @@ export default function LayoutManager({ draft, setDraft }) {
 
       {/* Sub-hero feature cards manager */}
       <Card>
-        <h2 className="mb-3 font-display text-base font-extrabold text-leaf-800">Two feature cards</h2>
+        <h2 className="mb-3 font-display text-base font-bold text-leaf-800">Two feature cards</h2>
         <div className="grid grid-cols-2 gap-3">
           {[0, 1].map((slot) => {
             const item = byId[subheroIds[slot]];
             return (
-              <div key={slot} className="rounded-2xl border border-cream-300 bg-cream-100 p-2.5">
+              <div key={slot} className="rounded-2xl border border-oat-300 bg-oat-100 p-2.5">
                 <p className="mb-1.5 text-xs font-bold uppercase tracking-widest text-ink-500">
                   {slot === 0 ? "Left (apricot)" : "Right (sage)"}
                 </p>
@@ -245,7 +245,7 @@ export default function LayoutManager({ draft, setDraft }) {
                     aria-label={`Preview ${item.name}`}
                     className="mb-2 flex w-full items-center gap-2 text-left transition hover:opacity-80"
                   >
-                    <div className="h-10 w-12 flex-shrink-0 overflow-hidden rounded-lg surface-sage-tile">
+                    <div className="h-10 w-12 flex-shrink-0 overflow-hidden rounded-lg surface-oat-tile">
                       <FoodImage
                         src={item.image}
                         alt=""
@@ -261,7 +261,7 @@ export default function LayoutManager({ draft, setDraft }) {
                   <button
                     type="button"
                     onClick={() => setPicker(slot)}
-                    className="flex-1 rounded-full bg-cream-50 py-2 text-xs font-bold ring-1 ring-cream-400 hover:bg-cream-200"
+                    className="flex-1 rounded-full bg-oat-50 py-2 text-xs font-bold ring-1 ring-oat-400 hover:bg-oat-200"
                   >
                     {item ? "Change" : "Choose"}
                   </button>
@@ -272,7 +272,7 @@ export default function LayoutManager({ draft, setDraft }) {
                         setLayout({ subheroIds: subheroIds.filter((_, i) => i !== slot) })
                       }
                       aria-label="Remove"
-                      className="flex h-9 w-9 items-center justify-center rounded-full text-red-600 ring-1 ring-red-200 hover:bg-red-50"
+                      className="flex h-11 w-11 items-center justify-center rounded-full text-red-600 ring-1 ring-red-200 hover:bg-red-50"
                     >
                       <Trash2 size={13} />
                     </button>

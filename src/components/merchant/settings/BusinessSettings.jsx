@@ -22,12 +22,12 @@ export default function BusinessSettings({ settings, set }) {
         <Field id="b-phone" label="Phone (for calls)"><input id="b-phone" type="tel" inputMode="tel" className={inputClass(false)} value={b.phone} onChange={(e) => patch({ phone: e.target.value.slice(0, 20) })} placeholder="+234 806 262 4447" /></Field>
         <Field id="b-addr" label="Address"><input id="b-addr" className={inputClass(false)} value={b.address} onChange={(e) => patch({ address: e.target.value.slice(0, 120) })} /></Field>
         <Field id="b-pick" label="Pickup instructions" hint="e.g. “Collect at the side counter”"><input id="b-pick" className={inputClass(false)} value={b.pickupNote} onChange={(e) => patch({ pickupNote: e.target.value.slice(0, 200) })} /></Field>
-        <div className="rounded-2xl border border-cream-300 bg-cream-100 px-4">
+        <div className="rounded-2xl border border-oat-300 bg-oat-100 px-4">
           <SwitchRow title="Show an announcement banner" hint="Appears at the top of the menu, e.g. “Closed Sunday for Easter”." checked={b.announcementEnabled} onChange={(v) => patch({ announcementEnabled: v })} />
           <div className="pb-4">
             <label htmlFor="b-ann" className="sr-only">Announcement text</label>
             <input id="b-ann" className={inputClass(false)} value={b.announcement} onChange={(e) => patch({ announcement: e.target.value.slice(0, 160) })} placeholder="Your announcement" />
-            {b.announcementEnabled && b.announcement && <p className="mt-2 rounded-xl bg-sage-200 px-3 py-2 text-xs font-semibold text-leaf-900">{b.announcement}</p>}
+            {b.announcementEnabled && b.announcement && <p className="mt-2 rounded-xl bg-oat-200 px-3 py-2 text-xs font-semibold text-leaf-900">{b.announcement}</p>}
           </div>
         </div>
       </div>

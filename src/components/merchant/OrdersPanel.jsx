@@ -14,9 +14,9 @@ const STATUS_TONE = { new: "warn", preparing: "demo", ready: "good", completed: 
 
 export function Kpi({ label, value }) {
   return (
-    <div className="surface-sage rounded-2xl p-3 text-leaf-950">
+    <div className="surface-oat rounded-2xl p-3 text-leaf-950">
       <p className="text-xs font-bold uppercase tracking-widest text-leaf-800">{label}</p>
-      <p className="mt-1 font-display text-lg font-black leading-none tabular-nums">{value}</p>
+      <p className="mt-1 font-display text-lg font-extrabold leading-none tabular-nums">{value}</p>
     </div>
   );
 }
@@ -30,7 +30,7 @@ export function HourBars({ hours }) {
       <div className="flex h-24 items-end gap-0.5" role="img" aria-label={`Orders by hour of day. Busiest hour: ${peak.orders ? `${peak.hour}:00` : "none yet"}`}>
         {hours.map((h) => (
           <div key={h.hour} className="flex flex-1 flex-col justify-end" title={`${String(h.hour).padStart(2, "0")}:00 · ${h.orders} orders`}>
-            <div className={`w-full rounded-t ${h.hour === peak.hour && h.orders ? "bg-sun-500" : "bg-sage-500"}`} style={{ height: `${h.orders ? Math.max(8, (h.orders / max) * 100) : 3}%`, opacity: h.orders ? 1 : 0.35 }} />
+            <div className={`w-full rounded-t ${h.hour === peak.hour && h.orders ? "bg-ember-500" : "bg-oat-500"}`} style={{ height: `${h.orders ? Math.max(8, (h.orders / max) * 100) : 3}%`, opacity: h.orders ? 1 : 0.35 }} />
           </div>
         ))}
       </div>
@@ -43,7 +43,7 @@ function SplitBar({ parts }) {
   const total = parts.reduce((s, p) => s + p.value, 0) || 1;
   return (
     <div>
-      <div className="flex h-3 overflow-hidden rounded-full bg-cream-200">
+      <div className="flex h-3 overflow-hidden rounded-full bg-oat-200">
         {parts.map((p) => <div key={p.label} className={p.color} style={{ width: `${(p.value / total) * 100}%` }} />)}
       </div>
       <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-600">
@@ -62,9 +62,9 @@ export function OrderRow({ order, canTrack, onAdvance, busy }) {
   const action = canTrack ? nextAction(status, order.fulfilment) : null;
 
   return (
-    <li className="rounded-2xl border border-cream-300 bg-cream-50">
+    <li className="rounded-2xl border border-oat-300 bg-oat-50">
       <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex w-full items-center gap-3 p-3 text-left">
-        <span className="surface-apricot flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full text-sun-900"><Icon size={16} /></span>
+        <span className="surface-ember flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full text-ember-900"><Icon size={16} /></span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-bold">{order.customer.name} <span className="font-mono text-xs font-semibold text-ink-500">{order.code}</span></span>
           <span className="text-xs text-ink-500">{when.date} · {when.time} · {delivery ? order.zone?.name ?? "Delivery" : "Pickup"}</span>
@@ -77,7 +77,7 @@ export function OrderRow({ order, canTrack, onAdvance, busy }) {
       </button>
 
       {open && (
-        <div className="space-y-2 border-t border-dashed border-cream-400 p-3 text-xs">
+        <div className="space-y-2 border-t border-dashed border-oat-400 p-3 text-xs">
           <ul className="space-y-1">{order.items.map((it) => <li key={it.id} className="flex justify-between gap-2"><span>{it.quantity}× {it.name}</span>{it.lineTotal != null && <span className="tabular-nums">{formatPrice(it.lineTotal)}</span>}</li>)}</ul>
           {order.deliveryFee > 0 && <p className="flex justify-between text-ink-600"><span>Delivery</span><span>{formatPrice(order.deliveryFee)}</span></p>}
           {order.serviceFee > 0 && <p className="flex justify-between text-ink-600"><span>Online payment fee</span><span>{formatPrice(order.serviceFee)}</span></p>}
@@ -89,7 +89,7 @@ export function OrderRow({ order, canTrack, onAdvance, busy }) {
             {action && <button type="button" disabled={busy} onClick={() => onAdvance(order.id, action.to)} className="rounded-full bg-leaf-700 px-4 py-2 font-bold text-white disabled:opacity-50">{action.label}</button>}
             {order.customer.phone && (
               <>
-                <a href={`tel:+${order.customer.phone}`} className="rounded-full bg-cream-200 px-3 py-2 font-bold">Call +{order.customer.phone}</a>
+                <a href={`tel:+${order.customer.phone}`} className="rounded-full bg-oat-200 px-3 py-2 font-bold">Call +{order.customer.phone}</a>
                 <a href={`https://wa.me/${order.customer.phone}?text=${encodeURIComponent(`Hi ${order.customer.name.split(" ")[0]}, this is Jay's Bistro about your order ${order.code}.`)}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded-full bg-[#25D366] px-3 py-2 font-bold text-white"><WhatsAppIcon size={14} /> WhatsApp</a>
               </>
             )}
@@ -142,7 +142,7 @@ export default function OrdersPanel({ canTrack, showMoney = true, initialDays = 
       {canTrack && (
         <div className="scrollbar-hide -mx-4 mb-3 flex gap-2 overflow-x-auto px-4">
           {["all", ...STATUSES].map((s) => (
-            <button key={s} type="button" aria-pressed={filter === s} onClick={() => setFilter(s)} className={`flex-shrink-0 rounded-full px-3.5 py-2 text-xs font-bold ring-1 ${filter === s ? "bg-leaf-700 text-white ring-leaf-700" : "bg-cream-50 text-ink-700 ring-cream-300"}`}>
+            <button key={s} type="button" aria-pressed={filter === s} onClick={() => setFilter(s)} className={`inline-flex min-h-11 flex-shrink-0 items-center rounded-full px-3.5 text-xs font-bold ring-1 ${filter === s ? "bg-leaf-700 text-white ring-leaf-700" : "bg-oat-50 text-ink-700 ring-oat-300"}`}>
               {s === "all" ? "All" : STATUS_LABEL[s]}<span className="ml-1 opacity-60">{s === "all" ? orders.length : counts[s]}</span>
             </button>
           ))}
@@ -155,9 +155,9 @@ export default function OrdersPanel({ canTrack, showMoney = true, initialDays = 
 
   return (
     <div className="space-y-4 pb-28">
-      <div role="group" aria-label="Date range" className="grid grid-cols-3 rounded-full bg-cream-200 p-0.5 text-xs font-bold">
+      <div role="group" aria-label="Date range" className="grid grid-cols-3 rounded-full bg-oat-200 p-0.5 text-xs font-bold">
         {RANGES.map(([d, label]) => (
-          <button key={d} type="button" aria-pressed={days === d} onClick={() => { setState({ loading: true }); setDays(d); }} className={`rounded-full py-2.5 ${days === d ? "bg-leaf-700 text-white" : "text-ink-600"}`}>{label}</button>
+          <button key={d} type="button" aria-pressed={days === d} onClick={() => { setState({ loading: true }); setDays(d); }} className={`min-h-11 rounded-full py-2.5 ${days === d ? "bg-leaf-700 text-white" : "text-ink-600"}`}>{label}</button>
         ))}
       </div>
 
@@ -179,7 +179,7 @@ export default function OrdersPanel({ canTrack, showMoney = true, initialDays = 
               </div>
 
               {data.testOrders > 0 && (
-                <label className="flex items-center justify-between gap-3 rounded-xl bg-apricot-200 px-3 py-2 text-xs font-semibold text-sun-900">
+                <label className="flex items-center justify-between gap-3 rounded-xl bg-ember-200 px-3 py-2 text-xs font-semibold text-ember-900">
                   <span>{data.testOrders} test payment{data.testOrders === 1 ? "" : "s"} hidden from sales</span>
                   <input type="checkbox" checked={includeTest} onChange={(e) => { setState({ loading: true }); setIncludeTest(e.target.checked); }} className="h-4 w-4 accent-leaf-700" aria-label="Include test payments" />
                 </label>
@@ -195,7 +195,7 @@ export default function OrdersPanel({ canTrack, showMoney = true, initialDays = 
                       <div className="flex h-28 items-end gap-1" role="img" aria-label="Bar chart of daily sales">
                         {data.daily.map((d) => (
                           <div key={d.date} className="flex flex-1 flex-col items-center justify-end" title={`${d.date}: ${formatPrice(d.revenue)}`}>
-                            <div className="w-full rounded-t bg-sun-500" style={{ height: `${Math.max(d.revenue ? 6 : 2, (d.revenue / maxRevenue) * 100)}%`, opacity: d.revenue ? 1 : 0.25 }} />
+                            <div className="w-full rounded-t bg-ember-500" style={{ height: `${Math.max(d.revenue ? 6 : 2, (d.revenue / maxRevenue) * 100)}%`, opacity: d.revenue ? 1 : 0.25 }} />
                           </div>
                         ))}
                       </div>
@@ -210,11 +210,11 @@ export default function OrdersPanel({ canTrack, showMoney = true, initialDays = 
                   <Card className="space-y-4">
                     <div>
                       <h2 className="mb-2 text-xs font-bold uppercase tracking-widest text-ink-500">Pickup vs delivery</h2>
-                      <SplitBar parts={[{ label: "Pickup", value: stats.split.pickup, color: "bg-sage-500" }, { label: "Delivery", value: stats.split.delivery, color: "bg-apricot-500" }]} />
+                      <SplitBar parts={[{ label: "Pickup", value: stats.split.pickup, color: "bg-oat-500" }, { label: "Delivery", value: stats.split.delivery, color: "bg-ember-500" }]} />
                     </div>
                     <div>
                       <h2 className="mb-2 text-xs font-bold uppercase tracking-widest text-ink-500">How people pay</h2>
-                      <SplitBar parts={Object.entries(stats.channels).map(([ch, value], i) => ({ label: channelLabel(ch), value, color: ["bg-leaf-600", "bg-sun-400", "bg-sage-400", "bg-apricot-400"][i % 4] }))} />
+                      <SplitBar parts={Object.entries(stats.channels).map(([ch, value], i) => ({ label: channelLabel(ch), value, color: ["bg-leaf-600", "bg-ember-400", "bg-oat-400", "bg-ember-400"][i % 4] }))} />
                     </div>
                   </Card>
 
@@ -224,7 +224,7 @@ export default function OrdersPanel({ canTrack, showMoney = true, initialDays = 
                       {data.topItems.map((t, i) => (
                         <li key={t.id}>
                           <div className="flex items-baseline justify-between text-sm"><span className="font-bold"><span className="mr-2 text-ink-400">{i + 1}</span>{t.name}</span><span className="text-xs text-ink-500">{t.units} sold · {formatPrice(t.revenue)}</span></div>
-                          <div className="mt-1 h-1.5 rounded-full bg-cream-200"><div className="h-full rounded-full bg-leaf-600" style={{ width: `${(t.units / data.topItems[0].units) * 100}%` }} /></div>
+                          <div className="mt-1 h-1.5 rounded-full bg-oat-200"><div className="h-full rounded-full bg-leaf-600" style={{ width: `${(t.units / data.topItems[0].units) * 100}%` }} /></div>
                         </li>
                       ))}
                     </ol>

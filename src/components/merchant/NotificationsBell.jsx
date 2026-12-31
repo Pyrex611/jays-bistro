@@ -31,15 +31,15 @@ export default function NotificationsBell() {
         type="button"
         onClick={() => { setOpen(true); load(); }}
         aria-label={`Notifications (${data.unread} unread)`}
-        className="relative flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full border border-cream-300 bg-cream-50 text-ink-700"
+        className="relative flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full border border-oat-300 bg-oat-50 text-ink-700"
       >
         <Bell size={17} />
         {data.unread > 0 && (
-          <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-sun-500 px-1 text-xs font-black text-sun-950">{data.unread > 9 ? "9+" : data.unread}</span>
+          <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-ember-500 px-1 text-xs font-black text-ember-950">{data.unread > 9 ? "9+" : data.unread}</span>
         )}
       </button>
       <Sheet open={open} title="Notifications" onClose={() => setOpen(false)}
-        footer={data.unread > 0 ? <button type="button" onClick={markAll} className="w-full rounded-full border border-cream-400 bg-cream-50 px-5 py-3 text-sm font-bold text-ink-700">Mark all read</button> : null}
+        footer={data.unread > 0 ? <button type="button" onClick={markAll} className="w-full rounded-full border border-oat-400 bg-oat-50 px-5 py-3 text-sm font-bold text-ink-700">Mark all read</button> : null}
       >
         {data.notifications.length === 0 ? (
           <p className="py-6 text-center text-sm text-ink-500">You&apos;re all caught up.</p>
@@ -47,9 +47,9 @@ export default function NotificationsBell() {
           <ul className="space-y-2">
             {data.notifications.map((n) => (
               <li key={n.id}>
-                <button type="button" onClick={() => !n.read && markOne(n.id)} className={`w-full rounded-xl border p-3 text-left transition ${n.read ? "border-cream-300 bg-cream-50" : "border-sun-400 bg-apricot-200/70"}`}>
+                <button type="button" onClick={() => !n.read && markOne(n.id)} className={`w-full rounded-xl border p-3 text-left transition ${n.read ? "border-oat-300 bg-oat-50" : "border-ember-400 bg-ember-200/70"}`}>
                   <p className="flex items-center gap-2 text-sm font-bold text-ink-900">
-                    {!n.read && <span className="h-2 w-2 flex-shrink-0 rounded-full bg-sun-500" aria-hidden="true" />}
+                    {!n.read && <span className="h-2 w-2 flex-shrink-0 rounded-full bg-ember-500" aria-hidden="true" />}
                     {n.title}
                   </p>
                   <p className="mt-0.5 text-xs text-ink-600">{n.body}</p>

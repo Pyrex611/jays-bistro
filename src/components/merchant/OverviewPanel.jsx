@@ -48,14 +48,14 @@ export default function OverviewPanel({ draft, saved, capabilities, demo, canTra
 
   return (
     <div className="space-y-4 pb-28">
-      <div className="surface-sage rounded-3xl p-5 text-leaf-950">
-        <p className="text-xs font-bold uppercase tracking-[0.25em] text-leaf-800">{greeting(now)}</p>
-        <h1 className="font-display text-2xl font-black">Jay&apos;s Kitchen</h1>
+      <div className="surface-oat rounded-3xl p-5 text-leaf-950">
+        <p className="text-xs font-bold uppercase tracking-[0.18em] text-leaf-800">{greeting(now)}</p>
+        <h1 className="font-display text-2xl font-extrabold">Jay&apos;s Kitchen</h1>
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <Badge tone={status.open ? "good" : "neutral"}>{status.label}</Badge>
           <Badge tone={settings.acceptingOrders ? "good" : "warn"}>{settings.acceptingOrders ? "Taking orders" : "Orders paused"}</Badge>
         </div>
-        <button type="button" onClick={() => onToggleOrders(!settings.acceptingOrders)} className="mt-4 inline-flex items-center gap-2 rounded-full bg-cream-50 px-4 py-2.5 text-xs font-bold text-leaf-900 shadow-sm ring-1 ring-cream-300 transition hover:bg-white">
+        <button type="button" onClick={() => onToggleOrders(!settings.acceptingOrders)} className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-oat-50 px-4 text-xs font-bold text-leaf-900 shadow-sm ring-1 ring-oat-300 transition hover:bg-white">
           <Power size={14} /> {settings.acceptingOrders ? "Pause orders" : "Resume orders"}
         </button>
       </div>
@@ -66,9 +66,9 @@ export default function OverviewPanel({ draft, saved, capabilities, demo, canTra
       {state.today && (
         <div className="grid grid-cols-3 gap-2">
           {[["Today's sales", formatPrice(state.today.kpis.revenue)], ["Orders today", state.today.kpis.orders], ["Avg order", formatPrice(state.today.kpis.averageOrder)]].map(([label, value]) => (
-            <div key={label} className="rounded-2xl border border-cream-300 bg-cream-50 p-3 shadow-sm">
+            <div key={label} className="rounded-2xl border border-oat-300 bg-oat-50 p-3 shadow-sm">
               <p className="text-xs font-bold uppercase tracking-widest text-ink-500">{label}</p>
-              <p className="mt-1 font-display text-lg font-black leading-none tabular-nums text-leaf-800">{value}</p>
+              <p className="mt-1 font-display text-lg font-extrabold leading-none tabular-nums text-leaf-800">{value}</p>
             </div>
           ))}
         </div>
@@ -76,8 +76,8 @@ export default function OverviewPanel({ draft, saved, capabilities, demo, canTra
 
       <Card>
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="font-display text-base font-extrabold text-leaf-800">Needs attention</h2>
-          <button type="button" onClick={() => onNavigate("orders")} className="inline-flex items-center gap-1 text-xs font-bold text-leaf-700">All orders <ArrowRight size={13} /></button>
+          <h2 className="font-display text-base font-bold text-leaf-800">Needs attention</h2>
+          <button type="button" onClick={() => onNavigate("orders")} className="inline-flex min-h-11 items-center gap-1 text-xs font-bold text-leaf-700">All orders <ArrowRight size={13} /></button>
         </div>
         {open.length === 0 ? (
           <p className="py-3 text-center text-sm text-ink-500">{canTrack ? "All caught up. Nothing waiting in the kitchen." : "Order tracking comes with the integration."}</p>
@@ -86,13 +86,13 @@ export default function OverviewPanel({ draft, saved, capabilities, demo, canTra
             {open.map((o) => {
               const action = canTrack ? nextAction(o.fulfilmentStatus ?? "new", o.fulfilment) : null;
               return (
-                <li key={o.id} className="flex items-center gap-3 rounded-xl border border-cream-300 bg-cream-100 p-2.5">
+                <li key={o.id} className="flex items-center gap-3 rounded-xl border border-oat-300 bg-oat-100 p-2.5">
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-bold">{o.customer.name} <span className="font-mono text-xs text-ink-500">{o.code}</span></p>
                     <p className="truncate text-xs text-ink-500">{o.items.map((i) => `${i.quantity}× ${i.name}`).join(", ")}</p>
                     <p className="text-xs text-ink-400">{formatLagosDateTime(o.payment.paidAt).time} · {STATUS_LABEL[o.fulfilmentStatus ?? "new"]}</p>
                   </div>
-                  {action && <button type="button" disabled={busyId === o.id} onClick={() => advance(o.id, action.to)} className="flex-shrink-0 rounded-full bg-leaf-700 px-3 py-2 text-xs font-bold text-white disabled:opacity-50">{action.label}</button>}
+                  {action && <button type="button" disabled={busyId === o.id} onClick={() => advance(o.id, action.to)} className="inline-flex min-h-11 flex-shrink-0 items-center rounded-full bg-leaf-700 px-3.5 text-xs font-bold text-white disabled:opacity-50">{action.label}</button>}
                 </li>
               );
             })}
@@ -101,17 +101,17 @@ export default function OverviewPanel({ draft, saved, capabilities, demo, canTra
       </Card>
 
       <Card>
-        <h2 className="mb-2 font-display text-base font-extrabold text-leaf-800">Sold out right now</h2>
+        <h2 className="mb-2 font-display text-base font-bold text-leaf-800">Sold out right now</h2>
         {soldOut.length === 0 ? <p className="text-sm text-ink-500">Everything is in stock.</p> : (
           <div className="flex flex-wrap gap-2">
-            {soldOut.slice(0, 10).map((i) => <button key={i.id} type="button" onClick={() => onNavigate("menu")} className="rounded-full bg-apricot-200 px-3 py-1.5 text-xs font-bold text-sun-900">{i.name}</button>)}
+            {soldOut.slice(0, 10).map((i) => <button key={i.id} type="button" onClick={() => onNavigate("menu")} className="inline-flex min-h-11 items-center rounded-full bg-ember-200 px-3.5 text-xs font-bold text-ember-900">{i.name}</button>)}
           </div>
         )}
       </Card>
 
       <div className="grid grid-cols-2 gap-2">
-        <button type="button" onClick={() => onNavigate("settings", "qr")} className="col-span-2 flex items-center gap-3 rounded-2xl border border-cream-300 bg-cream-50 p-3 text-left text-sm font-bold shadow-sm transition hover:bg-cream-200">
-          <span className="surface-sage flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl text-leaf-800"><QrCode size={20} /></span>
+        <button type="button" onClick={() => onNavigate("settings", "qr")} className="col-span-2 flex items-center gap-3 rounded-2xl border border-oat-300 bg-oat-50 p-3 text-left text-sm font-bold shadow-sm transition hover:bg-oat-200">
+          <span className="surface-oat flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl text-leaf-800"><QrCode size={20} /></span>
           <span className="min-w-0 flex-1">
             <span className="block">Menu QR code</span>
             <span className="block text-xs font-semibold text-ink-500">Download or print your branded menu QR</span>
@@ -119,24 +119,24 @@ export default function OverviewPanel({ draft, saved, capabilities, demo, canTra
           <ArrowRight size={16} className="flex-shrink-0 text-leaf-700" />
         </button>
         {[["menu", PlusCircle, "Add or edit dishes"], ["home", LayoutTemplate, "Edit home screen"]].map(([tab, Icon, label]) => (
-          <button key={tab} type="button" onClick={() => onNavigate(tab)} className="flex items-center gap-2 rounded-2xl border border-cream-300 bg-cream-50 p-3 text-left text-sm font-bold shadow-sm transition hover:bg-cream-200"><span className="surface-sage flex h-9 w-9 items-center justify-center rounded-xl text-leaf-800"><Icon size={18} /></span>{label}</button>
+          <button key={tab} type="button" onClick={() => onNavigate(tab)} className="flex items-center gap-2 rounded-2xl border border-oat-300 bg-oat-50 p-3 text-left text-sm font-bold shadow-sm transition hover:bg-oat-200"><span className="surface-oat flex h-9 w-9 items-center justify-center rounded-xl text-leaf-800"><Icon size={18} /></span>{label}</button>
         ))}
-        <a href="/" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 rounded-2xl border border-cream-300 bg-cream-50 p-3 text-sm font-bold shadow-sm transition hover:bg-cream-200"><span className="surface-apricot flex h-9 w-9 items-center justify-center rounded-xl text-sun-900"><ExternalLink size={18} /></span>View storefront</a>
-        <button type="button" onClick={() => onNavigate("settings", "alerts")} className="flex items-center gap-2 rounded-2xl border border-cream-300 bg-cream-50 p-3 text-left text-sm font-bold shadow-sm transition hover:bg-cream-200"><span className="surface-apricot flex h-9 w-9 items-center justify-center rounded-xl text-sun-900"><CategoryIcon name="all" size={18} /></span>Preview kitchen alert</button>
+        <a href="/" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 rounded-2xl border border-oat-300 bg-oat-50 p-3 text-sm font-bold shadow-sm transition hover:bg-oat-200"><span className="surface-ember flex h-9 w-9 items-center justify-center rounded-xl text-ember-900"><ExternalLink size={18} /></span>View storefront</a>
+        <button type="button" onClick={() => onNavigate("settings", "alerts")} className="flex items-center gap-2 rounded-2xl border border-oat-300 bg-oat-50 p-3 text-left text-sm font-bold shadow-sm transition hover:bg-oat-200"><span className="surface-ember flex h-9 w-9 items-center justify-center rounded-xl text-ember-900"><CategoryIcon name="all" size={18} /></span>Preview kitchen alert</button>
       </div>
 
       <Card>
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="font-display text-base font-extrabold text-leaf-800">Going live</h2>
+          <h2 className="font-display text-base font-bold text-leaf-800">Going live</h2>
           <Badge tone={demo ? "demo" : "good"}>{connected} of {integrations.length} connected</Badge>
         </div>
-        <div className="mb-3 h-2 rounded-full bg-cream-200"><div className="h-full rounded-full bg-leaf-600 transition-all" style={{ width: `${(connected / integrations.length) * 100}%` }} /></div>
+        <div className="mb-3 h-2 rounded-full bg-oat-200"><div className="h-full rounded-full bg-leaf-600 transition-all" style={{ width: `${(connected / integrations.length) * 100}%` }} /></div>
         <ul className="space-y-1.5 text-sm">
           {integrations.map((i) => (
             <li key={i.key} className="flex items-center justify-between gap-3"><span>{i.name}</span><Badge tone={i.tone}>{i.label}</Badge></li>
           ))}
         </ul>
-        <button type="button" onClick={() => onNavigate("settings", "integrations")} className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-leaf-700">See what each one needs <ArrowRight size={13} /></button>
+        <button type="button" onClick={() => onNavigate("settings", "integrations")} className="mt-3 inline-flex min-h-11 items-center gap-1 text-xs font-bold text-leaf-700">See what each one needs <ArrowRight size={13} /></button>
       </Card>
     </div>
   );

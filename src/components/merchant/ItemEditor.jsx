@@ -89,7 +89,7 @@ export default function ItemEditor({ item, categories, onSave, onDelete, onClose
         <div>
           <p className="mb-1.5 text-xs font-bold text-ink-700">Photo</p>
           <div className="flex gap-3">
-            <div className="surface-sage-tile relative aspect-[4/3] w-36 flex-shrink-0 self-start overflow-hidden rounded-2xl shadow-card">
+            <div className="surface-oat-tile relative aspect-[4/3] w-36 flex-shrink-0 self-start overflow-hidden rounded-2xl shadow-card">
               <FoodImage
                 src={form.image || PLACEHOLDER}
                 alt="Preview"
@@ -190,7 +190,7 @@ export default function ItemEditor({ item, categories, onSave, onDelete, onClose
           />
         </Field>
 
-        <div className="divide-y divide-cream-300 rounded-2xl border border-cream-300 bg-cream-100 px-4">
+        <div className="divide-y divide-oat-300 rounded-2xl border border-oat-300 bg-oat-100 px-4">
           {[
             ["isActive", "Show on menu", "Turn off to hide it without deleting."],
             ["isAvailable", "In stock today", "Turn off to show “Sold out today”."],

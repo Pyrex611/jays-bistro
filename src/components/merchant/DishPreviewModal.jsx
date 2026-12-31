@@ -57,7 +57,7 @@ export default function DishPreviewModal({ item, icon, onClose, onEdit }) {
     >
       <div className="space-y-4">
         {/* Image preview with quick edit pencil button overlay */}
-        <div className="surface-sage-tile relative aspect-[4/3] w-full overflow-hidden rounded-2xl shadow-card">
+        <div className="surface-oat-tile relative aspect-[4/3] w-full overflow-hidden rounded-2xl shadow-card">
           <FoodImage
             src={item.image}
             alt={item.name}
@@ -69,7 +69,7 @@ export default function DishPreviewModal({ item, icon, onClose, onEdit }) {
             onClick={() => onEdit(item)}
             title="Edit this dish"
             aria-label={`Edit ${item.name}`}
-            className="absolute right-3 top-3 flex h-10 w-10 items-center justify-center rounded-full bg-cream-50/95 text-leaf-800 shadow-md transition hover:bg-white hover:scale-105 active:scale-95"
+            className="absolute right-3 top-3 flex h-11 w-11 items-center justify-center rounded-full bg-oat-50/95 text-leaf-800 shadow-md transition hover:bg-white hover:scale-105 active:scale-95"
           >
             <Pencil size={18} />
           </button>
@@ -78,15 +78,15 @@ export default function DishPreviewModal({ item, icon, onClose, onEdit }) {
         {/* Read-only dish details */}
         <div>
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-[0.25em] text-sun-700">
+            <span className="text-xs font-bold uppercase tracking-[0.18em] text-ember-700">
               {item.category}
             </span>
-            <span className="font-display text-xl font-extrabold text-leaf-700">
+            <span className="font-display text-xl font-bold text-leaf-700">
               {formatPrice(item.price)}
             </span>
           </div>
 
-          <h3 className="mt-1 font-display text-2xl font-extrabold text-leaf-800">
+          <h3 className="mt-1 font-display text-2xl font-bold text-leaf-800">
             {item.name}
           </h3>
 
@@ -97,13 +97,13 @@ export default function DishPreviewModal({ item, icon, onClose, onEdit }) {
           <div className="mt-3 flex flex-wrap gap-1.5">
             <span
               className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold ${
-                soldOut ? "bg-apricot-200 text-sun-900" : "bg-sage-200 text-leaf-900"
+                soldOut ? "bg-ember-200 text-ember-900" : "bg-oat-200 text-leaf-900"
               }`}
             >
               {soldOut ? "Sold out today" : "In stock"}
             </span>
             {item.featured && (
-              <span className="inline-flex items-center rounded-full bg-sun-200 px-2.5 py-0.5 text-xs font-bold text-sun-900">
+              <span className="inline-flex items-center rounded-full bg-ember-200 px-2.5 py-0.5 text-xs font-bold text-ember-900">
                 Featured
               </span>
             )}
@@ -116,7 +116,7 @@ export default function DishPreviewModal({ item, icon, onClose, onEdit }) {
         </div>
 
         {/* Shareable customer link card hosting the "Copy dish link" button */}
-        <div className="rounded-2xl border border-cream-300 bg-cream-100 p-3.5">
+        <div className="rounded-2xl border border-oat-300 bg-oat-100 p-3.5">
           <div className="flex items-center justify-between gap-2">
             <div className="min-w-0 flex-1">
               <p className="text-xs font-bold text-leaf-900">Customer Dish Link</p>
@@ -132,7 +132,7 @@ export default function DishPreviewModal({ item, icon, onClose, onEdit }) {
             </button>
           </div>
 
-          <div className="mt-2.5 flex items-center justify-between border-t border-cream-300/80 pt-2 text-xs">
+          <div className="mt-2.5 flex items-center justify-between border-t border-oat-300/80 pt-2 text-xs">
             <span className="text-xs text-ink-500">
               Leads customers directly to the menu with this dish open
             </span>

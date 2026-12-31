@@ -29,14 +29,14 @@ export default function CategoryManager({ categories, items, onChange, onClose }
         {rows.map((row, i) => {
           const n = row.original ? count(row.original) : 0;
           return (
-            <li key={row.original ?? `new-${i}`} className="rounded-2xl border border-cream-300 bg-cream-100 p-3">
+            <li key={row.original ?? `new-${i}`} className="rounded-2xl border border-oat-300 bg-oat-100 p-3">
               <div className="flex items-center gap-2">
                 <input aria-label="Category name" className={`${inputClass(false)} !h-11`} value={row.name} onChange={(e) => update(i, { name: e.target.value })} />
                 <button type="button" disabled={n > 0} onClick={() => setRows((r) => r.filter((_, idx) => idx !== i))} aria-label={`Delete ${row.name}`} title={n > 0 ? `${n} dishes use this category` : "Delete"} className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full text-red-600 hover:bg-red-50 disabled:opacity-30"><Trash2 size={16} /></button>
               </div>
               <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="Icon">
                 {ICONS.map((k) => (
-                  <button key={k} type="button" aria-pressed={row.icon === k} aria-label={k} onClick={() => update(i, { icon: k })} className={`flex h-9 w-9 items-center justify-center rounded-full ring-1 ${row.icon === k ? "bg-leaf-700 text-sun-300 ring-leaf-700" : "bg-cream-50 text-leaf-600 ring-cream-300"}`}><CategoryIcon name={k} size={18} /></button>
+                  <button key={k} type="button" aria-pressed={row.icon === k} aria-label={k} onClick={() => update(i, { icon: k })} className={`flex h-11 w-11 items-center justify-center rounded-full ring-1 ${row.icon === k ? "bg-leaf-700 text-ember-400 ring-leaf-700" : "bg-oat-50 text-leaf-600 ring-oat-300"}`}><CategoryIcon name={k} size={18} /></button>
                 ))}
               </div>
               {n > 0 && <p className="mt-1.5 text-xs text-ink-500">{n} dish{n === 1 ? "" : "es"}</p>}

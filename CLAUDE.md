@@ -34,8 +34,8 @@ npm run images:optimize # rebuild 800w + 400w JPEG variants in public/menu (shar
 4. **Reducers are immutable.** Never mutate state objects (StrictMode double-invokes updaters).
 5. **Never trust model output.** Chatbot actions go through `sanitizeActions` before touching the cart.
 6. **Prices are integer naira.** Format with `formatPrice` only at the edge (UI, WhatsApp message).
-7. **Brand tokens, not hex codes.** Use `leaf-*` (logo green), `sun-*` (logo orange), `cream-*` (logo background) and `ink-*` (text). Orange never carries white text. WhatsApp green `#25D366` only on WhatsApp buttons.
-7a. **Brand-aware soft pastel.** Surfaces (cards, tiles, banners, chips, no-photo tiles) use pastel tints of the brand hues with a soft "cloud" gradient; actions (buttons, active pill, tray, stepper, prices) keep saturated `leaf-700`/`sun-500`; text on pastel is `leaf-900`/`ink-*` (≥ 4.5:1). See docs/DESIGN_SYSTEM.md and TASK.md §0.
+7. **Brand tokens, not hex codes.** Four families only: `espresso-*` (dark canvas/controls), `oat-*` (paper/sand surfaces), `leaf-*` (logo green/actions), `ember-*` (logo orange/accents), plus warm `ink-*` text. Ember never carries white text. WhatsApp green `#25D366` only on WhatsApp buttons.
+7a. **Espresso · Oat · Leaf · Ember.** Storefront canvas is espresso; cards/tiles use `.surface-oat*` (warm sand clouds) or `.surface-ember` (soft amber); console/auth use oat paper. Actions stay saturated `leaf-700`/`ember-500`; on espresso prices use `ember-400`, text `oat-50`/`espresso-200`. Text on oat is `leaf-900/950` or `ink-*` (≥ 4.5:1). Never use mint/sage/apricot tokens — they were removed. See docs/DESIGN_SYSTEM.md.
 7b. **Demo parity.** Every integration (storage, payments, email, order status, auth roles, shopping list, books) has a real and a demo implementation chosen by `capabilities`/`runtime.js`. Business rules live in shared `lib/` code used by both (`rbac.js`, `shopping.js`, `books.js`); never fork a rule into `src/demo/`. Components must not branch on "demo" except to show honest labels. A new feature ships with its demo behaviour and a test in `demo.test.js`.
 7c. **No wrong photos.** A dish without an accurate photo uses `menu/placeholder.svg` (renders the category icon tile). `menu.test.js` fails if two different dishes share a photo outside its allow-list.
 8. **Analytics via `track()` only.** Do not call third-party trackers.
@@ -43,11 +43,11 @@ npm run images:optimize # rebuild 800w + 400w JPEG variants in public/menu (shar
 
 ## UI conventions
 - Fonts are self-hosted in `public/fonts/` (latin variable woff2, preloaded + precached); never reintroduce Google Fonts links.
-- Use the shared primitives in `src/components/ui/` (`Button`, `IconButton`, `Sheet`) and the motion tokens (`duration-fast/base/slow`, `ease-standard/emphasized`, `.press`) instead of hand-rolling pill/round-button/animation classes. 12 px is the minimum readable type size.
+- Use the shared primitives in `src/components/ui/` (`Button`, `IconButton`, `Sheet`) and the motion tokens (`duration-fast/base/slow`, `ease-standard/emphasized`, `.press`) instead of hand-rolling pill/round-button/animation classes. 12 px is the minimum readable type size; uppercase eyebrow tracking stays ≤ 0.2em; display headings use `font-bold` with `font-extrabold` reserved for big numbers/totals.
 - Mobile-first; verify at 320 px. Storefront column is `max-w-md` centred on larger screens; the console is `max-w-2xl`.
 - Use `svh`, not `vh`/`dvh`, for viewport-relative heights (no layout shift when the mobile URL bar collapses).
 - Inputs on mobile are ≥ 16 px font (prevents iOS zoom).
-- Tap targets ≥ 36 px; every icon-only button has an `aria-label`.
+- Tap targets ≥ 44 px (inputs 48 px); every icon-only button has an `aria-label`.
 - Overlays: `role="dialog"`, `aria-modal`, Esc to close, `useBodyScrollLock`, focus moved in on open.
 - Respect `prefers-reduced-motion` (CSS does this globally; JS animations must check it too).
 - Stretched-button pattern for clickable cards (button overlay), never a `<button>` wrapping headings.

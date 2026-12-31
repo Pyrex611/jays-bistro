@@ -38,16 +38,16 @@ export default function Sheet({ open, title, onClose, children, footer }) {
         aria-label={title}
         tabIndex={-1}
         ref={ref}
-        className={`flex max-h-[92svh] w-full max-w-md flex-col overflow-hidden rounded-t-3xl bg-cream-50 shadow-2xl outline-none sm:rounded-3xl ${open ? "animate-slide-up" : "animate-slide-down"}`}
+        className={`flex max-h-[92svh] w-full max-w-md flex-col overflow-hidden rounded-t-3xl bg-oat-50 shadow-2xl outline-none sm:rounded-3xl ${open ? "animate-slide-up" : "animate-slide-down"}`}
       >
-        <div className="flex items-center justify-between border-b border-cream-300 px-5 py-3">
-          <h2 className="font-display text-lg font-extrabold text-leaf-800">{title}</h2>
+        <div className="flex items-center justify-between border-b border-oat-300 px-5 py-3">
+          <h2 className="font-display text-lg font-bold text-leaf-800">{title}</h2>
           <IconButton variant="ghost" onClick={onClose} aria-label="Close">
             <X size={18} />
           </IconButton>
         </div>
         <div className="flex-1 overflow-y-auto px-5 py-4">{children}</div>
-        {footer && <div className="border-t border-cream-300 bg-cream-50 px-5 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">{footer}</div>}
+        {footer && <div className="border-t border-oat-300 bg-oat-50 px-5 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">{footer}</div>}
       </div>
     </div>
   );

@@ -12,9 +12,9 @@ import { formatPrice } from "../lib/format.js";
 
 function Notice({ title, children, whatsapp }) {
   return (
-    <div className="rounded-3xl bg-cream-50 p-8 text-center shadow-card">
-      <img src={assetUrl(SITE.logoPath)} alt="" className="mx-auto h-14 w-14 rounded-full border border-cream-300 object-cover" />
-      <h1 className="mt-4 font-display text-xl font-extrabold text-leaf-800">{title}</h1>
+    <div className="rounded-3xl bg-oat-50 p-8 text-center shadow-card">
+      <img src={assetUrl(SITE.logoPath)} alt="" className="mx-auto h-14 w-14 rounded-full border border-oat-300 object-cover" />
+      <h1 className="mt-4 font-display text-xl font-bold text-leaf-800">{title}</h1>
       <div className="mt-2 text-sm leading-relaxed text-ink-600">{children}</div>
       <div className="mt-6 flex flex-col gap-2">
         <Link to="/" className="rounded-full bg-leaf-700 py-3 text-sm font-bold text-white">Back to the menu</Link>
@@ -32,7 +32,7 @@ export default function InvoicePage() {
   usePageHead({ title: `${state.phase === "paid" ? "Receipt" : "Invoice"} · ${SITE.name}`, robots: "noindex, nofollow" });
 
   return (
-    <div className="min-h-svh bg-sage-300 bg-[radial-gradient(120%_80%_at_20%_0%,rgba(255,255,255,0.55),transparent_60%)]">
+    <div className="min-h-svh bg-oat-300 bg-[radial-gradient(120%_80%_at_20%_0%,rgba(255,255,255,0.55),transparent_60%)]">
       <div className="mx-auto max-w-md px-4 pb-10 pt-[calc(1.25rem+env(safe-area-inset-top))]">
         <Link to="/" className="no-print mb-4 inline-flex items-center gap-1 text-xs font-bold text-leaf-800 hover:text-leaf-950"><ArrowLeft size={14} /> {SITE.name}</Link>
 
@@ -46,12 +46,12 @@ export default function InvoicePage() {
           <>
             <div className="no-print mb-5 text-center text-leaf-950">
               <SuccessBurst />
-              <h1 className="mt-2 font-display text-2xl font-extrabold">Payment received</h1>
+              <h1 className="mt-2 font-display text-2xl font-bold">Payment received</h1>
               <p className="mt-1 text-sm text-leaf-900">Thank you, {state.receipt.customer.name.split(" ")[0]}! {formatPrice(state.receipt.total)} paid.</p>
             </div>
             <Receipt receipt={state.receipt} mode={state.mode} whatsapp={settings.business.whatsapp} />
             <NextSteps receipt={state.receipt} />
-            <Link to="/" className="no-print mt-5 block rounded-full bg-sun-500 py-3.5 text-center text-sm font-bold uppercase tracking-widest text-leaf-950">Back to the menu</Link>
+            <Link to="/" className="no-print mt-5 block rounded-full bg-ember-500 py-3.5 text-center text-sm font-bold uppercase tracking-widest text-leaf-950">Back to the menu</Link>
           </>
         )}
 

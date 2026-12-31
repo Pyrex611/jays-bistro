@@ -42,20 +42,20 @@ export default function IntegrationsPanel({ capabilities, demo }) {
     <Section id="integrations" icon={Plug} title="Integrations & going live" subtitle="Everything is built; these connect when you approve." badge={<Badge tone={demo ? "demo" : "good"}>{demo ? "Demo mode" : "Live"}</Badge>}>
       <ul className="space-y-3">
         {items.map((i) => (
-          <li key={i.key} className="rounded-2xl border border-cream-300 bg-cream-100 p-3">
+          <li key={i.key} className="rounded-2xl border border-oat-300 bg-oat-100 p-3">
             <div className="flex items-center justify-between gap-3"><p className="text-sm font-bold">{i.name}</p><Badge tone={i.tone}>{i.label}</Badge></div>
             {i.state !== "connected" && (
               <dl className="mt-2 space-y-1.5 text-xs">
                 <div><dt className="font-bold text-leaf-800">What works today</dt><dd className="text-ink-600">{DETAILS[i.key].demo}</dd></div>
-                <div><dt className="font-bold text-sun-800">To connect</dt><dd className="text-ink-600">{DETAILS[i.key].needs}</dd></div>
+                <div><dt className="font-bold text-ember-800">To connect</dt><dd className="text-ink-600">{DETAILS[i.key].needs}</dd></div>
               </dl>
             )}
           </li>
         ))}
-        <li className="flex items-center justify-between gap-3 rounded-2xl border border-dashed border-cream-400 bg-cream-100 p-3"><p className="text-sm font-bold">WhatsApp & SMS alerts</p><Badge tone="soon">Planned</Badge></li>
+        <li className="flex items-center justify-between gap-3 rounded-2xl border border-dashed border-oat-400 bg-oat-100 p-3"><p className="text-sm font-bold">WhatsApp & SMS alerts</p><Badge tone="soon">Planned</Badge></li>
       </ul>
 
-      <details className="mt-4 rounded-2xl border border-cream-300 bg-cream-50 p-3">
+      <details className="mt-4 rounded-2xl border border-oat-300 bg-oat-50 p-3">
         <summary className="cursor-pointer text-sm font-bold text-leaf-800">Go-live checklist</summary>
         <ol className="mt-3 list-decimal space-y-2 pl-5 text-xs text-ink-700">{STEPS.map((s) => <li key={s}>{s}</li>)}</ol>
       </details>

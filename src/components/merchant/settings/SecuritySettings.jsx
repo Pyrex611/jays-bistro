@@ -31,7 +31,7 @@ export default function SecuritySettings({ demo, forcePasswordChange, onPassword
 
   return (
     <Section id="security" icon={KeyRound} title="Password & sign-out" subtitle={demo ? "Demo: your password is kept in this browser only." : "Stored only as a secure hash. Never in plain text."}>
-      {forcePasswordChange && <p role="alert" className="mb-3 rounded-xl bg-apricot-200 px-3 py-2 text-xs font-semibold text-sun-900">You&apos;re using the starter password. Choose your own below before doing anything else.</p>}
+      {forcePasswordChange && <p role="alert" className="mb-3 rounded-xl bg-ember-200 px-3 py-2 text-xs font-semibold text-ember-900">You&apos;re using the starter password. Choose your own below before doing anything else.</p>}
       <form onSubmit={change} className="space-y-3" noValidate>
         <Field id="pw-cur" label="Current password" hint={demo ? "Setup password: jays-setup" : undefined}><input id="pw-cur" type="password" autoComplete="current-password" className={inputClass(false)} value={pw.current} onChange={(e) => setPw({ ...pw, current: e.target.value })} /></Field>
         <Field id="pw-new" label="New password" hint="At least 10 characters. A few random words works well."><input id="pw-new" type="password" autoComplete="new-password" className={inputClass(false)} value={pw.next} onChange={(e) => setPw({ ...pw, next: e.target.value })} /></Field>
