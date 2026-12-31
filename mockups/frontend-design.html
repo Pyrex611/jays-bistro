@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Jay's Bistro — frontend-design concept</title>
+<style>
+  @font-face { font-family: "Outfit"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("../public/fonts/outfit-latin-var.woff2") format("woff2"); }
+  @font-face { font-family: "Plus Jakarta Sans"; font-style: normal; font-weight: 700 800; font-display: swap; src: url("../public/fonts/plus-jakarta-sans-latin-var.woff2") format("woff2"); }
+  :root {
+    --ground: #0d2b1e;
+    --ground-2: #143a29;
+    --paper: #f4eedf;
+    --paper-2: #e9dfc8;
+    --ink: #1a211c;
+    --ink-2: #55635a;
+    --saffron: #e9a21a;
+    --ember: #c9641a;
+    --line: rgba(26, 33, 28, 0.18);
+    --serif: "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --sans: "Outfit", system-ui, sans-serif;
+    --display: "Plus Jakarta Sans", "Outfit", system-ui, sans-serif;
+    --ease: cubic-bezier(0.2, 0, 0, 1);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--ground); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  button { font: inherit; cursor: pointer; }
+  img { display: block; max-width: 100%; }
+  :focus-visible { outline: 3px solid var(--saffron); outline-offset: 3px; }
+  .page { max-width: 1320px; margin: 0 auto; background: var(--paper); box-shadow: 0 30px 80px rgba(0,0,0,.35); min-height: 100vh; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 22px clamp(20px, 4vw, 56px); border-bottom: 1px solid var(--line); }
+  .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; }
+  .brand img { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); }
+  .brand strong { display: block; font-family: var(--serif); font-size: 21px; line-height: 1.1; letter-spacing: -0.01em; }
+  .brand span { display: block; font-size: 13px; color: var(--ink-2); }
+  nav { display: flex; align-items: center; gap: clamp(12px, 2vw, 28px); }
+  nav a { color: var(--ink); text-decoration: none; font-size: 15px; font-weight: 500; padding: 10px 2px; border-bottom: 1px solid transparent; transition: border-color 140ms var(--ease), color 140ms var(--ease); }
+  nav a:hover { border-color: var(--ember); color: var(--ember); }
+  .tray-btn { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 18px; border: 1px solid var(--ink); border-radius: 999px; background: transparent; color: var(--ink); font-weight: 600; font-size: 14px; transition: transform 120ms var(--ease), background 120ms var(--ease); }
+  .tray-btn:hover { background: var(--paper-2); }
+  .tray-btn:active { transform: scale(.97); }
+  .tray-btn b { display: inline-grid; place-items: center; min-width: 24px; height: 24px; border-radius: 999px; background: var(--ember); color: #fff; font-size: 13px; }
+
+  .hero { display: grid; grid-template-columns: 0.95fr 1.05fr; gap: clamp(24px, 4vw, 56px); padding: clamp(28px, 5vw, 64px) clamp(20px, 4vw, 56px) clamp(28px, 4vw, 52px); align-items: center; }
+  .hero-copy { order: 1; }
+  .hero h1 { font-family: var(--serif); font-weight: 700; font-size: clamp(42px, 6vw, 88px); line-height: .93; letter-spacing: -0.03em; margin: 0 0 22px; text-wrap: balance; }
+  .hero h1 em { font-style: normal; color: var(--ember); }
+  .hero p { max-width: 44ch; font-size: 17px; color: var(--ink-2); margin: 0 0 26px; }
+  .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+  .btn { text-decoration: none; min-height: 48px; padding: 0 22px; border-radius: 999px; border: 1px solid var(--ink); background: var(--ink); color: var(--paper); font-weight: 600; font-size: 15px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: transform 120ms var(--ease), background 140ms var(--ease); }
+  .btn:hover { background: #2c372f; }
+  .btn:active { transform: scale(.97); }
+  .btn.ghost { background: transparent; color: var(--ink); }
+  .btn.ghost:hover { background: var(--paper-2); }
+  .hero-figure { order: 2; margin: 0; position: relative; }
+  .hero-figure .frame { overflow: hidden; border-radius: 220px 220px 18px 18px; aspect-ratio: 4 / 4.4; max-height: 560px; width: 100%; background: var(--paper-2); clip-path: inset(0 0 0 0 round 220px 220px 18px 18px); }
+  .hero-figure img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.02); animation: settle 900ms var(--ease) both; }
+  .hero-note { position: absolute; left: -18px; bottom: 24px; background: var(--ground); color: var(--paper); padding: 16px 20px; border-radius: 4px 18px 18px 18px; max-width: 240px; box-shadow: 0 14px 30px rgba(13,43,30,.25); }
+  .hero-note strong { display: block; font-family: var(--serif); font-size: 20px; font-weight: 700; }
+  .hero-note span { font-size: 13px; color: rgba(244,238,223,.75); }
+  @keyframes settle { from { transform: scale(1.1); filter: blur(6px); } to { transform: scale(1.02); filter: blur(0); } }
+
+  .menu-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: clamp(24px, 4vw, 56px); padding: 12px clamp(20px, 4vw, 56px) 90px; border-top: 1px solid var(--line); }
+  .menu-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; padding: 26px 0 18px; }
+  .menu-head h2 { font-family: var(--serif); font-weight: 700; font-size: clamp(28px, 3.4vw, 42px); letter-spacing: -0.02em; margin: 0; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 4px 18px; padding: 0 0 14px; border-bottom: 1px solid var(--line); }
+  .tabs button { background: none; border: 0; padding: 10px 0; min-height: 44px; font-size: 15px; font-weight: 500; color: var(--ink-2); border-bottom: 2px solid transparent; margin-bottom: -15px; transition: color 140ms var(--ease), border-color 140ms var(--ease); }
+  .tabs button:hover { color: var(--ink); }
+  .tabs button[aria-pressed="true"] { color: var(--ink); border-color: var(--ember); font-weight: 600; }
+  .dish-list { list-style: none; margin: 0; padding: 0; }
+  .dish { border-bottom: 1px solid var(--line); }
+  .dish-row { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 14px 0; opacity: 0; transform: translateY(8px); animation: row-in 420ms var(--ease) forwards; animation-delay: calc(var(--i) * 28ms); }
+  @keyframes row-in { to { opacity: 1; transform: none; } }
+  .dish-thumb { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; background: var(--paper-2); }
+  .dish h3 { font-family: var(--serif); font-size: 19px; line-height: 1.2; margin: 0 0 2px; font-weight: 700; }
+  .dish p { margin: 0; font-size: 14px; color: var(--ink-2); }
+  .dish-side { display: flex; align-items: center; gap: 14px; }
+  .price { font-family: var(--display); font-weight: 700; font-size: 15px; font-variant-numeric: tabular-nums; }
+  .add { min-width: 44px; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: transparent; font-size: 14px; font-weight: 600; color: var(--ink); transition: background 120ms var(--ease), transform 120ms var(--ease), border-color 120ms var(--ease); }
+  .add:hover { background: var(--ground); border-color: var(--ground); color: var(--paper); }
+  .add:active { transform: scale(.94); }
+  .add.added { background: var(--ember); border-color: var(--ember); color: #fff; }
+
+  aside.side { padding-top: 26px; }
+  .side-card { border-top: 2px solid var(--ink); padding-top: 16px; margin-bottom: 28px; }
+  .side h3 { font-family: var(--serif); font-size: 20px; margin: 0 0 8px; }
+  .side p { font-size: 14px; color: var(--ink-2); margin: 0 0 10px; }
+  .side dl { margin: 0; font-size: 14px; display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; }
+  .side dt { color: var(--ink-2); }
+  .side dd { margin: 0; font-weight: 500; }
+  .tea { background: var(--ground); color: var(--paper); padding: 18px; border-radius: 18px; }
+  .tea h3 { color: var(--paper); }
+  .tea p { color: rgba(244,238,223,.75); }
+  .tea a { color: var(--saffron); font-weight: 600; text-decoration: none; border-bottom: 1px solid currentColor; }
+
+  footer { padding: 22px clamp(20px, 4vw, 56px); background: var(--ground); color: rgba(244,238,223,.7); font-size: 13px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+  footer strong { color: var(--paper); font-family: var(--serif); font-size: 16px; }
+
+  @media (max-width: 900px) {
+    nav a:not(.tray-btn) { display: none; }
+    .hero { grid-template-columns: 1fr; padding-top: 12px; }
+    .hero-copy { order: 2; }
+    .hero-figure { order: 1; }
+    .hero-figure .frame { border-radius: 24px 24px 18px 18px; aspect-ratio: 4/3.4; max-height: 420px; }
+    .hero h1 { font-size: clamp(40px, 10.5vw, 56px); }
+    .hero-note { left: 12px; bottom: 12px; }
+    .menu-wrap { grid-template-columns: 1fr; padding-bottom: 110px; }
+    aside.side { display: none; }
+    .dish-row { grid-template-columns: 54px minmax(0, 1fr) auto; gap: 12px; }
+    .dish-thumb { width: 54px; height: 54px; }
+    .dish h3 { font-size: 17px; }
+    .dish p { display: none; }
+  }
+  @media (max-width: 520px) { .brand > span > span { display: none; } }
+  @media (max-width: 420px) { .hero h1 { font-size: 42px; } .dish-side { gap: 8px; } .price { font-size: 14px; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <a class="brand" href="#">
+      <img src="../public/logo-mark-192.png" alt="" />
+      <span><strong>Jay's Bistro</strong><span>Arabian Tea &amp; Nigerian Kitchen, Makurdi</span></span>
+    </a>
+    <nav aria-label="Primary">
+      <a href="#menu">Menu</a>
+      <a href="#tea">The tea</a>
+      <a href="#visit">Visit</a>
+      <button class="tray-btn" id="trayBtn" type="button">Tray <b id="trayCount">0</b></button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <h1>Smoke, spice,<br>and a pot of <em>tea.</em></h1>
+        <p>Party jollof cooked over open flame, suya-spiced meats, and the Arabian blends we brew all day. Order for pickup or delivery across Makurdi.</p>
+        <div class="hero-actions">
+          <button class="btn" data-add="Party Jollof Rice" data-price="1500" type="button">Add Party Jollof · ₦1,500</button>
+          <a class="btn ghost" href="#menu">Read the menu</a>
+        </div>
+      </div>
+      <figure class="hero-figure">
+        <div class="frame"><img src="../public/menu/party-jollof-rice.jpg" alt="Party Jollof Rice with grilled beef" /></div>
+        <figcaption class="hero-note">
+          <strong>Party Jollof Rice</strong>
+          <span>Signature smoky jollof with grilled beef, ₦1,500</span>
+        </figcaption>
+      </figure>
+    </section>
+
+    <div class="menu-wrap" id="menu">
+      <section aria-labelledby="menu-title">
+        <div class="menu-head">
+          <h2 id="menu-title">What's cooking today</h2>
+          <a href="#menu" style="color:var(--ink);font-size:14px;font-weight:600;text-decoration:none;border-bottom:1px solid var(--ember);padding-bottom:2px;">See all 64 dishes</a>
+        </div>
+        <div class="tabs" role="group" aria-label="Menu categories">
+          <button type="button" data-cat="All" aria-pressed="true">All</button>
+          <button type="button" data-cat="Meals" aria-pressed="false">Meals</button>
+          <button type="button" data-cat="Protein" aria-pressed="false">Protein</button>
+          <button type="button" data-cat="Starters" aria-pressed="false">Starters</button>
+          <button type="button" data-cat="Beverages" aria-pressed="false">Beverages</button>
+          <button type="button" data-cat="Soups" aria-pressed="false">Soups</button>
+        </div>
+        <ul class="dish-list" id="dishList"></ul>
+      </section>
+
+      <aside class="side">
+        <div class="side-card">
+          <h3>The kitchen</h3>
+          <p>Open today until 10 PM. Orders are cooked fresh, usually ready in 20–30 minutes.</p>
+          <dl>
+            <dt>Pickup</dt><dd>Precious Events Centre, Makurdi</dd>
+            <dt>Delivery</dt><dd>High Level, Wadata, Wurukum &amp; North Bank</dd>
+            <dt>WhatsApp</dt><dd><a href="https://wa.me/2348062624447" style="color:var(--ink);font-weight:600;text-decoration:none;border-bottom:1px solid var(--line);">0806 262 4447</a></dd>
+          </dl>
+        </div>
+        <div class="side-card tea" id="tea">
+          <h3>Arabian Double, brewed all day</h3>
+          <p>Cardamom, ginger, and our house spice blend. Order it hot with any meal, or take the tea pack home.</p>
+          <a href="#menu">See the tea menu</a>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer id="visit">
+    <strong>Jay's Bistro</strong>
+    <span>Precious Events Centre, Makurdi, Benue · Open daily from 8 AM</span>
+    <span>Order on WhatsApp: 0806 262 4447</span>
+  </footer>
+</div>
+
+<script>
+  const dishes = [
+    { name: "Party Jollof Rice", desc: "Signature smoky party jollof with grilled beef", price: 1500, cat: "Meals", img: "party-jollof-rice-400.jpg" },
+    { name: "Basmati Fried Rice", desc: "Premium long-grain Basmati stir-fry", price: 3500, cat: "Meals", img: "basmati-fried-rice-400.jpg" },
+    { name: "Isi-ewu", desc: "Traditional spicy goat head delicacy", price: 6000, cat: "Protein", img: "isi-ewu-400.jpg" },
+    { name: "Bistro Chicken Wings", desc: "Grilled wings in bistro glaze", price: 5000, cat: "Protein", img: "chicken-wings-400.jpg" },
+    { name: "Spiced Meat Samosa", desc: "Crispy pastry filled with spiced minced meat", price: 1500, cat: "Starters", img: "spiced-meat-samosa-400.jpg" },
+    { name: "Puff Puff", desc: "Classic Nigerian sweet fried dough balls", price: 1500, cat: "Starters", img: "puff-puff-400.jpg" },
+    { name: "Classic Arabian Blend", desc: "Heritage spice infusion with cardamom", price: 3000, cat: "Beverages", img: "classic-arabian-blend-400.jpg" },
+    { name: "Arabian Tea Pack", desc: "Take home the Jay's experience", price: 6000, cat: "Beverages", img: "tea-leaves-400.jpg" },
+    { name: "Yam and Egg Sauce", desc: "Boiled yam paired with savory egg sauce", price: 3000, cat: "Meals", img: "yam-and-egg-sauce-400.jpg" },
+    { name: "Moi-Moi", desc: "Steamed bean pudding garnished with egg or fish", price: 3000, cat: "Meals", img: "moi-moi-400.jpg" },
+    { name: "Egusi Soup", desc: "Traditional rich and loaded melon soup", price: 500, cat: "Soups", img: "egusi-soup-400.jpg" },
+    { name: "Fried Plantain", desc: "Sweet fried plantain, dodo", price: 1000, cat: "Starters", img: "fried-plantain-400.jpg" }
+  ];
+  const list = document.getElementById("dishList");
+  let activeCat = "All";
+  const tray = new Map();
+  const fmt = (n) => "₦" + n.toLocaleString("en-NG");
+
+  function render() {
+    const shown = dishes.filter((d) => activeCat === "All" || d.cat === activeCat);
+    list.innerHTML = shown.map((d, i) => `
+      <li class="dish">
+        <div class="dish-row" style="--i:${i}">
+          <img class="dish-thumb" src="../public/menu/${d.img}" alt="" loading="lazy" />
+          <div><h3>${d.name}</h3><p>${d.desc}</p></div>
+          <div class="dish-side"><span class="price">${fmt(d.price)}</span><button class="add ${tray.get(d.name) ? "added" : ""}" type="button" data-add="${d.name}" data-price="${d.price}">${tray.get(d.name) ? "Added " + tray.get(d.name) : "Add"}</button></div>
+        </div>
+      </li>`).join("");
+    document.getElementById("trayCount").textContent = [...tray.values()].reduce((a, b) => a + b, 0);
+  }
+  function addItem(name) {
+    tray.set(name, (tray.get(name) || 0) + 1);
+    render();
+  }
+  document.addEventListener("click", (e) => {
+    const add = e.target.closest("[data-add]");
+    if (add) addItem(add.dataset.add);
+    const tab = e.target.closest("[data-cat]");
+    if (tab) {
+      activeCat = tab.dataset.cat;
+      document.querySelectorAll("[data-cat]").forEach((b) => b.setAttribute("aria-pressed", String(b === tab)));
+      render();
+    }
+  });
+  document.getElementById("trayBtn").addEventListener("click", () => {
+    const count = [...tray.values()].reduce((a, b) => a + b, 0);
+    const total = [...tray.entries()].reduce((sum, [name, qty]) => sum + (dishes.find((d) => d.name === name)?.price || 0) * qty, 0);
+    alert(count ? `${count} item${count > 1 ? "s" : ""} in tray · ${fmt(total)}` : "Your tray is empty.");
+  });
+  render();
+</script>
+</body>
+</html>
