@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Check, ChevronRight, LogOut, ReceiptText, Sparkles } from "lucide-react";
+import { Check, ChevronDown, ChevronRight, LogOut, ReceiptText, Sparkles } from "lucide-react";
 import Button from "../ui/Button.jsx";
 import Sheet from "../ui/Sheet.jsx";
 import { Field } from "../ui/FormField.jsx";
@@ -200,35 +200,40 @@ export default function ProfileView({ spend = 0 }) {
         <ChevronRight size={18} className="flex-shrink-0 text-leaf-700" aria-hidden="true" />
       </a>
 
-      <form onSubmit={submit} className="space-y-3.5 rounded-3xl border border-oat-300 bg-oat-50 p-4" noValidate>
-        <div>
-          <h2 className="font-display text-lg font-bold text-leaf-800">Your details</h2>
-          <p className="text-xs text-ink-500">{signedIn ? "Saved to your account and used to prefill checkout on every device." : "Prefilled from your last checkout — edit and save to update both."}</p>
-        </div>
-        <Field id="pf-name" label="Name">
-          <input id="pf-name" className={inputClass()} value={form.name} onChange={set("name")} autoComplete="name" placeholder="e.g. Ada Obi" />
-        </Field>
-        <Field id="pf-phone" label="Phone number">
-          <input id="pf-phone" type="tel" inputMode="tel" className={inputClass()} value={form.phone} onChange={set("phone")} autoComplete="tel" placeholder="0806 000 0000" />
-        </Field>
-        <Field id="pf-email" label="Email" hint={signedIn ? "Sign-in email is managed by your account." : undefined}>
-          <input id="pf-email" type="email" inputMode="email" className={inputClass()} value={form.email} onChange={set("email")} autoComplete="email" placeholder="you@example.com" />
-        </Field>
-        <Field id="pf-address" label="Delivery address">
-          <textarea id="pf-address" rows={2} className={`${inputClass()} h-auto py-3`} value={form.address} onChange={set("address")} autoComplete="street-address" placeholder="12 High Level, near the roundabout" />
-        </Field>
-        {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-xs font-semibold text-red-700">{error}</p>}
-        <div className="flex flex-wrap items-center gap-3">
-          <Button type="submit" variant="primary" disabled={saving}>
-            {saving ? "Saving…" : "Save details"}
-          </Button>
-          {saved && (
-            <span role="status" className="inline-flex items-center gap-1 text-xs font-bold text-leaf-700">
-              <Check size={14} aria-hidden="true" /> Saved — checkout will prefill this.
-            </span>
-          )}
-        </div>
-      </form>
+      <details className="group rounded-3xl border border-oat-300 bg-oat-50">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-4 [&::-webkit-details-marker]:hidden">
+          <span>
+            <span className="block font-display text-lg font-bold text-leaf-800">Your details</span>
+            <span className="block text-xs text-ink-500">{signedIn ? "Saved to your account and used to prefill checkout on every device." : "Prefilled from your last checkout — edit and save to update both."}</span>
+          </span>
+          <ChevronDown size={18} className="flex-shrink-0 text-leaf-700 transition group-open:rotate-180" aria-hidden="true" />
+        </summary>
+        <form onSubmit={submit} className="space-y-3.5 px-4 pb-4" noValidate>
+          <Field id="pf-name" label="Name">
+            <input id="pf-name" className={inputClass()} value={form.name} onChange={set("name")} autoComplete="name" placeholder="e.g. Ada Obi" />
+          </Field>
+          <Field id="pf-phone" label="Phone number">
+            <input id="pf-phone" type="tel" inputMode="tel" className={inputClass()} value={form.phone} onChange={set("phone")} autoComplete="tel" placeholder="0806 000 0000" />
+          </Field>
+          <Field id="pf-email" label="Email" hint={signedIn ? "Sign-in email is managed by your account." : undefined}>
+            <input id="pf-email" type="email" inputMode="email" className={inputClass()} value={form.email} onChange={set("email")} autoComplete="email" placeholder="you@example.com" />
+          </Field>
+          <Field id="pf-address" label="Delivery address">
+            <textarea id="pf-address" rows={2} className={`${inputClass()} h-auto py-3`} value={form.address} onChange={set("address")} autoComplete="street-address" placeholder="12 High Level, near the roundabout" />
+          </Field>
+          {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-xs font-semibold text-red-700">{error}</p>}
+          <div className="flex flex-wrap items-center gap-3">
+            <Button type="submit" variant="primary" disabled={saving}>
+              {saving ? "Saving…" : "Save details"}
+            </Button>
+            {saved && (
+              <span role="status" className="inline-flex items-center gap-1 text-xs font-bold text-leaf-700">
+                <Check size={14} aria-hidden="true" /> Saved — checkout will prefill this.
+              </span>
+            )}
+          </div>
+        </form>
+      </details>
 
       <Sheet open={levelsOpen} title="Levels & perks" onClose={() => setLevelsOpen(false)}>
         <LevelsLadder spend={effectiveSpend} />

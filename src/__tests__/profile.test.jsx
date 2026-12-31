@@ -37,6 +37,13 @@ describe("ProfileView", () => {
     expect(html).toContain("12 High Level");
   });
 
+  it("starts with the details card collapsed", () => {
+    stubStorage();
+    const html = renderToStaticMarkup(<ProfileView />);
+    expect(html).toContain("<details");
+    expect(html).not.toContain("<details open");
+  });
+
   it("shows the current level with a levels button; the full ladder lives in its modal component", () => {
     const html = renderToStaticMarkup(<ProfileView />);
     expect(html).toContain("Level 1 · Regular");
