@@ -170,14 +170,14 @@ export default function FeedbackPage() {
                 {errors.message && <p role="alert" className="mt-0.5 text-xs font-semibold text-red-600">{errors.message}</p>}
               </div>
 
-              <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              <div className="mt-3 grid items-start gap-3 sm:grid-cols-2">
                 <div>
                   <label htmlFor="fb-name" className="text-xs font-bold uppercase tracking-widest text-ink-500">Your name (optional)</label>
                   <input id="fb-name" className="mt-1 h-11 w-full rounded-xl border border-oat-300 bg-oat-50 px-3 text-base outline-none focus:border-leaf-500 focus:ring-2 focus:ring-leaf-200" value={form.customerName} onChange={(e) => setForm((f) => ({ ...f, customerName: e.target.value }))} autoComplete="name" maxLength={60} placeholder="e.g. Ada Obi" />
                 </div>
                 <div>
-                  <label htmlFor="fb-contact" className="text-xs font-bold uppercase tracking-widest text-ink-500">Phone or email (optional)</label>
-                  <input id="fb-contact" className="mt-1 h-11 w-full rounded-xl border border-oat-300 bg-oat-50 px-3 text-base outline-none focus:border-leaf-500 focus:ring-2 focus:ring-leaf-200" value={form.customerContact} onChange={(e) => setForm((f) => ({ ...f, customerContact: e.target.value }))} maxLength={80} placeholder="So the supervisor can reach you" />
+                  <label htmlFor="fb-contact" className="text-xs font-bold uppercase tracking-widest text-ink-500">Contact (optional)</label>
+                  <input id="fb-contact" className="mt-1 h-11 w-full rounded-xl border border-oat-300 bg-oat-50 px-3 text-base outline-none focus:border-leaf-500 focus:ring-2 focus:ring-leaf-200" value={form.customerContact} onChange={(e) => setForm((f) => ({ ...f, customerContact: e.target.value }))} maxLength={80} placeholder="Phone or email" />
                 </div>
               </div>
 

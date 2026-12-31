@@ -187,7 +187,7 @@ export default function StaffProfilePanel({ user }) {
                   <Badge tone="demo">{staff.outstation}</Badge>
                   {staff.active === false ? <Badge tone="bad">Closed</Badge> : <Badge tone="neutral">Active</Badge>}
                 </div>
-                <p className="mt-1.5 truncate text-xs text-ink-500">{staff.email}{staff.phone ? ` · ${staff.phone}` : ""}</p>
+                <p className="mt-1.5 break-words text-xs text-ink-500">{staff.email}{staff.phone ? ` · ${staff.phone}` : ""}</p>
               </div>
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -213,7 +213,7 @@ export default function StaffProfilePanel({ user }) {
 
           <section className="rounded-2xl border border-oat-300 bg-oat-50 p-4">
             <h2 className="font-display text-base font-bold text-leaf-800">Pay & fines</h2>
-            <div className="mt-3 grid grid-cols-3 gap-2">
+            <div className="mt-3 grid grid-cols-1 gap-2 min-[360px]:grid-cols-3">
               <div className="surface-oat rounded-2xl p-3 text-leaf-950">
                 <p className="text-xs font-bold uppercase tracking-widest text-leaf-800">Salary</p>
                 <p className="mt-1 font-display text-base font-extrabold tabular-nums">{formatPrice(summary.salary)}</p>
