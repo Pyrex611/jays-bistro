@@ -8,6 +8,7 @@ import MenuManager from "../components/merchant/MenuManager.jsx";
 import LayoutManager from "../components/merchant/LayoutManager.jsx";
 import OrdersPanel from "../components/merchant/OrdersPanel.jsx";
 import SettingsPanel from "../components/merchant/SettingsPanel.jsx";
+import OriginPill from "../components/layout/OriginPill.jsx";
 import ShoppingPanel from "../components/merchant/ShoppingPanel.jsx";
 import BooksPanel from "../components/merchant/BooksPanel.jsx";
 import StaffMenuPanel from "../components/merchant/StaffMenuPanel.jsx";
@@ -218,6 +219,7 @@ function Console({ user, can, mustChangePassword, demo, capabilities, onSignedOu
           {tab === "team" && can("users.manageStaff") && <StaffPanel demo={demo} />}
           {tab === "profile" && <StaffProfilePanel user={user} />}
           {tab === "settings" && <SettingsPanel draft={draft} setDraft={setDraft} capabilities={capabilities} demo={demo} section={section} forcePasswordChange={mustChangePassword} onPasswordChanged={onPasswordChanged} onLogout={onSignedOut} onMenuRestored={reloadMenu} can={can} />}
+          <OriginPill />
         </main>
       </div>
 
@@ -249,16 +251,19 @@ function Console({ user, can, mustChangePassword, demo, capabilities, onSignedOu
 
 function NotAllowed({ user, onSignOut }) {
   return (
-    <div className="flex min-h-svh items-center justify-center bg-oat-300 px-4">
-      <div className="w-full max-w-sm rounded-3xl bg-oat-50 p-7 text-center shadow-card">
-        <img src={assetUrl(SITE.logoPath)} alt="" className="mx-auto h-16 w-16 rounded-full border border-oat-300 object-cover" />
-        <h1 className="mt-3 font-display text-lg font-bold text-leaf-800">Hi {String(user.name).split(" ")[0]}</h1>
-        <p className="mt-1 text-sm text-ink-600">The Kitchen Console is for Jay&apos;s Bistro team members. Your account is a client account.</p>
-        <div className="mt-5 flex flex-col gap-2">
-          <a href="/" className={btnPrimary}>Back to the menu</a>
-          <button type="button" onClick={onSignOut} className={btnGhost}>Sign out</button>
+    <div className="flex min-h-svh flex-col bg-oat-300 px-4 pt-8">
+      <div className="flex flex-1 items-center justify-center pb-8">
+        <div className="w-full max-w-sm rounded-3xl bg-oat-50 p-7 text-center shadow-card">
+          <img src={assetUrl(SITE.logoPath)} alt="" className="mx-auto h-16 w-16 rounded-full border border-oat-300 object-cover" />
+          <h1 className="mt-3 font-display text-lg font-bold text-leaf-800">Hi {String(user.name).split(" ")[0]}</h1>
+          <p className="mt-1 text-sm text-ink-600">The Kitchen Console is for Jay&apos;s Bistro team members. Your account is a client account.</p>
+          <div className="mt-5 flex flex-col gap-2">
+            <a href="/" className={btnPrimary}>Back to the menu</a>
+            <button type="button" onClick={onSignOut} className={btnGhost}>Sign out</button>
+          </div>
         </div>
       </div>
+      <OriginPill />
     </div>
   );
 }

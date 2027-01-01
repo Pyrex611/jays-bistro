@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { Heart } from "lucide-react";
 import ProductCard from "./ProductCard.jsx";
+import OriginPill from "../layout/OriginPill.jsx";
 
 /** Favourites view: dishes hearted on this device. */
 export default function FavoritesView({ items, iconByCategory, quantities, favoriteIds, onToggleFavorite, onOpenProduct, onAdd, onDecrement }) {
@@ -41,6 +42,7 @@ export default function FavoritesView({ items, iconByCategory, quantities, favor
           </div>
         </>
       )}
+      <OriginPill />
     </section>
   );
 }

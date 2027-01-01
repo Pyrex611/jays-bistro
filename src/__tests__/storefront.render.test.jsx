@@ -88,6 +88,8 @@ describe("StorefrontPage (server render smoke test)", () => {
     expect(html).toContain("How do I place an order?");
     expect(html).toContain("Do you deliver?");
     expect(html).toContain("Precious Events Centre");
+    expect(html).toContain("Origin by Pyrexx");
+    expect(html).toContain('href="https://pyrexx.vercel.app"');
   });
 
   it("shows the bottom island nav with Home, Favourites and Profile", () => {
@@ -101,6 +103,7 @@ describe("StorefrontPage (server render smoke test)", () => {
     const favorites = render({ view: "favorites" });
     expect(favorites).toContain("No favourites yet");
     expect(favorites).toContain("Browse the menu");
+    expect(favorites).toContain("Origin by Pyrexx");
     expect(favorites).not.toContain('aria-roledescription="carousel"');
 
     const profile = render({ view: "profile" });
@@ -108,6 +111,7 @@ describe("StorefrontPage (server render smoke test)", () => {
     expect(profile).toContain('aria-label="View all member levels"');
     expect(profile).not.toContain("Personal jug");
     expect(profile).toContain("Your details");
+    expect(profile).toContain("Origin by Pyrexx");
     expect(profile).not.toContain('aria-roledescription="carousel"');
   });
 });

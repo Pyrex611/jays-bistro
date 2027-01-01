@@ -221,6 +221,7 @@ describe("overview, login and demo payment page", () => {
     const out = html(<MemoryRouter initialEntries={["/pay/demo/demo-1"]}><MockPaymentPage /></MemoryRouter>);
     expect(out).toContain("Demo · no real money");
     expect(out).toContain("Secure checkout");
+    expect(out).toContain("Origin by Pyrexx");
   });
 });
 
@@ -231,6 +232,8 @@ describe("auth and team roles UI", () => {
     const out = html(<AuthContext.Provider value={authValue}><LoginPanel redirect="/merchant" /></AuthContext.Provider>);
     ["Client", "Staff", "Accountant", "Manager", "Jay (Superadmin)"].forEach((role) => expect(out).toContain(role));
     expect(out).toContain("Demo mode");
+    expect(out).toContain("Origin by Pyrexx");
+    expect(out).toContain('href="https://pyrexx.vercel.app"');
     runtime.reset();
   });
 

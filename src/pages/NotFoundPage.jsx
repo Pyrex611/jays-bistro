@@ -3,6 +3,7 @@ import { ArrowLeft, Heart, MessageCircle, SearchX, User, UtensilsCrossed } from 
 import { SITE, assetUrl } from "../config/site.js";
 import { usePageHead } from "../hooks/usePageHead.js";
 import { useMenu } from "../context/MenuContext.js";
+import OriginPill from "../components/layout/OriginPill.jsx";
 
 /** Branded 404: keeps people inside the storefront and points them back to food, favourites and profile. */
 export default function NotFoundPage() {
@@ -54,6 +55,7 @@ export default function NotFoundPage() {
               <MessageCircle size={17} className="text-leaf-700" aria-hidden="true" /> WhatsApp
             </a>
           </nav>
+          <OriginPill />
         </main>
       </div>
     </div>

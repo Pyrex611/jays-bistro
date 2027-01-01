@@ -21,5 +21,7 @@ describe("NotFoundPage", () => {
     expect(html).toContain('href="/favorites"');
     expect(html).toContain('href="/profile"');
     expect(html).toContain("https://wa.me/2348062624447");
+    expect(html).toContain("Origin by Pyrexx");
+    expect(html).toContain('href="https://pyrexx.vercel.app"');
   });
 });

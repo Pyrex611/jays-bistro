@@ -5,6 +5,7 @@ import { api } from "../../services/api.js";
 import { Field } from "../ui/FormField.jsx";
 import { inputClass } from "../ui/formStyles.js";
 import { btnPrimary } from "./ui.jsx";
+import OriginPill from "../layout/OriginPill.jsx";
 
 /** Password lock. The browser sends the password to the server over HTTPS; the server checks it against the hash in private storage. */
 export default function MerchantLogin({ onUnlocked, demo = false }) {
@@ -26,7 +27,8 @@ export default function MerchantLogin({ onUnlocked, demo = false }) {
   };
 
   return (
-    <div className="flex min-h-svh items-center justify-center bg-oat-300 bg-[radial-gradient(120%_80%_at_20%_0%,rgba(255,255,255,0.55),transparent_60%)] px-4">
+    <div className="flex min-h-svh flex-col bg-oat-300 bg-[radial-gradient(120%_80%_at_20%_0%,rgba(255,255,255,0.55),transparent_60%)] px-4 pt-8">
+      <div className="flex flex-1 items-center justify-center pb-8">
       <form onSubmit={submit} className="w-full max-w-sm rounded-3xl bg-oat-50 p-7 shadow-card" noValidate>
         <img src={assetUrl(SITE.logoPath)} alt="" className="mx-auto h-20 w-20 rounded-full border border-oat-300 object-cover" />
         <h1 className="mt-4 text-center font-display text-xl font-bold text-leaf-800">Kitchen Console</h1>
@@ -50,6 +52,8 @@ export default function MerchantLogin({ onUnlocked, demo = false }) {
         <button type="submit" disabled={busy || !password} className={`${btnPrimary} mt-5 w-full`}><Lock size={16} /> {busy ? "Checking…" : "Unlock"}</button>
         <p className="mt-4 text-center text-xs text-ink-500">This page is private and isn&apos;t listed on the website.</p>
       </form>
+      </div>
+      <OriginPill />
     </div>
   );
 }

@@ -24,5 +24,7 @@ describe("OAuthCallbackPage", () => {
     );
     expect(html).toContain("Signing in to Jay&#x27;s Bistro");
     expect(html).toContain("Signing you in…");
+    expect(html).toContain("Origin by Pyrexx");
+    expect(html).toContain('href="https://pyrexx.vercel.app"');
   });
 });

@@ -6,6 +6,7 @@ import { SITE, assetUrl } from "../config/site.js";
 import { demoApi } from "../demo/demoApi.js";
 import { formatPrice } from "../lib/format.js";
 import { usePageHead } from "../hooks/usePageHead.js";
+import OriginPill from "../components/layout/OriginPill.jsx";
 
 const METHODS = [
   { key: "card", label: "Card", icon: CreditCard },
@@ -155,6 +156,7 @@ export default function MockPaymentPage() {
             )}
           </div>
         )}
+        <OriginPill />
       </div>
     </div>
   );

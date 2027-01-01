@@ -9,6 +9,7 @@ import { TIERS, tierProgress } from "../../lib/tiers.js";
 import { formatPrice } from "../../lib/format.js";
 import { useAuthOptional } from "../../context/AuthContext.js";
 import { api } from "../../services/api.js";
+import OriginPill from "../layout/OriginPill.jsx";
 
 /**
  * Profile: account (when signed in) with synced details, transaction-history shortcut, level modal and server-side loyalty;
@@ -238,6 +239,7 @@ export default function ProfileView({ spend = 0 }) {
       <Sheet open={levelsOpen} title="Levels & perks" onClose={() => setLevelsOpen(false)}>
         <LevelsLadder spend={effectiveSpend} />
       </Sheet>
+      <OriginPill />
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { useAuthOptional } from "../../context/AuthContext.js";
 import { api } from "../../services/api.js";
 import { formatPrice } from "../../lib/format.js";
 import { formatLagosDateTime } from "../../lib/receipt.js";
+import OriginPill from "../layout/OriginPill.jsx";
 
 /** Transaction history: every paid receipt on the signed-in account; each row opens its receipt. */
 export default function TransactionsView({ onReorder }) {
@@ -99,6 +100,7 @@ export default function TransactionsView({ onReorder }) {
           })}
         </ul>
       )}
+      <OriginPill />
     </section>
   );
 }

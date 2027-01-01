@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { Bike, Clock, MapPin, Phone } from "lucide-react";
 import WhatsAppIcon from "../icons/WhatsAppIcon.jsx";
+import OriginPill from "../layout/OriginPill.jsx";
 import { SITE, assetUrl } from "../../config/site.js";
 import { formatClock } from "../../lib/hours.js";
 import { activeZones } from "../../lib/pricing.js";
@@ -137,6 +138,7 @@ export default function StorefrontFooter({ settings }) {
         <p>© {new Date().getFullYear()} {SITE.name} · {SITE.address.locality}, {SITE.address.region}</p>
         <Link to="/menu" className="inline-flex min-h-11 items-center font-bold text-ember-400 underline underline-offset-2">Full menu</Link>
       </div>
+      <OriginPill />
     </footer>
   );
 }

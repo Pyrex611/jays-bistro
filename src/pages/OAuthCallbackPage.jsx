@@ -6,6 +6,7 @@ import { useAuthOptional } from "../context/AuthContext.js";
 import { usePageHead } from "../hooks/usePageHead.js";
 import { completeOAuthCallback, notifyOAuthOpener } from "../services/supabaseAuth.js";
 import { btnPrimary } from "../components/merchant/ui.jsx";
+import OriginPill from "../components/layout/OriginPill.jsx";
 
 /** /auth/callback — finishes the Google popup sign-in, tells the opener window, then closes. */
 export default function OAuthCallbackPage() {
@@ -46,7 +47,8 @@ export default function OAuthCallbackPage() {
   }, [auth, navigate]);
 
   return (
-    <div className="flex min-h-svh items-center justify-center bg-oat-300 bg-[radial-gradient(120%_80%_at_20%_0%,rgba(255,255,255,0.55),transparent_60%)] px-4">
+    <div className="flex min-h-svh flex-col bg-oat-300 bg-[radial-gradient(120%_80%_at_20%_0%,rgba(255,255,255,0.55),transparent_60%)] px-4 pt-8">
+      <div className="flex flex-1 items-center justify-center pb-8">
       <div className="w-full max-w-sm rounded-3xl bg-oat-50 p-7 text-center shadow-card" role="status" aria-live="polite">
         <img src={assetUrl(SITE.logoPath)} alt="" className="mx-auto h-16 w-16 rounded-full border border-oat-300 object-cover" />
         <h1 className="mt-3 font-display text-lg font-bold text-leaf-800">Signing in to {SITE.name}</h1>
@@ -62,6 +64,8 @@ export default function OAuthCallbackPage() {
           </>
         )}
       </div>
+      </div>
+      <OriginPill />
     </div>
   );
 }

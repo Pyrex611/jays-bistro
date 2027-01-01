@@ -6,6 +6,7 @@ import { api } from "../services/api.js";
 import { resolveImageUrl } from "../lib/image.js";
 import { validateFeedback } from "../lib/staff.js";
 import { usePageHead } from "../hooks/usePageHead.js";
+import OriginPill from "../components/layout/OriginPill.jsx";
 
 function StaffBadge({ staff }) {
   const [broken, setBroken] = useState(false);
@@ -189,6 +190,7 @@ export default function FeedbackPage() {
             </form>
           )}
         </main>
+        <OriginPill />
       </div>
     </div>
   );

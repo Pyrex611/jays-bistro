@@ -9,6 +9,7 @@ import { useMenu } from "../context/MenuContext.js";
 import { useInvoice } from "../hooks/useInvoice.js";
 import { usePageHead } from "../hooks/usePageHead.js";
 import { formatPrice } from "../lib/format.js";
+import OriginPill from "../components/layout/OriginPill.jsx";
 
 function Notice({ title, children, whatsapp }) {
   return (
@@ -60,6 +61,7 @@ export default function InvoicePage() {
         {state.phase === "expired" && <Notice whatsapp={settings.business.whatsapp} title="This invoice has expired">Invoices are valid for 24 hours so your prices stay accurate. Pop back to the menu and place a fresh order — it only takes a minute.</Notice>}
         {state.phase === "missing" && <Notice whatsapp={settings.business.whatsapp} title="We couldn't find that invoice">The link may be mistyped, or the invoice expired and was cleared. You can start a new order any time.</Notice>}
         {state.phase === "error" && <Notice whatsapp={settings.business.whatsapp} title="Something went wrong">{state.message} <button type="button" onClick={state.reload} className="font-bold underline underline-offset-4">Try again</button></Notice>}
+        <OriginPill />
       </div>
     </div>
   );
