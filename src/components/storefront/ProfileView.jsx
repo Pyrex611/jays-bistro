@@ -254,7 +254,7 @@ export default function ProfileView({ spend = 0 }) {
       <section aria-labelledby="appearance-heading" className="flex items-center justify-between gap-3 rounded-3xl border border-oat-300 bg-oat-50 p-4">
         <div className="min-w-0">
           <h2 id="appearance-heading" className="font-display text-base font-bold text-leaf-800">Appearance</h2>
-          <p className="text-xs text-ink-500">Light is the default; Dark keeps the coffee-brown canvas.</p>
+          <p className="text-xs text-ink-500">Follows day (light) and night (dark) until you pick one.</p>
         </div>
         <ThemeToggle />
       </section>
