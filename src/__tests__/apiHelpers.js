@@ -25,6 +25,9 @@ export function freshEnv() {
   delete process.env.SUPABASE_SERVICE_ROLE_KEY;
   delete process.env.BREVO_API_KEY;
   delete process.env.BREVO_FROM_EMAIL;
+  delete process.env.MIDAS_API_KEY;
+  delete process.env.MIDAS_GONG_SLUG;
+  delete process.env.MIDAS_BASE_URL;
   delete process.env.S3_BUCKET;
   delete process.env.S3_ENDPOINT;
   delete process.env.S3_PUBLIC_BUCKET;

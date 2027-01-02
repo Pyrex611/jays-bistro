@@ -144,6 +144,8 @@ describe("CheckoutForm account prefill", () => {
     expect(html).toContain('value="Ada Obi"');
     expect(html).toContain('value="2348061234567"');
     expect(html).toContain('value="ada@example.com"');
+    expect(html).toContain('id="nl-checkout"');
+    expect(html).toContain("first dibs on new dishes");
     expect(html).not.toContain("Old Name");
     expect(html).not.toContain("Old Address");
   });

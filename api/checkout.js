@@ -61,10 +61,45 @@ async function submitStaffFeedback(req, res, body) {
   return ok(res, { feedback: { id: row.id, status: row.status, createdAt: row.createdAt } });
 }
 
+async function subscribeNewsletter(req, res, body) {
+  const email = String(body.email ?? "").trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+    return fail(res, 422, "Enter a valid email to join the list.", { fields: { email: "Enter a valid email." } });
+  }
+  const apiKey = process.env.MIDAS_API_KEY?.trim();
+  if (!apiKey) return ok(res, { subscribed: false, skipped: true, reason: "not_configured" });
+  const gong = process.env.MIDAS_GONG_SLUG?.trim() || "jays-bistro-insider";
+  const base = (process.env.MIDAS_BASE_URL?.trim() || "https://midas.pyrexxai.com").replace(/\/$/, "");
+  const source = ["signup_google", "signup_email", "checkout"].includes(body.source) ? body.source : "website";
+  const name = String(body.name ?? "").trim().slice(0, 80);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8000);
+  try {
+    const r = await fetch(`${base}/api/public/town-crier/subscribe`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ email, name: name || undefined, gong, source, tags: ["jays-bistro", source], metadata: { site: "jays-bistro", source } }),
+      signal: controller.signal,
+    });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      console.error("Midas newsletter subscribe failed:", r.status, data?.error || "");
+      return fail(res, 502, "We couldn't add you to the list right now.");
+    }
+    return ok(res, { subscribed: true });
+  } catch (e) {
+    console.error("Midas newsletter subscribe error:", e?.message || e);
+    return fail(res, 502, "We couldn't add you to the list right now.");
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export default async function handler(req, res) {
   if (!allow(req, res, ["POST"])) return;
   const body = parseBody(req);
   if (body.action === "staff_feedback") return submitStaffFeedback(req, res, body);
+  if (body.action === "newsletter_subscribe") return subscribeNewsletter(req, res, body);
   if (!requireStorage(res)) return;
 
   const doc = await loadMenuDoc();

@@ -7,6 +7,8 @@ import { activeZones, computeTotals } from "../../lib/pricing.js";
 import { Field } from "../ui/FormField.jsx";
 import { inputClass } from "../ui/formStyles.js";
 import { useAuthOptional } from "../../context/AuthContext.js";
+import NewsletterOptIn from "../ui/NewsletterOptIn.jsx";
+import { newsletterOptedIn, subscribeNewsletter } from "../../lib/newsletter.js";
 
 const eta = (range) => (range?.[1] ? `${range[0]}–${range[1]} min` : "");
 
@@ -31,6 +33,8 @@ export default function CheckoutForm({ lines, settings, busy, error, fieldErrors
   const [fulfilment, setFulfilment] = useState("pickup");
   const [zoneId, setZoneId] = useState("");
   const [showNote, setShowNote] = useState(false);
+  const [newsletter, setNewsletter] = useState(false);
+  const alreadyOptedIn = newsletterOptedIn(customer.email);
   const set = (key) => (e) => setCustomer((c) => ({ ...c, [key]: e.target.value }));
 
   const zones = activeZones(settings);
@@ -41,8 +45,9 @@ export default function CheckoutForm({ lines, settings, busy, error, fieldErrors
   return (
     <form
       className="flex min-h-0 flex-1 flex-col"
-      onSubmit={(e) => {
+      onSubmit={async (e) => {
         e.preventDefault();
+        if (newsletter && !alreadyOptedIn) await subscribeNewsletter({ email: customer.email, name: customer.name, source: "checkout" });
         onSubmit({ customer, fulfilment, zoneId, method });
       }}
       noValidate
@@ -94,6 +99,7 @@ export default function CheckoutForm({ lines, settings, busy, error, fieldErrors
             <textarea id="co-address" rows={2} className={`${inputClass(fieldErrors.address)} h-auto py-3`} value={customer.address} onChange={set("address")} autoComplete="street-address" placeholder="12 High Level, near the roundabout" />
           </Field>
         )}
+        {!alreadyOptedIn && <NewsletterOptIn id="nl-checkout" checked={newsletter} onChange={setNewsletter} />}
         {showNote ? (
           <Field id="co-note" label="Note for the kitchen (optional)" error={fieldErrors.note}>
             <input id="co-note" className={inputClass(fieldErrors.note)} value={customer.note} onChange={set("note")} maxLength={200} placeholder="No pepper, extra sauce…" />

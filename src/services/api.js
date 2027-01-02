@@ -49,6 +49,11 @@ export const api = {
     }
   },
 
+  async subscribeNewsletter({ email, name, source }) {
+    const d = await demo();
+    if (d) return { subscribed: false, skipped: true, reason: "demo" };
+    return request("/api/checkout", { method: "POST", body: { action: "newsletter_subscribe", email, name, source } });
+  },
   async checkout(payload) {
     const d = await demo();
     return d ? d.checkout(payload) : request("/api/checkout", { method: "POST", body: payload });

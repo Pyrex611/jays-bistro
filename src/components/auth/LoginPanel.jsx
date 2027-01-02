@@ -10,6 +10,8 @@ import { inputClass } from "../ui/formStyles.js";
 import { Card, btnPrimary, btnGhost } from "../merchant/ui.jsx";
 import MerchantLogin from "../merchant/MerchantLogin.jsx";
 import OriginPill from "../layout/OriginPill.jsx";
+import NewsletterOptIn from "../ui/NewsletterOptIn.jsx";
+import { subscribeNewsletter } from "../../lib/newsletter.js";
 
 /**
  * Sign-in for both the storefront (/login) and the console.
@@ -26,6 +28,7 @@ export default function LoginPanel({ redirect = "/merchant", onSignedIn }) {
   const [email, setEmail] = useState("");
   const [codeSent, setCodeSent] = useState(false);
   const [code, setCode] = useState("");
+  const [newsletter, setNewsletter] = useState(false);
 
   const run = async (key, fn) => {
     setBusy(key);
@@ -53,6 +56,7 @@ export default function LoginPanel({ redirect = "/merchant", onSignedIn }) {
       const session = await signInWithGoogle();
       if (!session) return; // popup blocked: the page is redirecting
       const me = await refresh();
+      if (newsletter && me?.user?.email) await subscribeNewsletter({ email: me.user.email, name: me.user.name || "", source: "signup_google" });
       onSignedIn?.(me?.user ?? { role: "client" });
     } catch (e) {
       if (e?.cancelled) return; // user closed the popup
@@ -68,6 +72,7 @@ export default function LoginPanel({ redirect = "/merchant", onSignedIn }) {
   const verify = () => run("verify", async () => {
     await verifyEmailOtp(email.trim(), code.trim());
     await refresh();
+    if (newsletter) await subscribeNewsletter({ email: email.trim(), source: "signup_email" });
     setCodeSent(false);
     onSignedIn?.({ role: "client" });
   });
@@ -135,6 +140,9 @@ export default function LoginPanel({ redirect = "/merchant", onSignedIn }) {
                   </div>
                 )}
               </div>
+              {redirect !== "/merchant" && (
+                <NewsletterOptIn id="nl-signup" checked={newsletter} onChange={setNewsletter} />
+              )}
               <button type="button" onClick={() => setShowPassword(true)} className="mx-auto inline-flex min-h-11 items-center text-xs font-bold text-ink-500 underline">Owner password sign-in</button>
             </div>
           )}
