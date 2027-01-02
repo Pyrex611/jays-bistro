@@ -96,6 +96,15 @@ async function handleTeamPost(req, res, actor) {
   const body = parseBody(req);
   const action = String(body.action ?? "");
 
+  if (action === "claim_owner") {
+    if (actor.via !== "supabase") return fail(res, 403, "Sign in with Google or an email code to claim the console.");
+    if (!dbReady()) return fail(res, 503, "Connect Supabase to claim the console.", { code: "db_not_configured" });
+    if (!(await ownerBootstrapOpen())) return ok(res, { claimed: false });
+    const [updated] = await getDb().update("profiles", { id: actor.id }, { role: "jay" });
+    if (!updated) return fail(res, 500, "Couldn't claim the console.");
+    return ok(res, { claimed: true, user: { ...actor, role: "jay" } });
+  }
+
   if (action === "self_photo") {
     if (!can(actor.role, "profile.self", actor)) return fail(res, 403, "You don't have access to that.");
     if (!dbReady()) return fail(res, 503, "Connect Supabase to update your picture.", { code: "db_not_configured" });
@@ -263,18 +272,13 @@ export default async function handler(req, res) {
 
     const auth = { supabase: dbConfigured(), password: true };
     if (!actor) return ok(res, { authenticated: false, user: null, profile: null, auth });
-    let effectiveActor = actor;
-    if (actor.via === "supabase" && actor.role === "client" && (await ownerBootstrapOpen())) {
-      const updated = await getDb().update("profiles", { id: actor.id }, { role: "jay" }).catch(() => []);
-      if (Array.isArray(updated) && updated.length) effectiveActor = { ...actor, role: "jay" };
-    }
-    const profile = await loadProfile(effectiveActor);
+    const profile = await loadProfile(actor);
     if (wantsOrders) {
       if (!storageConfigured()) return fail(res, 503, "Storage isn't connected yet.", { code: "storage_not_configured" });
-      const { orders, spend } = await ownOrders(effectiveActor);
-      return ok(res, { authenticated: true, user: effectiveActor, profile, orders, spend });
+      const { orders, spend } = await ownOrders(actor);
+      return ok(res, { authenticated: true, user: actor, profile, orders, spend });
     }
-    return ok(res, { authenticated: true, user: effectiveActor, profile, auth });
+    return ok(res, { authenticated: true, user: actor, profile, auth });
   }
 
   if (req.method === "POST") return handleTeamPost(req, res, actor);

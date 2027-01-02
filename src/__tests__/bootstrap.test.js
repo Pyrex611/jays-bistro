@@ -1,8 +1,8 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { memoryDb, setDbForTests } from "../../api/_lib/db.js";
 import { setActorResolverForTests } from "../../api/_lib/rbac.js";
 import me from "../../api/me.js";
-import { call, freshEnv } from "./apiHelpers.js";
+import { AJAX, call, freshEnv } from "./apiHelpers.js";
 
 const PROFILES = [
   { id: "u-first", email: "owner@example.com", full_name: "First Owner", role: "client", active: true, phone: "", address: "", favoriteIds: [] },
@@ -25,34 +25,40 @@ async function seed() {
   return db;
 }
 
-beforeEach(() => {});
+const claim = (id) => call(me, { method: "POST", headers: { ...AJAX, ...as(id) }, body: { action: "claim_owner" } });
+
 afterEach(() => { vi.unstubAllGlobals(); });
 
 describe("first-visitor merchant owner bootstrap", () => {
-  it("promotes the first visitor to Jay when no supervisor exists, then closes the gate", async () => {
+  it("lets the first merchant visitor claim Jay when no supervisor exists, then closes the gate", async () => {
     const db = await seed();
     const before = await call(me, { query: { setup: "1" } });
     expect(before.json.setup).toMatchObject({ bootstrap: true, password: false });
 
-    const first = await call(me, { headers: as("u-first") });
-    expect(first.json.user.role).toBe("jay");
-    expect(first.json.profile.role).toBe("jay");
+    const first = await claim("u-first");
+    expect(first.status).toBe(200);
+    expect(first.json).toMatchObject({ claimed: true, user: { role: "jay" } });
     const [row] = await db.list("profiles", { where: { id: "u-first" }, limit: 1 });
     expect(row.role).toBe("jay");
 
     const after = await call(me, { query: { setup: "1" } });
     expect(after.json.setup.bootstrap).toBe(false);
-    const second = await call(me, { headers: as("u-second") });
-    expect(second.json.user.role).toBe("client");
+    const second = await claim("u-second");
+    expect(second.json.claimed).toBe(false);
+    const [secondRow] = await db.list("profiles", { where: { id: "u-second" }, limit: 1 });
+    expect(secondRow.role).toBe("client");
   });
 
-  it("stays closed when an owner password is configured", async () => {
+  it("does not claim on a plain storefront sign-in and stays closed when an owner password is configured", async () => {
     const db = await seed();
+    const signedIn = await call(me, { headers: as("u-first") });
+    expect(signedIn.json.user.role).toBe("client");
+
     process.env.MERCHANT_BOOTSTRAP_PASSWORD = "bootstrap-pass-123";
     const before = await call(me, { query: { setup: "1" } });
     expect(before.json.setup).toMatchObject({ bootstrap: false, password: true });
-    const visitor = await call(me, { headers: as("u-first") });
-    expect(visitor.json.user.role).toBe("client");
+    const visitor = await claim("u-first");
+    expect(visitor.json.claimed).toBe(false);
     const [row] = await db.list("profiles", { where: { id: "u-first" }, limit: 1 });
     expect(row.role).toBe("client");
   });

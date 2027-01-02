@@ -277,6 +277,17 @@ export default function MerchantPage() {
   const demo = runtime.isDemo();
   const capabilities = menuCaps ?? runtime.capabilities;
 
+  // A signed-in client who is the first visitor while no supervisor exists claims the owner console here.
+  useEffect(() => {
+    if (status !== "ready" || user?.role !== "client") return undefined;
+    let cancelled = false;
+    api.auth
+      .claimOwner()
+      .then((res) => { if (!cancelled && res?.claimed) refresh(); })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, [status, user, refresh]);
+
   return (
     <>
       {status === "loading" && <div className="flex min-h-svh items-center justify-center bg-oat-300" role="status" aria-label="Loading"><Loader2 className="animate-spin text-leaf-800" /></div>}

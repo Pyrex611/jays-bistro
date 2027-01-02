@@ -79,6 +79,11 @@ export const api = {
     async setup() {
       return request("/api/me?setup=1");
     },
+    async claimOwner() {
+      const d = await demo();
+      if (d) return { claimed: false };
+      return request("/api/me", { method: "POST", body: { action: "claim_owner" }, portal: true });
+    },
     async me() {
       await runtime.whenReady();
       if (runtime.isDemo()) return (await loadDemo()).auth.me();

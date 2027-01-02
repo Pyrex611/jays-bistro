@@ -67,7 +67,11 @@ export default function LoginPanel({ redirect = "/merchant", onSignedIn }) {
     try {
       const session = await signInWithGoogle();
       if (!session) return; // popup blocked: the page is redirecting
-      const me = await refresh();
+      let me = await refresh();
+      if (redirect === "/merchant" && me?.user?.role === "client") {
+        const claim = await api.auth.claimOwner().catch(() => null);
+        if (claim?.claimed) me = await refresh();
+      }
       if (newsletter && me?.user?.email) await subscribeNewsletter({ email: me.user.email, name: me.user.name || "", source: "signup_google" });
       onSignedIn?.(me?.user ?? { role: "client" });
     } catch (e) {
@@ -83,10 +87,14 @@ export default function LoginPanel({ redirect = "/merchant", onSignedIn }) {
 
   const verify = () => run("verify", async () => {
     await verifyEmailOtp(email.trim(), code.trim());
-    await refresh();
+    let me = await refresh();
+    if (redirect === "/merchant" && me?.user?.role === "client") {
+      const claim = await api.auth.claimOwner().catch(() => null);
+      if (claim?.claimed) me = await refresh();
+    }
     if (newsletter) await subscribeNewsletter({ email: email.trim(), source: "signup_email" });
     setCodeSent(false);
-    onSignedIn?.({ role: "client" });
+    onSignedIn?.(me?.user ?? { role: "client" });
   });
 
   if (showPassword) {
