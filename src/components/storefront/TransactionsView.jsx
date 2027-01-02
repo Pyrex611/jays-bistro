@@ -29,7 +29,7 @@ export default function TransactionsView({ onReorder }) {
   }, [signedIn, auth?.user?.id]);
 
   return (
-    <section className="px-4 pb-[calc(9.5rem+env(safe-area-inset-bottom))] pt-4">
+    <section className="px-4 pb-[calc(5rem+env(safe-area-inset-bottom))] pt-4">
       <p className="text-xs font-bold uppercase tracking-[0.18em] text-ember-400">Your account</p>
       <h1 className="font-display text-2xl font-bold text-oat-50">Transaction history</h1>
       <p className="mt-1 text-xs text-espresso-200">Every paid order on your account. Open a transaction to see its receipt.</p>

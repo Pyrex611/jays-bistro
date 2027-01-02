@@ -75,6 +75,55 @@ describe("staff roster API", () => {
     expect(reopened.json.staff.active).toBe(true);
   });
 
+  it("refuses duplicate staff emails and never overwrites a higher-privileged profile", async () => {
+    const dup = await call(me, {
+      method: "POST", url: "/api/me?team=1", headers: { ...AJAX, ...as("u-sup") },
+      body: { action: "create", name: "Dup Person", email: "BALA@example.com", salary: 1000 },
+    });
+    expect(dup.status).toBe(409);
+
+    const hijack = await call(me, {
+      method: "POST", url: "/api/me?team=1", headers: { ...AJAX, ...as("u-sup") },
+      body: { action: "create", name: "Fake Jay", email: "jay@example.com", salary: 1000 },
+    });
+    expect(hijack.status).toBe(409);
+    const [jay] = await getDb().list("profiles", { where: { id: "u-jay" }, limit: 1 });
+    expect(jay.role).toBe("jay");
+  });
+
+  it("relinks edited emails and keeps the linked profile role in sync", async () => {
+    const created = await call(me, {
+      method: "POST", url: "/api/me?team=1", headers: { ...AJAX, ...as("u-sup") },
+      body: { action: "create", name: "Amina Danjuma", email: "amina@example.com", salary: 75000, duties: "Counter", outstation: "OLD SCHOOL" },
+    });
+    const id = created.json.staff.id;
+    const [afterCreate] = await getDb().list("profiles", { where: { id: "u-new" }, limit: 1 });
+    expect(afterCreate.role).toBe("staff");
+
+    const promoted = await call(me, { method: "POST", url: "/api/me?team=1", headers: { ...AJAX, ...as("u-sup") }, body: { action: "update", staffId: id, role: "supervisor" } });
+    expect(promoted.status).toBe(200);
+    const [afterPromote] = await getDb().list("profiles", { where: { id: "u-new" }, limit: 1 });
+    expect(afterPromote.role).toBe("supervisor");
+
+    const hijack = await call(me, { method: "POST", url: "/api/me?team=1", headers: { ...AJAX, ...as("u-sup") }, body: { action: "update", staffId: "staff_1", email: "jay@example.com" } });
+    expect(hijack.status).toBe(409);
+
+    const relinked = await call(me, { method: "POST", url: "/api/me?team=1", headers: { ...AJAX, ...as("u-sup") }, body: { action: "update", staffId: "staff_1", email: "amina@example.com" } });
+    expect(relinked.status).toBe(200);
+    expect(relinked.json.staff.profileId).toBe("u-new");
+    const [amina] = await getDb().list("profiles", { where: { id: "u-new" }, limit: 1 });
+    expect(amina.role).toBe("staff");
+    const [old] = await getDb().list("profiles", { where: { id: "u-staff" }, limit: 1 });
+    expect(old.role).toBe("client");
+  });
+
+  it("prevents a supervisor from closing their own account", async () => {
+    const self = await call(me, { method: "POST", url: "/api/me?team=1", headers: { ...AJAX, ...as("u-sup") }, body: { action: "close", staffId: "staff_sup" } });
+    expect(self.status).toBe(400);
+    const [row] = await getDb().list("staff_members", { where: { id: "staff_sup" }, limit: 1 });
+    expect(row.active).toBe(true);
+  });
+
   it("records fines against a staff member and lets them update their own picture", async () => {
     const fine = await call(me, { method: "POST", url: "/api/me?team=1", headers: { ...AJAX, ...as("u-sup") }, body: { action: "fine", staffId: "staff_1", amount: 1500, reason: "Late resumption" } });
     expect(fine.status).toBe(200);
@@ -112,5 +161,35 @@ describe("staff roster API", () => {
     expect(bad.status).toBe(422);
     const missing = await call(checkout, { method: "POST", body: { action: "staff_feedback", staffId: "nope", kind: "rating", rating: 4 } });
     expect(missing.status).toBe(404);
+  });
+});
+
+describe("staff auto-link on first sign-in", () => {
+  it("activates the roster role for a matching active staff row", async () => {
+    freshEnv();
+    const db = memoryDb();
+    setDbForTests(db);
+    await db.insert("profiles", [{ id: "u-hire", email: "hire@example.com", full_name: "New Hire", role: "client", active: true }]);
+    await db.insert("staff_members", [{
+      id: "staff_hire", profileId: null, name: "New Hire", email: "hire@example.com", phone: "", photo: "",
+      role: "staff", salary: 80000, duties: "Kitchen", outstation: "OLD SCHOOL", supervisorId: null,
+      active: true, createdAt: "2026-12-01T00:00:00.000Z", closedAt: null,
+    }]);
+    process.env.SUPABASE_URL = "https://demo.supabase.co";
+    process.env.VITE_SUPABASE_ANON_KEY = "anon-key";
+    process.env.SUPABASE_SERVICE_ROLE_KEY = "service-key";
+    setActorResolverForTests(null);
+    vi.stubGlobal("fetch", vi.fn(async (url) => {
+      if (String(url).includes("/auth/v1/user")) return { ok: true, json: async () => ({ id: "u-hire", email: "hire@example.com" }) };
+      throw new Error(`unexpected fetch ${url}`);
+    }));
+
+    const r = await call(me, { headers: { authorization: "Bearer good-token" } });
+    expect(r.status).toBe(200);
+    expect(r.json.user.role).toBe("staff");
+    const [profile] = await db.list("profiles", { where: { id: "u-hire" }, limit: 1 });
+    expect(profile.role).toBe("staff");
+    const [row] = await db.list("staff_members", { where: { id: "staff_hire" }, limit: 1 });
+    expect(row.profileId).toBe("u-hire");
   });
 });

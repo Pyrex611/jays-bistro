@@ -40,6 +40,17 @@ export function actorFromProfile(profile, fallback = {}) {
 
 export const BREAK_GLASS = Object.freeze({ id: "break-glass", email: null, name: "Jay", role: "jay", canPurchase: true, via: "password" });
 
+/** New hires sign in as clients; a matching active roster row activates their staff/supervisor role automatically. */
+async function linkStaffRole(profile) {
+  if (profile.role !== "client" || !profile.email) return profile;
+  const email = String(profile.email).toLowerCase();
+  const [row] = await getDb().list("staff_members", { where: { email }, limit: 1 }).catch(() => []);
+  if (!row || row.active === false || !["staff", "supervisor"].includes(row.role)) return profile;
+  await getDb().update("profiles", { id: profile.id }, { role: row.role, active: true }).catch(() => {});
+  if (row.profileId !== profile.id) await getDb().update("staff_members", { id: row.id }, { profileId: profile.id }).catch(() => {});
+  return { ...profile, role: row.role, active: true };
+}
+
 /** Resolve who is calling, or null. Invalid bearer tokens do not fall back to the password cookie. */
 export async function resolveActor(req) {
   if (actorOverride) return actorOverride(req);
@@ -52,7 +63,7 @@ export async function resolveActor(req) {
     try {
       const profile = await getDb().list("profiles", { where: { id: user.id }, limit: 1 }).then((rows) => rows[0] ?? null);
       if (!profile || profile.active === false || !profile.role) return null;
-      return actorFromProfile(profile, user);
+      return actorFromProfile(await linkStaffRole(profile), user);
     } catch {
       return null;
     }

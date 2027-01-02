@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Check, ChevronDown, ChevronRight, LogOut, ReceiptText, Sparkles } from "lucide-react";
+import { Check, ChevronDown, ChevronRight, LayoutDashboard, LogOut, ReceiptText, Sparkles } from "lucide-react";
 import Button from "../ui/Button.jsx";
 import Sheet from "../ui/Sheet.jsx";
 import { Field } from "../ui/FormField.jsx";
@@ -9,6 +9,7 @@ import { TIERS, tierProgress } from "../../lib/tiers.js";
 import { formatPrice } from "../../lib/format.js";
 import { useAuthOptional } from "../../context/AuthContext.js";
 import { api } from "../../services/api.js";
+import { ROLE_LABELS, isInternalRole } from "../../lib/rbac.js";
 import OriginPill from "../layout/OriginPill.jsx";
 
 /**
@@ -106,7 +107,7 @@ export default function ProfileView({ spend = 0 }) {
   const { tier, next, remaining, percent } = tierProgress(effectiveSpend);
 
   return (
-    <div className="space-y-5 px-4 pb-[calc(9.5rem+env(safe-area-inset-bottom))] pt-4">
+    <div className="space-y-5 px-4 pb-[calc(5rem+env(safe-area-inset-bottom))] pt-4">
       <section>
         <p className="text-xs font-bold uppercase tracking-[0.18em] text-ember-400">Your account</p>
         <h1 className="font-display text-2xl font-bold text-oat-50">Profile</h1>
@@ -118,15 +119,10 @@ export default function ProfileView({ spend = 0 }) {
       <section aria-label={signedIn ? "Signed in" : "Sign in"} className="rounded-3xl border border-oat-300 bg-oat-50 p-4">
         {signedIn ? (
           <>
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <p className="text-xs font-bold uppercase tracking-[0.18em] text-ember-700">Signed in</p>
-                <h2 className="font-display text-lg font-bold text-leaf-800">{auth.user.name}</h2>
-                <p className="truncate text-xs text-ink-500">{auth.user.email || auth.profile?.email || "Member"}</p>
-              </div>
-              <button type="button" onClick={() => auth.signOut()} className="inline-flex min-h-11 flex-shrink-0 items-center gap-1 rounded-full border border-oat-400 bg-oat-50 px-3.5 text-xs font-bold text-ink-700">
-                <LogOut size={13} aria-hidden="true" /> Sign out
-              </button>
+            <div className="min-w-0">
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-ember-700">Signed in</p>
+              <h2 className="font-display text-lg font-bold text-leaf-800">{auth.user.name}</h2>
+              <p className="truncate text-xs text-ink-500">{auth.user.email || auth.profile?.email || "Member"}</p>
             </div>
             <p className="mt-2 text-xs text-ink-500">Favourites, saved details, receipts and level progress follow you across devices.</p>
           </>
@@ -140,6 +136,21 @@ export default function ProfileView({ spend = 0 }) {
           </>
         )}
       </section>
+
+      {signedIn && isInternalRole(auth.user.role) && (
+        <a href="/merchant" className="flex items-center justify-between gap-3 rounded-3xl border border-espresso-700 bg-espresso-900 p-4 text-oat-50 transition hover:bg-espresso-800">
+          <span className="flex min-w-0 items-center gap-3">
+            <span className="surface-ember flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-2xl text-ember-900">
+              <LayoutDashboard size={18} aria-hidden="true" />
+            </span>
+            <span className="min-w-0">
+              <span className="block font-display text-base font-bold">Merchant dashboard</span>
+              <span className="block text-xs text-espresso-200">Open the {ROLE_LABELS[auth.user.role] ?? "team"} console for your role</span>
+            </span>
+          </span>
+          <ChevronRight size={18} className="flex-shrink-0 text-ember-400" aria-hidden="true" />
+        </a>
+      )}
 
       <section aria-labelledby="tier-heading" className="surface-oat rounded-3xl p-5 text-leaf-950 shadow-card">
         <div className="flex items-center justify-between gap-3">
@@ -239,6 +250,12 @@ export default function ProfileView({ spend = 0 }) {
       <Sheet open={levelsOpen} title="Levels & perks" onClose={() => setLevelsOpen(false)}>
         <LevelsLadder spend={effectiveSpend} />
       </Sheet>
+      {signedIn && (
+        <button type="button" onClick={() => auth.signOut()} className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-full border border-oat-400 bg-oat-50 px-4 text-sm font-bold text-ink-700 transition hover:bg-oat-100">
+          <LogOut size={15} aria-hidden="true" /> Sign out
+        </button>
+      )}
+
       <OriginPill />
     </div>
   );

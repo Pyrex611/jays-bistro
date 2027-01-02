@@ -89,6 +89,21 @@ describe("ProfileView", () => {
     expect(html).toContain('value="2348061234567"');
     expect(html).toContain("12 High Level");
     expect(html).not.toContain("Sign in or create an account");
+    expect(html).not.toContain('href="/merchant"');
+    expect(html.indexOf("Sign out")).toBeGreaterThan(html.indexOf("Your details"));
+  });
+
+  it("shows staff and supervisors a merchant dashboard card in their profile", () => {
+    stubStorage();
+    const authValue = {
+      user: { id: "u2", name: "Bala Musa", email: "bala@example.com", role: "staff" },
+      profile: { id: "u2", email: "bala@example.com", fullName: "Bala Musa", phone: "", address: "", favoriteIds: [], role: "staff" },
+      updateProfile: async () => {}, signOut: async () => {}, refresh: async () => {}, can: () => true,
+    };
+    const html = renderToStaticMarkup(<AuthContext.Provider value={authValue}><ProfileView /></AuthContext.Provider>);
+    expect(html).toContain("Merchant dashboard");
+    expect(html).toContain('href="/merchant"');
+    expect(html).toContain("Staff");
   });
 
   it("guests see the transaction-history entry that leads to the sign-in prompt", () => {
@@ -164,6 +179,7 @@ describe("BottomNav", () => {
     expect(html).toMatch(/aria-label="Favourites"[^>]*aria-current="page"|aria-current="page"[^>]*aria-label="Favourites"/);
     expect(html).toContain('aria-label="Home"');
     expect(html).toContain('aria-label="Profile"');
+    expect(html.replace(/<[^>]*>/g, "")).not.toMatch(/Home|Favourites|Profile/);
     const tx = renderToStaticMarkup(
       <MemoryRouter initialEntries={["/transactions"]}>
         <BottomNav />

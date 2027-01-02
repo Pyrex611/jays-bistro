@@ -11,6 +11,10 @@ export function freshEnv() {
   resetAuthCacheForTests();
   resetDbForTests();
   resetRbacForTests();
+  // Local .env.local (pulled from Vercel) sets these; tests must not inherit the deploy environment.
+  delete process.env.VERCEL_ENV;
+  delete process.env.VERCEL;
+  delete process.env.VITE_SUPABASE_ANON_KEY;
   process.env.MERCHANT_BOOTSTRAP_PASSWORD = PASSWORD;
   process.env.SESSION_SECRET = "test-session-secret-0123456789-abcdefghij";
   delete process.env.PAYSTACK_SECRET_KEY;

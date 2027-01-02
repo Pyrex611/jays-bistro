@@ -23,6 +23,7 @@ import {
  */
 
 const authInfo = () => ({ supabase: dbConfigured(), password: true });
+const MANAGEABLE_PROFILE_ROLES = ["client", "staff", "supervisor"];
 
 async function loadProfile(actor) {
   if (actor?.via !== "supabase" || !dbReady()) return null;
@@ -99,7 +100,14 @@ async function handleTeamPost(req, res, actor) {
   if (action === "create") {
     const v = validateStaffCreate(body);
     if (!v.ok) return fail(res, 422, "Please check the staff details.", { fields: v.errors });
+    const team = await db.list("staff_members", {});
+    if (team.some((s) => s.active !== false && String(s.email ?? "").toLowerCase() === v.value.email)) {
+      return fail(res, 409, "Someone already uses that email.", { fields: { email: "Already on the team." } });
+    }
     const profile = await profileByEmail(v.value.email);
+    if (profile && !MANAGEABLE_PROFILE_ROLES.includes(profile.role)) {
+      return fail(res, 409, "That email belongs to another account.", { fields: { email: "Use a different email." } });
+    }
     const row = {
       id: `staff_${crypto.randomUUID()}`,
       profileId: profile?.id ?? null,
@@ -124,30 +132,45 @@ async function handleTeamPost(req, res, actor) {
   if (!staffId) return fail(res, 400, "Missing staff member.");
   const [current] = await db.list("staff_members", { where: { id: staffId }, limit: 1 });
   if (!current) return fail(res, 404, "That staff member no longer exists.");
-  const linkedProfileId = current.profileId || (await profileByEmail(current.email))?.id || null;
+  const currentProfile = current.profileId
+    ? (await db.list("profiles", { where: { id: current.profileId }, limit: 1 }))[0] ?? null
+    : await profileByEmail(current.email);
+  const linkedProfileId = currentProfile?.id ?? null;
 
   if (action === "update") {
     const v = validateStaffPatch(body);
     if (!v.ok) return fail(res, 422, "Please check the staff details.", { fields: v.errors });
     const patch = { ...v.patch };
-    if (patch.email && patch.email !== current.email) {
-      const profile = await profileByEmail(patch.email);
-      if (profile) patch.profileId = profile.id;
+    let profile = currentProfile;
+    if (patch.email !== undefined && patch.email !== current.email) {
+      profile = await profileByEmail(patch.email);
+      if (profile && !MANAGEABLE_PROFILE_ROLES.includes(profile.role)) {
+        return fail(res, 409, "That email belongs to another account.", { fields: { email: "Use a different email." } });
+      }
+      patch.profileId = profile?.id ?? null;
+    } else if (profile && !current.profileId) {
+      patch.profileId = profile.id;
     }
     const [updated] = await db.update("staff_members", { id: staffId }, patch);
-    if (linkedProfileId) await db.update("profiles", { id: linkedProfileId }, { role: patch.role ?? current.role });
+    if (patch.email !== undefined && patch.email !== current.email && currentProfile && currentProfile.id !== profile?.id && ["staff", "supervisor"].includes(currentProfile.role)) {
+      await db.update("profiles", { id: currentProfile.id }, { role: "client" });
+    }
+    if (profile && MANAGEABLE_PROFILE_ROLES.includes(profile.role)) {
+      await db.update("profiles", { id: profile.id }, { role: patch.role ?? current.role });
+    }
     return ok(res, { staff: updated ?? { ...current, ...patch } });
   }
 
   if (action === "close") {
+    if (linkedProfileId && linkedProfileId === actor.id) return fail(res, 400, "You can't close your own account.");
     const [updated] = await db.update("staff_members", { id: staffId }, { active: false, closedAt: now });
-    if (linkedProfileId) await db.update("profiles", { id: linkedProfileId }, { active: false });
+    if (currentProfile && MANAGEABLE_PROFILE_ROLES.includes(currentProfile.role)) await db.update("profiles", { id: currentProfile.id }, { active: false });
     return ok(res, { staff: updated ?? { ...current, active: false, closedAt: now } });
   }
 
   if (action === "reopen") {
     const [updated] = await db.update("staff_members", { id: staffId }, { active: true, closedAt: null });
-    if (linkedProfileId) await db.update("profiles", { id: linkedProfileId }, { active: true, role: current.role });
+    if (currentProfile && MANAGEABLE_PROFILE_ROLES.includes(currentProfile.role)) await db.update("profiles", { id: currentProfile.id }, { active: true, role: current.role });
     return ok(res, { staff: updated ?? { ...current, active: true, closedAt: null } });
   }
 

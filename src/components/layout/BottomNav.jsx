@@ -39,17 +39,16 @@ export default function BottomNav({ onOpenChat }) {
                     to={to}
                     aria-label={label}
                     aria-current={active ? "page" : undefined}
-                    className={`flex h-14 w-16 flex-col items-center justify-center gap-0.5 rounded-full text-xs font-bold uppercase tracking-wide transition-colors duration-200 min-[380px]:w-20 min-[380px]:text-xs ${
+                    className={`flex h-14 w-16 items-center justify-center rounded-full transition-colors duration-200 min-[380px]:w-20 ${
                       active ? "text-leaf-800" : "text-oat-100/70 hover:text-oat-50"
                     }`}
                   >
                     <Icon
-                      size={20}
-                      strokeWidth={1.7}
+                      size={22}
+                      strokeWidth={1.8}
                       aria-hidden="true"
-                      className={`transition-transform duration-300 ${active ? "-translate-y-0.5 scale-110" : "scale-100"}`}
+                      className={`transition-transform duration-300 ${active ? "scale-110" : "scale-100"}`}
                     />
-                    <span>{label}</span>
                   </Link>
                 </li>
               );

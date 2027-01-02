@@ -46,7 +46,7 @@ export default function StorefrontFooter({ settings }) {
   ];
 
   return (
-    <footer aria-labelledby="footer-heading" className="border-t border-espresso-700/70 bg-espresso-950/50 px-4 pb-[calc(10rem+env(safe-area-inset-bottom))] pt-8">
+    <footer aria-labelledby="footer-heading" className="border-t border-espresso-700/70 bg-espresso-950/50 px-4 pb-[calc(5rem+env(safe-area-inset-bottom))] pt-8">
       <div className="surface-oat rounded-3xl p-5 text-leaf-950 shadow-card">
         <div className="flex items-center gap-3">
           <img src={assetUrl(SITE.logoPath)} alt="" width="40" height="40" className="h-10 w-10 rounded-full border border-white/40 bg-oat-50 object-cover" />
