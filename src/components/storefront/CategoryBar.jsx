@@ -87,7 +87,7 @@ export default function CategoryBar({ groups, active, onSelect, searchOpen, quer
               aria-label="Search the menu"
               autoComplete="off"
               // 16px text prevents iOS Safari from zooming the page on focus
-              className="h-11 w-full rounded-full border border-oat-300 bg-oat-100 pl-4 pr-10 text-base text-ink-900 outline-none placeholder:text-ink-400 focus:border-ember-500 focus:ring-2 focus:ring-ember-500/30 [&::-webkit-search-cancel-button]:hidden dark:border-espresso-600 dark:bg-espresso-800 dark:text-oat-50 dark:placeholder:text-espresso-300 dark:focus:border-ember-400"
+              className="h-11 w-full rounded-full border border-oat-300 bg-oat-100 pl-4 pr-10 text-base text-ink-900 outline-none placeholder:text-ink-500 focus:border-ember-500 focus:ring-2 focus:ring-ember-500/30 [&::-webkit-search-cancel-button]:hidden dark:border-espresso-600 dark:bg-espresso-800 dark:text-oat-50 dark:placeholder:text-espresso-300 dark:focus:border-ember-400"
             />
             {query && (
               <button type="button" onClick={() => { onQueryChange(""); input.current?.focus(); }} aria-label="Clear search" className="absolute right-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full text-ink-500 hover:bg-oat-200 dark:text-espresso-200 dark:hover:bg-espresso-700">
