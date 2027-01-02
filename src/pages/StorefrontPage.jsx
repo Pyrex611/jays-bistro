@@ -222,10 +222,10 @@ export default function StorefrontPage({ scrollToMenu = false, view = "home" }) 
   };
 
   return (
-    <div className="min-h-svh bg-espresso-950 bg-[radial-gradient(110%_70%_at_50%_0%,rgba(148,112,74,0.22),transparent_60%)]">
+    <div className="min-h-svh bg-[#FAF6EB] bg-[radial-gradient(110%_70%_at_50%_0%,rgba(44,105,59,0.08),transparent_60%)] dark:bg-espresso-950 dark:bg-[radial-gradient(110%_70%_at_50%_0%,rgba(148,112,74,0.22),transparent_60%)]">
       <SeoHead isMenu={isMenuPage} settings={settings} item={selectedProduct} items={activeItems} {...viewSeo} />
 
-      <div className="mx-auto min-h-svh max-w-md border-x border-espresso-800 bg-espresso-900 shadow-frame">
+      <div className="mx-auto min-h-svh max-w-md border-x border-oat-300 bg-oat-50 shadow-frame dark:border-espresso-800 dark:bg-espresso-900">
         <Header cartCount={cart.count} cartBump={cart.bump} onOpenCart={openCart} onOpenInfo={() => setInfoOpen(true)} />
 
         <main>

@@ -22,8 +22,27 @@ import {
  *   POST (ajax)              → team actions: create · update · close · reopen · fine · review · self_photo
  */
 
-const authInfo = () => ({ supabase: dbConfigured(), password: true });
 const MANAGEABLE_PROFILE_ROLES = ["client", "staff", "supervisor"];
+const OWNER_ROLES = ["supervisor", "manager", "jay"];
+
+/** True while the owner password is usable (stored hash or bootstrap env). */
+async function ownerPasswordConfigured() {
+  if (process.env.MERCHANT_BOOTSTRAP_PASSWORD?.trim()) return true;
+  if (!storageConfigured()) return false;
+  return Boolean(await getStorage().getJSON("config/merchant.json").catch(() => null));
+}
+
+/**
+ * First-run claim: a brand-new install has no supervisor/manager/jay profile and no owner password yet.
+ * The first signed-in visitor to /merchant becomes Jay so the console isn't locked from within.
+ */
+async function ownerBootstrapOpen() {
+  if (!dbReady() || process.env.MERCHANT_BOOTSTRAP_PASSWORD?.trim()) return false;
+  const managers = await getDb().list("profiles", { where: { role: { in: OWNER_ROLES } } }).catch(() => []);
+  if (managers.some((p) => p && p.active !== false)) return false;
+  if (await ownerPasswordConfigured()) return false;
+  return true;
+}
 
 async function loadProfile(actor) {
   if (actor?.via !== "supabase" || !dbReady()) return null;
@@ -216,6 +235,7 @@ export default async function handler(req, res) {
     const wantsTeam = flag("team");
     const wantsStaff = flag("staff");
     const publicId = req.query?.staff_public ?? url.searchParams.get("staff_public");
+    if (flag("setup")) return ok(res, { setup: { bootstrap: await ownerBootstrapOpen(), password: await ownerPasswordConfigured() } });
 
     if (publicId) {
       if (!dbReady()) return fail(res, 503, "Feedback isn't connected yet.", { code: "db_not_configured" });
@@ -241,14 +261,20 @@ export default async function handler(req, res) {
       return ok(res, { staff: mine, fines, outstations: OUTSTATIONS });
     }
 
-    if (!actor) return ok(res, { authenticated: false, user: null, profile: null, auth: authInfo() });
-    const profile = await loadProfile(actor);
+    const auth = { supabase: dbConfigured(), password: true };
+    if (!actor) return ok(res, { authenticated: false, user: null, profile: null, auth });
+    let effectiveActor = actor;
+    if (actor.via === "supabase" && actor.role === "client" && (await ownerBootstrapOpen())) {
+      const updated = await getDb().update("profiles", { id: actor.id }, { role: "jay" }).catch(() => []);
+      if (Array.isArray(updated) && updated.length) effectiveActor = { ...actor, role: "jay" };
+    }
+    const profile = await loadProfile(effectiveActor);
     if (wantsOrders) {
       if (!storageConfigured()) return fail(res, 503, "Storage isn't connected yet.", { code: "storage_not_configured" });
-      const { orders, spend } = await ownOrders(actor);
-      return ok(res, { authenticated: true, user: actor, profile, orders, spend });
+      const { orders, spend } = await ownOrders(effectiveActor);
+      return ok(res, { authenticated: true, user: effectiveActor, profile, orders, spend });
     }
-    return ok(res, { authenticated: true, user: actor, profile, auth: authInfo() });
+    return ok(res, { authenticated: true, user: effectiveActor, profile, auth });
   }
 
   if (req.method === "POST") return handleTeamPost(req, res, actor);

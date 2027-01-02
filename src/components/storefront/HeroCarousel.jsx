@@ -24,8 +24,8 @@ export default function HeroCarousel({ items, iconByCategory, onOpenProduct, qua
   return (
     <section className="relative pt-2.5" aria-roledescription="carousel" aria-label="Featured dishes">
       <div className="px-4 pb-1">
-        <h1 className="font-display text-xl font-bold leading-tight tracking-tight text-oat-50 sm:text-2xl">Hot food, ready when you are.</h1>
-        <p className="mt-1 text-[13px] leading-snug text-espresso-200">Order from the full menu for pickup or delivery. Cooked fresh, usually ready in 20–30 minutes.</p>
+        <h1 className="font-display text-xl font-bold leading-tight tracking-tight text-leaf-950 sm:text-2xl dark:text-oat-50">Hot food, ready when you are.</h1>
+        <p className="mt-1 text-[13px] leading-snug text-ink-600 dark:text-espresso-200">Order from the full menu for pickup or delivery. Cooked fresh, usually ready in 20–30 minutes.</p>
       </div>
 
       <div className="px-4 py-1.5" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} onPointerDown={markInteraction}>

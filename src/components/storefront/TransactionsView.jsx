@@ -30,9 +30,9 @@ export default function TransactionsView({ onReorder }) {
 
   return (
     <section className="px-4 pb-[calc(5rem+env(safe-area-inset-bottom))] pt-4">
-      <p className="text-xs font-bold uppercase tracking-[0.18em] text-ember-400">Your account</p>
-      <h1 className="font-display text-2xl font-bold text-oat-50">Transaction history</h1>
-      <p className="mt-1 text-xs text-espresso-200">Every paid order on your account. Open a transaction to see its receipt.</p>
+      <p className="text-xs font-bold uppercase tracking-[0.18em] text-ember-700 dark:text-ember-400">Your account</p>
+      <h1 className="font-display text-2xl font-bold text-leaf-950 dark:text-oat-50">Transaction history</h1>
+      <p className="mt-1 text-xs text-ink-600 dark:text-espresso-200">Every paid order on your account. Open a transaction to see its receipt.</p>
 
       {!signedIn ? (
         <div className="mt-5 rounded-3xl border border-oat-300 bg-oat-50 p-5 text-center">
@@ -53,8 +53,8 @@ export default function TransactionsView({ onReorder }) {
       ) : state.error ? (
         <p role="alert" className="mt-5 rounded-2xl bg-red-50 p-4 text-sm font-semibold text-red-700">{state.error}</p>
       ) : state.orders.length === 0 ? (
-        <div className="mt-5 rounded-3xl border border-dashed border-oat-500 bg-oat-900/40 p-6 text-center text-espresso-200">
-          <p className="font-bold text-oat-50">No transactions yet</p>
+        <div className="mt-5 rounded-3xl border border-dashed border-oat-400 bg-oat-100 p-6 text-center text-ink-600 dark:border-oat-500 dark:bg-espresso-800/70 dark:text-espresso-200">
+          <p className="font-bold text-leaf-950 dark:text-oat-50">No transactions yet</p>
           <p className="mt-1 text-xs">Paid orders placed while signed in will appear here with their receipts.</p>
           <a href="/" className="mt-4 inline-flex min-h-11 items-center justify-center rounded-full bg-ember-500 px-5 text-sm font-bold text-leaf-950">Browse the menu</a>
         </div>

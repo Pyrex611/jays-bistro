@@ -73,6 +73,9 @@ describe("ProfileView", () => {
     expect(html).toContain('href="/login"');
     expect(html).toContain("Sign in or create an account");
     expect(html).not.toContain("Order history");
+    expect(html).toContain("Appearance");
+    expect(html).toContain("Light");
+    expect(html).toContain("Dark");
   });
 
   it("signed-in customers see their account, synced details and transaction-history entry", () => {

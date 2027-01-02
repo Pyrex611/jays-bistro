@@ -11,6 +11,7 @@ import { useAuthOptional } from "../../context/AuthContext.js";
 import { api } from "../../services/api.js";
 import { ROLE_LABELS, isInternalRole } from "../../lib/rbac.js";
 import OriginPill from "../layout/OriginPill.jsx";
+import ThemeToggle from "../layout/ThemeToggle.jsx";
 
 /**
  * Profile: account (when signed in) with synced details, transaction-history shortcut, level modal and server-side loyalty;
@@ -109,9 +110,9 @@ export default function ProfileView({ spend = 0 }) {
   return (
     <div className="space-y-5 px-4 pb-[calc(5rem+env(safe-area-inset-bottom))] pt-4">
       <section>
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-ember-400">Your account</p>
-        <h1 className="font-display text-2xl font-bold text-oat-50">Profile</h1>
-        <p className="mt-1 text-xs text-espresso-200">
+        <p className="text-xs font-bold uppercase tracking-[0.18em] text-ember-700 dark:text-ember-400">Your account</p>
+        <h1 className="font-display text-2xl font-bold text-leaf-950 dark:text-oat-50">Profile</h1>
+        <p className="mt-1 text-xs text-ink-600 dark:text-espresso-200">
           {signedIn ? "Your details, favourites, orders and points are synced to your account." : "Your details are remembered on this device and filled in automatically at checkout."}
         </p>
       </section>
@@ -138,17 +139,17 @@ export default function ProfileView({ spend = 0 }) {
       </section>
 
       {signedIn && isInternalRole(auth.user.role) && (
-        <a href="/merchant" className="flex items-center justify-between gap-3 rounded-3xl border border-espresso-700 bg-espresso-900 p-4 text-oat-50 transition hover:bg-espresso-800">
+        <a href="/merchant" className="flex items-center justify-between gap-3 rounded-3xl border border-oat-300 bg-oat-50 p-4 text-leaf-950 transition hover:bg-oat-100 dark:border-espresso-700 dark:bg-espresso-900 dark:text-oat-50 dark:hover:bg-espresso-800">
           <span className="flex min-w-0 items-center gap-3">
             <span className="surface-ember flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-2xl text-ember-900">
               <LayoutDashboard size={18} aria-hidden="true" />
             </span>
             <span className="min-w-0">
               <span className="block font-display text-base font-bold">Merchant dashboard</span>
-              <span className="block text-xs text-espresso-200">Open the {ROLE_LABELS[auth.user.role] ?? "team"} console for your role</span>
+              <span className="block text-xs text-ink-600 dark:text-espresso-200">Open the {ROLE_LABELS[auth.user.role] ?? "team"} console for your role</span>
             </span>
           </span>
-          <ChevronRight size={18} className="flex-shrink-0 text-ember-400" aria-hidden="true" />
+          <ChevronRight size={18} className="flex-shrink-0 text-ember-700 dark:text-ember-400" aria-hidden="true" />
         </a>
       )}
 
@@ -250,6 +251,14 @@ export default function ProfileView({ spend = 0 }) {
       <Sheet open={levelsOpen} title="Levels & perks" onClose={() => setLevelsOpen(false)}>
         <LevelsLadder spend={effectiveSpend} />
       </Sheet>
+      <section aria-labelledby="appearance-heading" className="flex items-center justify-between gap-3 rounded-3xl border border-oat-300 bg-oat-50 p-4">
+        <div className="min-w-0">
+          <h2 id="appearance-heading" className="font-display text-base font-bold text-leaf-800">Appearance</h2>
+          <p className="text-xs text-ink-500">Light is the default; Dark keeps the coffee-brown canvas.</p>
+        </div>
+        <ThemeToggle />
+      </section>
+
       {signedIn && (
         <button type="button" onClick={() => auth.signOut()} className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-full border border-oat-400 bg-oat-50 px-4 text-sm font-bold text-ink-700 transition hover:bg-oat-100">
           <LogOut size={15} aria-hidden="true" /> Sign out

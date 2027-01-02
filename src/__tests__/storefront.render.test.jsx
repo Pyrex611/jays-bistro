@@ -28,6 +28,7 @@ describe("StorefrontPage (server render smoke test)", () => {
 
   it("renders the branded header with the info button, and the empty tray", () => {
     expect(html).toContain("Jay&#x27;s Bistro");
+    expect(html).toContain('aria-label="Switch to dark theme"');
     expect(html).toContain("Arabian Tea");
     expect(html).toContain('aria-label="Opening hours, delivery and contact"');
     expect(html).toContain("Your tray is empty");

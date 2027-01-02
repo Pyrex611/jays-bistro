@@ -76,6 +76,9 @@ export const api = {
 
   auth: {
     /** Who is signed in, and which auth/data backends are connected. */
+    async setup() {
+      return request("/api/me?setup=1");
+    },
     async me() {
       await runtime.whenReady();
       if (runtime.isDemo()) return (await loadDemo()).auth.me();

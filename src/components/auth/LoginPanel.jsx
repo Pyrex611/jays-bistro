@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { LogIn, Mail, ShieldCheck } from "lucide-react";
 import { SITE, assetUrl } from "../../config/site.js";
 import { useAuth } from "../../context/AuthContext.js";
@@ -12,6 +12,7 @@ import MerchantLogin from "../merchant/MerchantLogin.jsx";
 import OriginPill from "../layout/OriginPill.jsx";
 import NewsletterOptIn from "../ui/NewsletterOptIn.jsx";
 import { subscribeNewsletter } from "../../lib/newsletter.js";
+import { api } from "../../services/api.js";
 
 /**
  * Sign-in for both the storefront (/login) and the console.
@@ -29,6 +30,17 @@ export default function LoginPanel({ redirect = "/merchant", onSignedIn }) {
   const [codeSent, setCodeSent] = useState(false);
   const [code, setCode] = useState("");
   const [newsletter, setNewsletter] = useState(false);
+  const [setup, setSetup] = useState(null);
+
+  useEffect(() => {
+    if (demo || redirect !== "/merchant") return undefined;
+    let cancelled = false;
+    api.auth
+      .setup()
+      .then((d) => { if (!cancelled) setSetup(d?.setup ?? null); })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, [demo, redirect]);
 
   const run = async (key, fn) => {
     setBusy(key);
@@ -94,6 +106,12 @@ export default function LoginPanel({ redirect = "/merchant", onSignedIn }) {
           <h1 className="mt-3 text-center font-display text-xl font-bold text-leaf-800">Sign in to Jay&apos;s Bistro</h1>
           <p className="mt-1 text-center text-xs text-ink-500">{redirect === "/merchant" ? "Kitchen console · team accounts" : "Order history, receipts and loyalty"}</p>
 
+          {setup?.bootstrap && (
+            <p className="mt-4 rounded-xl border border-ember-300 bg-ember-100 px-3 py-2 text-xs font-semibold text-ember-900">
+              First-time setup: no supervisor exists yet. Sign in with Google or an email code to claim the owner console — the first account becomes Jay (Superadmin).
+            </p>
+          )}
+
           {error && <p role="alert" className="mt-4 rounded-xl bg-red-50 px-3 py-2 text-xs font-semibold text-red-700">{error}</p>}
 
           {demo && (
@@ -143,7 +161,9 @@ export default function LoginPanel({ redirect = "/merchant", onSignedIn }) {
               {redirect !== "/merchant" && (
                 <NewsletterOptIn id="nl-signup" checked={newsletter} onChange={setNewsletter} />
               )}
-              <button type="button" onClick={() => setShowPassword(true)} className="mx-auto inline-flex min-h-11 items-center text-xs font-bold text-ink-500 underline">Owner password sign-in</button>
+              {setup?.password !== false && (
+                <button type="button" onClick={() => setShowPassword(true)} className="mx-auto inline-flex min-h-11 items-center text-xs font-bold text-ink-500 underline">Owner password sign-in</button>
+              )}
             </div>
           )}
 

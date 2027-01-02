@@ -5,6 +5,9 @@
     <!-- Pinch-zoom stays enabled (accessibility). viewport-fit=cover lets the layout use iPhone safe areas. -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#286334" />
+    <script>
+      try { document.documentElement.dataset.theme = localStorage.getItem("jb:theme") === "dark" ? "dark" : "light"; } catch (e) { document.documentElement.dataset.theme = "light"; }
+    </script>
 
     <!--seo-->
     <title>Jay's Bistro | Order Premium Food &amp; Arabian Tea in Makurdi</title>
